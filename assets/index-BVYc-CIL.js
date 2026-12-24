@@ -26093,7 +26093,15 @@ function rupeesToPaise(rupeesInput) {
   return Math.round(num * 100);
 }
 function paiseToRupeesInput(paise) {
-  return (Math.round(paise) / 100).toFixed(paise % 100 === 0 ? 0 : 2);
+  return formatEnUsDecimal(Math.round(paise) / 100, paise % 100 === 0 ? 0 : 2);
+}
+function formatEnUsDecimal(value, fractionDigits = 2) {
+  if (!Number.isFinite(value)) return 0 .toFixed(fractionDigits);
+  return new Intl.NumberFormat("en-US", {
+    useGrouping: false,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits
+  }).format(value);
 }
 function formatDateTime(ms) {
   if (!ms) return "—";
@@ -29082,7 +29090,7 @@ const HubTabs = ({ tabs, active, onChange }) => /* @__PURE__ */ jsxRuntimeExport
   {
     type: "button",
     onClick: () => onChange(t.key),
-    className: `shrink-0 min-h-[40px] px-4 rounded-full text-[13px] font-semibold cursor-pointer border ${active === t.key ? "bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]" : "bg-[var(--sng-surface)] text-[var(--sng-text-primary)] border-[var(--sng-border)]"}`,
+    className: `shrink-0 min-h-[48px] px-4 rounded-full text-[13px] font-semibold cursor-pointer border ${active === t.key ? "bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]" : "bg-[var(--sng-surface)] text-[var(--sng-text-primary)] border-[var(--sng-border)]"}`,
     children: t.label
   },
   t.key
@@ -29111,7 +29119,7 @@ const HubCard = ({
   title && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[15px] font-bold mb-3", children: title }),
   children
 ] });
-const inputCls$1 = "w-full min-h-[42px] rounded-xl border border-[var(--sng-border)] bg-[var(--sng-surface)] px-3 text-[13.5px] outline-none focus:border-[var(--sng-primary)]";
+const inputCls$1 = "w-full min-h-[48px] rounded-xl border border-[var(--sng-border)] bg-[var(--sng-surface)] px-3 text-[13.5px] outline-none focus:border-[var(--sng-primary)]";
 const Field = ({
   label,
   children,
@@ -29130,7 +29138,7 @@ const Toggle = ({
     type: "button",
     onClick: () => onChange(!checked),
     "aria-pressed": checked,
-    className: `min-h-[42px] px-3.5 rounded-full border text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-2 ${checked ? "bg-[var(--sng-soft-blue)] border-[var(--sng-primary)] text-[var(--sng-primary)]" : "bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-secondary)]"}`,
+    className: `min-h-[48px] px-4 rounded-full border text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-2 ${checked ? "bg-[var(--sng-soft-blue)] border-[var(--sng-primary)] text-[var(--sng-primary)]" : "bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-secondary)]"}`,
     children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `w-2 h-2 rounded-full ${checked ? "bg-[var(--sng-primary)]" : "bg-[var(--sng-text-secondary)]/50"}` }),
       label
@@ -29168,7 +29176,7 @@ const AddButton = ({ label, onClick }) => /* @__PURE__ */ jsxRuntimeExports.jsxs
   {
     type: "button",
     onClick,
-    className: "min-h-[42px] px-4 rounded-full bg-[var(--sng-primary)] text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0",
+    className: "min-h-[48px] px-4 rounded-full bg-[var(--sng-primary)] text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0",
     children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 16 }),
       " ",
@@ -42005,7 +42013,7 @@ const FashionSuitePage = ({ section }) => {
       {
         type: "button",
         onClick: () => navigate(s.path),
-        className: `shrink-0 min-h-[38px] px-3.5 rounded-full text-[12.5px] font-semibold border cursor-pointer ${s.key === meta.key ? "bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]" : "bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-primary)]"}`,
+        className: `shrink-0 min-h-[48px] px-4 rounded-full text-[12.5px] font-semibold border cursor-pointer ${s.key === meta.key ? "bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]" : "bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-primary)]"}`,
         children: s.label
       },
       s.key
