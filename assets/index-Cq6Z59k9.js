@@ -28031,24 +28031,23 @@ const AppShell = ({ children, onOpenScanner }) => {
       )
     ] })
   ] });
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(ChromeVisibilityContext.Provider, { value: chromeVisible, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-h-screen flex bg-[var(--sng-bg)] text-[var(--sng-text-primary)]", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("aside", { className: "no-print hidden lg:block w-[276px] shrink-0 border-r border-[var(--sng-border)] bg-[var(--sng-surface)] sticky top-0 h-screen", children: renderSidebarContent() }),
-    drawerOpen && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "no-print fixed inset-0 z-50 lg:hidden flex", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(ChromeVisibilityContext.Provider, { value: chromeVisible, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-h-screen flex flex-col bg-[var(--sng-bg)] text-[var(--sng-text-primary)]", children: [
+    drawerOpen && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "no-print fixed inset-0 z-50 flex", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         "div",
         {
-          className: "fixed inset-0 bg-black/45",
+          className: "fixed inset-0 bg-black/40 backdrop-blur-[2px] sng-fade-in",
           onClick: () => setDrawerOpen(false)
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative w-[86%] max-w-[330px] h-full bg-[var(--sng-surface)] shadow-2xl z-10", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative w-[88%] max-w-[340px] h-full bg-[var(--sng-surface)] shadow-2xl z-10 border-r border-[var(--sng-border)]", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           "button",
           {
             type: "button",
             onClick: () => setDrawerOpen(false),
             "aria-label": "Close menu",
-            className: "absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer",
+            className: "absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-[var(--sng-surface-muted)] hover:brightness-95 flex items-center justify-center cursor-pointer",
             children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 })
           }
         ),
@@ -28056,16 +28055,16 @@ const AppShell = ({ children, onOpenScanner }) => {
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0 max-w-full overflow-x-clip flex flex-col", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "no-print sticky top-0 z-30 h-[58px] bg-[var(--sng-surface)] border-b border-[var(--sng-border)] px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 min-w-0", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("header", { className: "no-print sticky top-0 z-30 h-[62px] bg-[var(--sng-surface)]/92 backdrop-blur-md border-b border-[var(--sng-border)]/80", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "h-full max-w-[1240px] mx-auto px-3.5 sm:px-6 flex items-center justify-between gap-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 min-w-0 shrink-0", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "button",
             {
               type: "button",
               onClick: () => setDrawerOpen(true),
               "aria-label": "Open Menu",
-              className: "lg:hidden w-[44px] h-[44px] flex items-center justify-center rounded-full hover:bg-[var(--sng-surface-muted)] cursor-pointer shrink-0",
-              children: /* @__PURE__ */ jsxRuntimeExports.jsx(SngMenuStaggeredIcon, { size: 23 })
+              className: "w-[40px] h-[40px] flex items-center justify-center rounded-full hover:bg-[var(--sng-surface-muted)] text-[var(--sng-text-primary)] cursor-pointer shrink-0 transition-colors",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(SngMenuStaggeredIcon, { size: 21 })
             }
           ),
           /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -28073,48 +28072,50 @@ const AppShell = ({ children, onOpenScanner }) => {
             {
               type: "button",
               onClick: () => navigate("/dashboard"),
-              className: "flex items-center gap-2 cursor-pointer pl-0.5 shrink-0",
+              className: "flex items-center gap-2 cursor-pointer shrink-0",
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(SngWordmark, { size: "md", className: "text-[var(--sng-text-primary)]" }),
-                isAdminRoute && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hidden sm:inline px-2.5 py-0.5 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-chip-blue-text)] text-[11px] font-bold tracking-wide uppercase", children: "ADMIN" })
+                isAdminRoute && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hidden sm:inline px-2 py-0.5 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-chip-blue-text)] text-[10.5px] font-bold tracking-wide uppercase", children: "Admin" })
+              ]
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { "aria-label": "Primary Navigation", className: "hidden lg:flex items-center gap-1 bg-[var(--sng-surface-muted)]/85 p-1 rounded-full border border-[var(--sng-border)]/70", children: [
+          { label: "Home", path: "/dashboard", active: location.pathname === "/dashboard" || location.pathname === "/tables" || location.pathname === "/kitchen" },
+          { label: "Parties", path: "/customers", active: location.pathname.startsWith("/customers") },
+          { label: activeMeta.primaryTabLabel, path: thirdTabPath, active: location.pathname.startsWith("/items") || isCustomHub && location.pathname === activeMeta.hubPath || location.pathname.startsWith("/fashion") },
+          { label: "Reports", path: "/reports", active: location.pathname.startsWith("/reports") },
+          { label: "More", path: "/more", active: location.pathname === "/more" },
+          { label: "Admin", path: "/admin/shop", active: isAdminRoute }
+        ].map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => navigate(item.path),
+            className: `px-3.5 py-1.5 rounded-full text-[13px] transition-all cursor-pointer whitespace-nowrap ${item.active ? "bg-[var(--sng-surface)] text-[var(--sng-primary)] font-bold shadow-[0_1px_4px_rgba(16,24,40,0.08)]" : "text-[var(--sng-text-secondary)] font-semibold hover:text-[var(--sng-text-primary)]"}`,
+            children: item.label
+          },
+          item.label
+        )) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 shrink-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: triggerSyncNow,
+              title: `Synced ${formatTimeAgo(state.lastSyncedAt)} — click to sync`,
+              className: "hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sng-surface-muted)]/85 text-[12px] font-semibold text-[var(--sng-text-secondary)] hover:text-[var(--sng-text-primary)] cursor-pointer transition-colors",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "span",
+                  {
+                    className: `w-2 h-2 rounded-full ${state.isOnline ? "bg-[#16A34A]" : "bg-[#D97706]"}`
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "truncate max-w-[140px]", children: state.shop.name })
               ]
             }
           ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hidden xl:flex items-center gap-2 ml-3", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-3 py-1.5 rounded-full bg-[var(--sng-surface-muted)] text-[12.5px] font-semibold text-[var(--sng-text-primary)] flex items-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "span",
-              {
-                className: `w-2 h-2 rounded-full ${state.isOnline ? "bg-[#16A34A]" : "bg-[#D97706]"}`
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "truncate max-w-[180px]", children: state.shop.name }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-[var(--sng-text-secondary)] font-normal", children: [
-              "· ",
-              formatTimeAgo(state.lastSyncedAt)
-            ] })
-          ] }) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 sm:gap-2 shrink-0", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hidden md:flex items-center bg-[var(--sng-surface-muted)] rounded-full p-1 gap-0.5", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => navigate("/dashboard"),
-                className: `px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${!isAdminRoute ? "bg-[var(--sng-surface)] text-[var(--sng-primary)] shadow-xs" : "text-[var(--sng-text-secondary)]"}`,
-                children: "POS App"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => navigate("/admin/shop"),
-                className: `px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${isAdminRoute ? "bg-[var(--sng-surface)] text-[var(--sng-primary)] shadow-xs" : "text-[var(--sng-text-secondary)]"}`,
-                children: "Shop Admin"
-              }
-            )
-          ] }),
           location.pathname === "/items" && onOpenScanner ? /* @__PURE__ */ jsxRuntimeExports.jsx(
             SngHeaderActionPill,
             {
@@ -28131,7 +28132,7 @@ const AppShell = ({ children, onOpenScanner }) => {
             }
           )
         ] })
-      ] }),
+      ] }) }),
       state.globalConfig.maintenanceEnabled && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "no-print bg-[var(--sng-warning-soft)] text-[var(--sng-warning)] px-4 py-2 text-[13px] font-medium border-b border-[var(--sng-warning)]/20 flex items-center justify-center gap-2", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Activity, { size: 15 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.globalConfig.maintenanceBanner })
@@ -28164,7 +28165,7 @@ const AppShell = ({ children, onOpenScanner }) => {
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         "main",
         {
-          className: `flex-1 w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 ${showFloatingBottomNav ? "pb-44 lg:pb-12" : "pb-12"} ${isAdminRoute || location.pathname.startsWith("/billing") ? "max-w-[1280px]" : "max-w-[1160px]"}`,
+          className: `flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 max-w-[1240px] ${showFloatingBottomNav ? "pb-44 lg:pb-14" : "pb-14"}`,
           children
         }
       )
@@ -28761,7 +28762,7 @@ function useQuickBill() {
     });
   };
 }
-const HubTabs = ({ tabs, active, onChange }) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 overflow-x-auto pb-1", children: tabs.map((t) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+const HubTabs = ({ tabs, active, onChange }) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 overflow-x-auto pb-1 sng-no-scrollbar", children: tabs.map((t) => /* @__PURE__ */ jsxRuntimeExports.jsx(
   "button",
   {
     type: "button",
@@ -33641,7 +33642,7 @@ const HomePage = () => {
           /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-[19px] font-bold tracking-[-0.25px] text-[var(--sng-text-primary)]", children: workspaceBlock.title }),
           workspaceBlock.subtitle && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[12.5px] font-semibold text-[var(--sng-primary)] mt-0.5", children: workspaceBlock.subtitle })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-1.5 overflow-x-auto", children: workspaceBlock.chips.map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-1.5 overflow-x-auto sng-no-scrollbar", children: workspaceBlock.chips.map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx(
           "button",
           {
             type: "button",
@@ -41326,7 +41327,7 @@ const FashionSuitePage = ({ section }) => {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 overflow-x-auto pb-1", children: FASHION_SECTIONS.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 overflow-x-auto pb-1 sng-no-scrollbar", children: FASHION_SECTIONS.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsx(
       "button",
       {
         type: "button",
@@ -41704,10 +41705,46 @@ const FashionSuitePage = ({ section }) => {
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pt-2 tracking-[3px] text-[15px] font-bold", children: "||||| ||| ||||" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11px]", children: tagVariant.v.barcode })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", onClick: () => window.print(), className: "sng-primary-btn w-full inline-flex items-center justify-center gap-2 cursor-pointer", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Printer, { size: 16 }),
-        " Print Tag"
-      ] })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            const win = window.open("", "_blank", "width=360,height=320");
+            if (!win) {
+              window.print();
+              return;
+            }
+            const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            win.document.write(`<!doctype html><html><head><title>Barcode Tag</title><style>
+                  @page { size: 50mm 32mm; margin: 1mm; }
+                  body { margin: 0; padding: 6px; font-family: Arial, sans-serif; text-align: center; color: #000; }
+                  .shop { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+                  .name { font-size: 11px; font-weight: 700; margin-top: 2px; }
+                  .meta { font-size: 9px; margin-top: 1px; }
+                  .price { font-size: 16px; font-weight: 800; margin-top: 4px; }
+                  .mrp { font-size: 8px; }
+                  .bars { font-family: monospace; font-size: 14px; font-weight: 700; letter-spacing: 2px; margin-top: 4px; }
+                  .code { font-size: 9px; font-family: monospace; }
+                </style></head><body>
+                  <div class="shop">${esc(state.shop.name)}</div>
+                  <div class="name">${esc(tagVariant.style.name)}</div>
+                  <div class="meta">Size: ${esc(tagVariant.v.size)} | ${esc(tagVariant.v.colour)}</div>
+                  <div class="price">${esc(formatPaise(tagVariant.style.salePaise))}</div>
+                  <div class="mrp">MRP ${esc(formatPaise(tagVariant.style.mrpPaise))} (Incl. of all taxes)</div>
+                  <div class="bars">||||| ||| ||||</div>
+                  <div class="code">${esc(tagVariant.v.barcode)}</div>
+                  <script>window.onload=function(){window.print();setTimeout(function(){window.close();},300);};<\/script>
+                </body></html>`);
+            win.document.close();
+          },
+          className: "sng-primary-btn w-full inline-flex items-center justify-center gap-2 cursor-pointer",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Printer, { size: 16 }),
+            " Print Tag"
+          ]
+        }
+      )
     ] }) }),
     receiptBillId && /* @__PURE__ */ jsxRuntimeExports.jsx(ReceiptModal, { billId: receiptBillId, onClose: () => setReceiptBillId(null) })
   ] });
