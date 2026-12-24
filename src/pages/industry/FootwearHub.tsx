@@ -200,6 +200,10 @@ export const FootwearHub: React.FC<{ tab: string }> = ({ tab }) => {
   const confirmSellPair = () => {
     if (!sellVariant || !sellProduct) return;
     const qty = Math.max(1, Math.round(Number(sellForm.qty) || 1));
+    if (qty > sellVariant.stockQty) {
+      showToast(`Only ${sellVariant.stockQty} pair(s) in stock.`, 'error');
+      return;
+    }
     const discountPaise = rupeesToPaise(sellForm.discount);
     quickBill({
       itemId: sellVariant.id,
@@ -226,6 +230,14 @@ export const FootwearHub: React.FC<{ tab: string }> = ({ tab }) => {
   const submitExchange = () => {
     if (!exchangeForm.customerName.trim()) {
       showToast('Enter customer name.', 'error');
+      return;
+    }
+    if (
+      exchangeForm.exchangeType !== 'RETURN' &&
+      exchangeForm.restockVariantId &&
+      exchangeForm.restockVariantId === exchangeForm.deductVariantId
+    ) {
+      showToast('Returned and replacement variant cannot be the same.', 'error');
       return;
     }
     const now = Date.now();

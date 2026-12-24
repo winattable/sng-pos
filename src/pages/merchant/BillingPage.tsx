@@ -395,7 +395,10 @@ export const BillingPage: React.FC = () => {
             min="0"
             disabled={!canDiscount}
             value={discountRupees}
-            onChange={(e) => setDiscountRupees(e.target.value)}
+            onChange={(e) => {
+              const v = e.target.value;
+              setDiscountRupees(v === '' ? '' : String(Math.max(0, Number(v) || 0)));
+            }}
             placeholder={canDiscount ? '0' : 'Hidden'}
             className="w-24 text-right rounded-lg border border-[var(--sng-border)] px-2 py-1 text-[13px] tabular-nums bg-[var(--sng-surface)] disabled:opacity-50"
           />

@@ -247,7 +247,7 @@ export const JewelleryHub: React.FC<{ tab: string }> = ({ tab }) => {
       stoneDeductionMg: deduction,
       netWeightMg: net,
       exchangeRatePerGramPaise: rate,
-      valuationPaise: Math.floor((net * rate) / 1000),
+      valuationPaise: Number((BigInt(net) * BigInt(rate)) / 1000n),
       linkedInvoiceNo: exchangeForm.linkedInvoiceNo.trim(),
       note: exchangeForm.note.trim(),
       createdAt: Date.now(),
@@ -328,6 +328,10 @@ export const JewelleryHub: React.FC<{ tab: string }> = ({ tab }) => {
   const submitBillPiece = () => {
     const item = data.jewelItems.find((i) => i.id === billItemId);
     if (!item) return;
+    if (latestRate(item.metalType, item.purity) <= 0) {
+      showToast(`Set a manual rate for ${item.metalType} ${item.purity} in Rates & Calc first.`, 'error');
+      return;
+    }
     const est = itemEstimate(item);
     const deduction = Math.min(est.total, Math.max(0, rupeesToPaise(billForm.exchangeDeduction)));
     const total = Math.max(0, est.total - deduction);

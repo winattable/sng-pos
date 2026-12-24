@@ -40,7 +40,7 @@ const FASHION_SECTIONS = [
 ];
 
 export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => {
-  const { state, updateIndustryData, createBill } = useSng();
+  const { state, updateIndustryData, createBill, addLoyaltyPoints, getCustomerLoyaltyPoints } = useSng();
   const navigate = useNavigate();
   const [toastNode, showToast] = useToast();
 
@@ -134,9 +134,18 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
 
   const addToCart = (st: FashionStyleEntity, v: FashionVariantEntity) => {
     const gstBps = resolveGarmentGstBps(st.salePaise, fd.taxRules);
+    const existing = cart.find((l) => l.variantId === v.id);
+    const nextQty = existing ? existing.qty + 1 : 1;
+    if (!fd.settings.allowNegativeStock && nextQty > v.stockQty) {
+      showToast(
+        v.stockQty <= 0 ? `${st.name} (${v.size} / ${v.colour}) is out of stock.` : `Only ${v.stockQty} pcs in stock.`,
+        'error'
+      );
+      return;
+    }
     setCart((prev) => {
-      const existing = prev.find((l) => l.variantId === v.id);
-      if (existing) {
+      const ex = prev.find((l) => l.variantId === v.id);
+      if (ex) {
         return prev.map((l) => (l.variantId === v.id ? { ...l, qty: l.qty + 1 } : l));
       }
       return [
@@ -167,10 +176,12 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
 
   const availPoints = useMemo(() => {
     if (!custKey) return 0;
-    return fd.loyaltyLedger
+    const fashionPts = fd.loyaltyLedger
       .filter((e) => (e.customerPhone && e.customerPhone === customerPhone.trim()) || (customerName.trim() && e.customerName.toLowerCase() === customerName.trim().toLowerCase()))
       .reduce((s, e) => s + e.pointsDelta, 0);
-  }, [fd.loyaltyLedger, custKey, customerPhone, customerName]);
+    const universalPts = getCustomerLoyaltyPoints(null, customerPhone.trim(), customerName.trim());
+    return Math.max(fashionPts, universalPts);
+  }, [fd.loyaltyLedger, custKey, customerPhone, customerName, getCustomerLoyaltyPoints]);
 
   // Cart Totals with exact integer paise math + per-piece garment GST slabs
   const totals = useMemo(() => {
@@ -187,10 +198,15 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
         schemeDiscountPaise = Math.round((minUnit * activeScheme.value) / 100);
       }
     }
-    const afterScheme = Math.max(0, grossPaise - schemeDiscountPaise);
+    let cumGross = 0;
+    let prevAlloc = 0;
     const taxCalcLines = cart.map((l) => {
-      const share = grossPaise > 0 ? Math.round(((l.unitPricePaise * l.qty) / grossPaise) * schemeDiscountPaise) : 0;
-      const net = Math.max(0, l.unitPricePaise * l.qty - share);
+      const lineGross = l.unitPricePaise * l.qty;
+      cumGross += lineGross;
+      const allocated = grossPaise > 0 ? Math.round((schemeDiscountPaise * cumGross) / grossPaise) : 0;
+      const lineDisc = Math.max(0, Math.min(lineGross, allocated - prevAlloc));
+      prevAlloc = allocated;
+      const net = Math.max(0, lineGross - lineDisc);
       return computeGrossTax(net, l.gstRateBps, fd.settings.taxInclusive);
     });
     const subtotalPaise = taxCalcLines.reduce((s, x) => s + x.basePaise, 0);
@@ -208,6 +224,7 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
     return {
       grossPaise,
       schemeDiscountPaise,
+      taxCalcLines,
       subtotalPaise,
       taxPaise,
       loyaltyRedeemedPts,
@@ -231,8 +248,8 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
       customerId: null,
       customerName: customerName.trim() || 'Walk-in Customer',
       orderType: 'COUNTER',
-      lines: cart.map((l) => {
-        const calc = computeGrossTax(l.unitPricePaise * l.qty, l.gstRateBps, fd.settings.taxInclusive);
+      lines: cart.map((l, idx) => {
+        const calc = totals.taxCalcLines[idx];
         return {
           itemId: l.variantId,
           itemName: `${l.styleName} (${l.size} / ${l.colour})`,
@@ -310,6 +327,25 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
         ...f.loyaltyLedger,
       ],
     }));
+
+    if (totals.loyaltyRedeemedPts > 0) {
+      addLoyaltyPoints({
+        customerName: customerName.trim() || 'Customer',
+        customerPhone: customerPhone.trim(),
+        billId: bill.id,
+        pointsDelta: -totals.loyaltyRedeemedPts,
+        note: `Redeemed on ${bill.billNumber}`,
+      });
+    }
+    if (totals.earnedPoints > 0 && customerName.trim()) {
+      addLoyaltyPoints({
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        billId: bill.id,
+        pointsDelta: totals.earnedPoints,
+        note: `Earned on ${bill.billNumber}`,
+      });
+    }
 
     setCart([]);
     setSelectedSchemeId('');
@@ -623,7 +659,18 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button type="button" onClick={() => setCart((p) => p.map((x) => (x.variantId === l.variantId ? { ...x, qty: x.qty - 1 } : x)).filter((x) => x.qty > 0))} className="w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer"><Minus size={12} /></button>
                         <span className="w-6 text-center text-[13px] font-bold">{l.qty}</span>
-                        <button type="button" onClick={() => setCart((p) => p.map((x) => (x.variantId === l.variantId ? { ...x, qty: x.qty + 1 } : x)))} className="w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer"><Plus size={12} /></button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const vObj = fd.variants.find((v) => v.id === l.variantId);
+                            if (!fd.settings.allowNegativeStock && vObj && l.qty + 1 > vObj.stockQty) {
+                              showToast(`Only ${vObj.stockQty} pcs in stock.`, 'error');
+                              return;
+                            }
+                            setCart((p) => p.map((x) => (x.variantId === l.variantId ? { ...x, qty: x.qty + 1 } : x)));
+                          }}
+                          className="w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer"
+                        ><Plus size={12} /></button>
                         <span className="w-16 text-right text-[13px] font-bold tabular-nums">{formatPaise(l.unitPricePaise * l.qty)}</span>
                         <button type="button" onClick={() => setCart((p) => p.filter((x) => x.variantId !== l.variantId))} className="text-[var(--sng-danger)] cursor-pointer"><Trash2 size={14} /></button>
                       </div>

@@ -156,6 +156,14 @@ export const FashionSuiteOps: React.FC<OpsProps> = ({ section, fd, updateFashion
       showToast('Enter customer name and select returned variant.', 'error');
       return;
     }
+    if (
+      retForm.kind !== 'RETURN' &&
+      retForm.replacementVariantId &&
+      retForm.returnedVariantId === retForm.replacementVariantId
+    ) {
+      showToast('Returned and replacement variant cannot be the same.', 'error');
+      return;
+    }
     const now = Date.now();
     const qty = Math.max(1, Math.round(Number(retForm.qty) || 1));
     const priceDiffPaise = rupeesToPaise(retForm.priceDiff);

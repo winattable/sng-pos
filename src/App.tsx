@@ -164,7 +164,7 @@ const DemoAutoLogin: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    loginDemoShop();
+    loginDemoShop('OWNER');
     navigate('/dashboard', { replace: true });
   }, [loginDemoShop, navigate]);
 

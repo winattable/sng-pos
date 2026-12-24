@@ -149,17 +149,42 @@ export const AdminShopPage: React.FC = () => {
 /* 2. Staff & Custom Visibility Permissions (All 10 Business Types)    */
 /* ------------------------------------------------------------------ */
 export const AdminStaffPage: React.FC = () => {
-  const { state, upsertStaff } = useSng();
+  const { state, currentUser, upsertStaff } = useSng();
   const [editing, setEditing] = useState<Partial<UserEntity> | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!editing?.name || !editing.phone || !editing.role) return;
+    const cleanPhone = editing.phone.replace(/\D/g, '').slice(-10);
+    if (cleanPhone.length < 10) {
+      setFormError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!editing.pin || editing.pin.length !== 4) {
+      setFormError('Please enter a 4-digit PIN.');
+      return;
+    }
+    const duplicate = state.staff.find(
+      (u) => u.id !== editing.id && u.phone.replace(/\D/g, '').slice(-10) === cleanPhone
+    );
+    if (duplicate) {
+      setFormError(`Mobile number is already assigned to ${duplicate.name}.`);
+      return;
+    }
+    const isSelfOwner = editing.id === currentUser.id && currentUser.role === 'OWNER';
+    const nextRole: UserRole = isSelfOwner ? 'OWNER' : editing.role;
     const perms =
-      editing.role === 'OWNER'
+      nextRole === 'OWNER'
         ? makeDefaultPermissionsForRole('OWNER')
-        : { ...makeDefaultPermissionsForRole(editing.role), ...(editing.permissions || {}) };
-    upsertStaff({ ...editing, permissions: perms } as UserEntity);
+        : { ...makeDefaultPermissionsForRole(nextRole), ...(editing.permissions || {}) };
+    upsertStaff({
+      ...editing,
+      role: nextRole,
+      isActive: isSelfOwner ? true : editing.isActive ?? true,
+      permissions: perms,
+    } as UserEntity);
     setEditing(null);
   };
 
@@ -319,6 +344,11 @@ export const AdminStaffPage: React.FC = () => {
               <span className="text-[14px] font-semibold">Login Active</span>
               <SngCompactSwitch checked={editing.isActive ?? true} onChange={(v) => setEditing({ ...editing, isActive: v })} />
             </div>
+            {formError && (
+              <div className="rounded-xl bg-[var(--sng-danger-soft)] text-[var(--sng-danger)] px-3.5 py-2 text-[13px] font-semibold">
+                {formError}
+              </div>
+            )}
             <button type="submit" className="sng-primary-btn w-full cursor-pointer">Save Staff &amp; Permissions</button>
           </form>
         </div>

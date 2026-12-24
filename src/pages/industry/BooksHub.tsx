@@ -192,6 +192,10 @@ export const BooksHub: React.FC<{ tab: string }> = ({ tab }) => {
   const confirmSellProduct = () => {
     if (!sellProductTarget) return;
     const qty = Math.max(1, Math.round(Number(sellForm.qty) || 1));
+    if (qty > sellProductTarget.stockQty) {
+      showToast(`Only ${sellProductTarget.stockQty} in stock.`, 'error');
+      return;
+    }
     const unitPricePaise = activePrice(sellProductTarget);
     quickBill({
       itemId: sellProductTarget.id,
@@ -245,6 +249,10 @@ export const BooksHub: React.FC<{ tab: string }> = ({ tab }) => {
   const confirmSellBundle = () => {
     if (!sellBundleTarget) return;
     const qty = Math.max(1, Math.round(Number(sellForm.qty) || 1));
+    if (qty > sellBundleTarget.stockSets) {
+      showToast(`Only ${sellBundleTarget.stockSets} set(s) in stock.`, 'error');
+      return;
+    }
     quickBill({
       itemId: sellBundleTarget.id,
       itemName: `${sellBundleTarget.name} (Set)`,
