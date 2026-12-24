@@ -614,25 +614,20 @@ export const AppShell: React.FC<{
 
   return (
     <ChromeVisibilityContext.Provider value={chromeVisible}>
-      <div className="min-h-screen flex bg-[var(--sng-bg)] text-[var(--sng-text-primary)]">
-        {/* Desktop Persistent Editorial Left Sidebar (>= 1024px) */}
-        <aside className="no-print hidden lg:block w-[276px] shrink-0 border-r border-[var(--sng-border)] bg-[var(--sng-surface)] sticky top-0 h-screen">
-          {renderSidebarContent()}
-        </aside>
-
-        {/* Mobile/Tablet Slide-Over Editorial Drawer */}
+      <div className="min-h-screen flex flex-col bg-[var(--sng-bg)] text-[var(--sng-text-primary)]">
+        {/* Slide-Over Navigation Drawer (opened on demand only — zero permanent sidebar!) */}
         {drawerOpen && (
-          <div className="no-print fixed inset-0 z-50 lg:hidden flex">
+          <div className="no-print fixed inset-0 z-50 flex">
             <div
-              className="fixed inset-0 bg-black/45"
+              className="fixed inset-0 bg-black/40 backdrop-blur-[2px] sng-fade-in"
               onClick={() => setDrawerOpen(false)}
             />
-            <div className="relative w-[86%] max-w-[330px] h-full bg-[var(--sng-surface)] shadow-2xl z-10">
+            <div className="relative w-[88%] max-w-[340px] h-full bg-[var(--sng-surface)] shadow-2xl z-10 border-r border-[var(--sng-border)]">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close menu"
-                className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer"
+                className="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-[var(--sng-surface-muted)] hover:brightness-95 flex items-center justify-center cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -641,88 +636,90 @@ export const AppShell: React.FC<{
           </div>
         )}
 
-        {/* Main Content Column */}
+        {/* Main Full-Width Content Column */}
         <div className="flex-1 min-w-0 max-w-full overflow-x-clip flex flex-col">
-          {/* Sticky Top Header Bar (58px) */}
-          <header className="no-print sticky top-0 z-30 h-[58px] bg-[var(--sng-surface)] border-b border-[var(--sng-border)] px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="Open Menu"
-                className="lg:hidden w-[44px] h-[44px] flex items-center justify-center rounded-full hover:bg-[var(--sng-surface-muted)] cursor-pointer shrink-0"
-              >
-                <SngMenuStaggeredIcon size={23} />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/dashboard')}
-                className="flex items-center gap-2 cursor-pointer pl-0.5 shrink-0"
-              >
-                <SngWordmark size="md" className="text-[var(--sng-text-primary)]" />
-                {isAdminRoute && (
-                  <span className="hidden sm:inline px-2.5 py-0.5 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-chip-blue-text)] text-[11px] font-bold tracking-wide uppercase">
-                    ADMIN
-                  </span>
-                )}
-              </button>
+          {/* Sleek Frosted Top Navigation Bar (no permanent sidebar) */}
+          <header className="no-print sticky top-0 z-30 h-[62px] bg-[var(--sng-surface)]/92 backdrop-blur-md border-b border-[var(--sng-border)]/80">
+            <div className="h-full max-w-[1240px] mx-auto px-3.5 sm:px-6 flex items-center justify-between gap-3">
+              {/* Left: Menu trigger + Brand */}
+              <div className="flex items-center gap-2 min-w-0 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-label="Open Menu"
+                  className="w-[40px] h-[40px] flex items-center justify-center rounded-full hover:bg-[var(--sng-surface-muted)] text-[var(--sng-text-primary)] cursor-pointer shrink-0 transition-colors"
+                >
+                  <SngMenuStaggeredIcon size={21} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard')}
+                  className="flex items-center gap-2 cursor-pointer shrink-0"
+                >
+                  <SngWordmark size="md" className="text-[var(--sng-text-primary)]" />
+                  {isAdminRoute && (
+                    <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-chip-blue-text)] text-[10.5px] font-bold tracking-wide uppercase">
+                      Admin
+                    </span>
+                  )}
+                </button>
+              </div>
 
-              {/* Desktop Outlet & Sync Pill */}
-              <div className="hidden xl:flex items-center gap-2 ml-3">
-                <div className="px-3 py-1.5 rounded-full bg-[var(--sng-surface-muted)] text-[12.5px] font-semibold text-[var(--sng-text-primary)] flex items-center gap-2">
+              {/* Center: Clean Desktop Pill Navigation */}
+              <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-1 bg-[var(--sng-surface-muted)]/85 p-1 rounded-full border border-[var(--sng-border)]/70">
+                {[
+                  { label: 'Home', path: '/dashboard', active: location.pathname === '/dashboard' || location.pathname === '/tables' || location.pathname === '/kitchen' },
+                  { label: 'Parties', path: '/customers', active: location.pathname.startsWith('/customers') },
+                  { label: activeMeta.primaryTabLabel, path: thirdTabPath, active: location.pathname.startsWith('/items') || (isCustomHub && location.pathname === activeMeta.hubPath) || location.pathname.startsWith('/fashion') },
+                  { label: 'Reports', path: '/reports', active: location.pathname.startsWith('/reports') },
+                  { label: 'More', path: '/more', active: location.pathname === '/more' },
+                  { label: 'Admin', path: '/admin/shop', active: isAdminRoute },
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => navigate(item.path)}
+                    className={`px-3.5 py-1.5 rounded-full text-[13px] transition-all cursor-pointer whitespace-nowrap ${
+                      item.active
+                        ? 'bg-[var(--sng-surface)] text-[var(--sng-primary)] font-bold shadow-[0_1px_4px_rgba(16,24,40,0.08)]'
+                        : 'text-[var(--sng-text-secondary)] font-semibold hover:text-[var(--sng-text-primary)]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+
+              {/* Right: Status dot + Quick Action Pill */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={triggerSyncNow}
+                  title={`Synced ${formatTimeAgo(state.lastSyncedAt)} — click to sync`}
+                  className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sng-surface-muted)]/85 text-[12px] font-semibold text-[var(--sng-text-secondary)] hover:text-[var(--sng-text-primary)] cursor-pointer transition-colors"
+                >
                   <span
                     className={`w-2 h-2 rounded-full ${
                       state.isOnline ? 'bg-[#16A34A]' : 'bg-[#D97706]'
                     }`}
                   />
-                  <span className="truncate max-w-[180px]">{state.shop.name}</span>
-                  <span className="text-[var(--sng-text-secondary)] font-normal">
-                    · {formatTimeAgo(state.lastSyncedAt)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Clean Merchant / Shop Admin Switcher (Zero Founder links!) */}
-              <div className="hidden md:flex items-center bg-[var(--sng-surface-muted)] rounded-full p-1 gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => navigate('/dashboard')}
-                  className={`px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
-                    !isAdminRoute
-                      ? 'bg-[var(--sng-surface)] text-[var(--sng-primary)] shadow-xs'
-                      : 'text-[var(--sng-text-secondary)]'
-                  }`}
-                >
-                  POS App
+                  <span className="truncate max-w-[140px]">{state.shop.name}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/admin/shop')}
-                  className={`px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
-                    isAdminRoute
-                      ? 'bg-[var(--sng-surface)] text-[var(--sng-primary)] shadow-xs'
-                      : 'text-[var(--sng-text-secondary)]'
-                  }`}
-                >
-                  Shop Admin
-                </button>
-              </div>
 
-              {location.pathname === '/items' && onOpenScanner ? (
-                <SngHeaderActionPill
-                  text="Scan QR"
-                  icon={<QrCode size={17} />}
-                  onClick={onOpenScanner}
-                />
-              ) : (
-                <SngHeaderActionPill
-                  text={state.hideDashboardAmounts ? 'Show' : 'Hide'}
-                  icon={state.hideDashboardAmounts ? <Eye size={17} /> : <EyeOff size={17} />}
-                  onClick={toggleHideAmounts}
-                />
-              )}
+                {location.pathname === '/items' && onOpenScanner ? (
+                  <SngHeaderActionPill
+                    text="Scan QR"
+                    icon={<QrCode size={17} />}
+                    onClick={onOpenScanner}
+                  />
+                ) : (
+                  <SngHeaderActionPill
+                    text={state.hideDashboardAmounts ? 'Show' : 'Hide'}
+                    icon={state.hideDashboardAmounts ? <Eye size={17} /> : <EyeOff size={17} />}
+                    onClick={toggleHideAmounts}
+                  />
+                )}
+              </div>
             </div>
           </header>
 
@@ -751,14 +748,10 @@ export const AppShell: React.FC<{
             </div>
           )}
 
-          {/* Main Screen Container */}
+          {/* Main Screen Container — Clean Centered Editorial Layout */}
           <main
-            className={`flex-1 w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 ${
-              showFloatingBottomNav ? 'pb-44 lg:pb-12' : 'pb-12'
-            } ${
-              isAdminRoute || location.pathname.startsWith('/billing')
-                ? 'max-w-[1280px]'
-                : 'max-w-[1160px]'
+            className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 max-w-[1240px] ${
+              showFloatingBottomNav ? 'pb-44 lg:pb-14' : 'pb-14'
             }`}
           >
             {children}

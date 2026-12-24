@@ -496,7 +496,7 @@ export const HomePage: React.FC = () => {
                 </p>
               )}
             </div>
-            <div className="flex gap-1.5 overflow-x-auto">
+            <div className="flex gap-1.5 overflow-x-auto sng-no-scrollbar">
               {workspaceBlock.chips.map((c) => (
                 <button
                   key={c.label}

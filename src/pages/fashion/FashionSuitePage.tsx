@@ -441,7 +441,7 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
         </button>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto pb-1 sng-no-scrollbar">
         {FASHION_SECTIONS.map((s) => (
           <button
             key={s.key}
@@ -803,7 +803,40 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
               <div className="pt-2 tracking-[3px] text-[15px] font-bold">||||| ||| ||||</div>
               <div className="text-[11px]">{tagVariant.v.barcode}</div>
             </div>
-            <button type="button" onClick={() => window.print()} className="sng-primary-btn w-full inline-flex items-center justify-center gap-2 cursor-pointer">
+            <button
+              type="button"
+              onClick={() => {
+                const win = window.open('', '_blank', 'width=360,height=320');
+                if (!win) {
+                  window.print();
+                  return;
+                }
+                const esc = (s: string) =>
+                  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                win.document.write(`<!doctype html><html><head><title>Barcode Tag</title><style>
+                  @page { size: 50mm 32mm; margin: 1mm; }
+                  body { margin: 0; padding: 6px; font-family: Arial, sans-serif; text-align: center; color: #000; }
+                  .shop { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+                  .name { font-size: 11px; font-weight: 700; margin-top: 2px; }
+                  .meta { font-size: 9px; margin-top: 1px; }
+                  .price { font-size: 16px; font-weight: 800; margin-top: 4px; }
+                  .mrp { font-size: 8px; }
+                  .bars { font-family: monospace; font-size: 14px; font-weight: 700; letter-spacing: 2px; margin-top: 4px; }
+                  .code { font-size: 9px; font-family: monospace; }
+                </style></head><body>
+                  <div class="shop">${esc(state.shop.name)}</div>
+                  <div class="name">${esc(tagVariant.style.name)}</div>
+                  <div class="meta">Size: ${esc(tagVariant.v.size)} | ${esc(tagVariant.v.colour)}</div>
+                  <div class="price">${esc(formatPaise(tagVariant.style.salePaise))}</div>
+                  <div class="mrp">MRP ${esc(formatPaise(tagVariant.style.mrpPaise))} (Incl. of all taxes)</div>
+                  <div class="bars">||||| ||| ||||</div>
+                  <div class="code">${esc(tagVariant.v.barcode)}</div>
+                  <script>window.onload=function(){window.print();setTimeout(function(){window.close();},300);};<\/script>
+                </body></html>`);
+                win.document.close();
+              }}
+              className="sng-primary-btn w-full inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
               <Printer size={16} /> Print Tag
             </button>
           </div>

@@ -81,7 +81,7 @@ export const HubTabs: React.FC<{
   active: string;
   onChange: (key: string) => void;
 }> = ({ tabs, active, onChange }) => (
-  <div className="flex gap-2 overflow-x-auto pb-1">
+  <div className="flex gap-2 overflow-x-auto pb-1 sng-no-scrollbar">
     {tabs.map((t) => (
       <button
         key={t.key}

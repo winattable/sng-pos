@@ -13,11 +13,11 @@
   --sng-highlight-border: #C9DAF5;
 
   /* Surfaces & Canvas */
-  --sng-bg: #F6F8FC;
+  --sng-bg: #F5F7FB;
   --sng-surface: #FFFFFF;
-  --sng-surface-muted: #F2F4F8;
-  --sng-border: #E6EAF2;
-  --sng-card-shadow: rgba(16, 24, 40, 0.08);
+  --sng-surface-muted: #F1F4F9;
+  --sng-border: #E5E9F2;
+  --sng-card-shadow: rgba(15, 23, 42, 0.05);
 
   /* Typography Ink */
   --sng-text-primary: #111827;
@@ -103,9 +103,18 @@ html, body {
   background: var(--sng-surface);
   border: 1px solid var(--sng-border);
   border-radius: 20px;
-  box-shadow: 0 4px 16px var(--sng-card-shadow);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -10px var(--sng-card-shadow);
   min-width: 0;
   max-width: 100%;
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.sng-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sng-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .tabular-nums {
