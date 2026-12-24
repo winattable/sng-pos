@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, MessageSquare, Plus, Search, Users, X } from 'lucide-react';
 import { useSng } from '../../store/SngContext';
 import { useChromeVisible } from '../../components/AppShell';
-import type { CustomerEntity } from '../../types/sng';
+import { hasPerm, type CustomerEntity } from '../../types/sng';
 import { formatDateTime, formatPaise, rupeesToPaise } from '../../utils/money';
 import {
   SngCard,
@@ -13,7 +13,7 @@ import {
 } from '../../components/SngComponents';
 
 export const CustomersPage: React.FC = () => {
-  const { state, upsertCustomer, recordPartyPayment } = useSng();
+  const { state, currentUser, upsertCustomer, recordPartyPayment, getCustomerLoyaltyPoints } = useSng();
   const chromeVisible = useChromeVisible();
   const [tab, setTab] = useState<'PARTIES' | 'GROUPS'>('PARTIES');
   const [search, setSearch] = useState('');
@@ -33,7 +33,7 @@ export const CustomersPage: React.FC = () => {
   const [payAmount, setPayAmount] = useState('');
   const [payNote, setPayNote] = useState('');
 
-  const hidden = state.hideDashboardAmounts;
+  const hidden = state.hideDashboardAmounts || !hasPerm(currentUser, 'viewSalesTotals');
 
   const totalToReceive = useMemo(
     () => state.customers.reduce((acc, c) => acc + c.creditBalancePaise, 0),
@@ -161,6 +161,12 @@ export const CustomersPage: React.FC = () => {
                           text={party.partyType}
                           variant={party.partyType === 'SUPPLIER' ? 'amber' : 'blue'}
                         />
+                        {party.partyType === 'CUSTOMER' && getCustomerLoyaltyPoints(party.id, party.phone, party.name) > 0 && (
+                          <SngStatusPill
+                            text={`${getCustomerLoyaltyPoints(party.id, party.phone, party.name)} pts`}
+                            variant="green"
+                          />
+                        )}
                       </div>
                       <div className="text-[12.5px] text-[var(--sng-text-secondary)] truncate">
                         {party.phone || 'No phone'} · {party.category}

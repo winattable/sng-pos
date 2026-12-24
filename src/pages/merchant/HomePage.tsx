@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, ChevronRight, Plus, Printer, X } from 'lucide-react';
 import { useSng } from '../../store/SngContext';
 import { useChromeVisible } from '../../components/AppShell';
-import { BUSINESS_TYPES } from '../../types/sng';
+import { BUSINESS_TYPES, hasPerm } from '../../types/sng';
 import { formatDateTime, formatPaise, isSameLocalDay } from '../../utils/money';
 import { formatMg } from '../../utils/jewellery';
 import { dateKey } from '../industry/hubKit';
@@ -29,14 +29,18 @@ import {
 import { ReceiptModal } from '../../components/ReceiptModal';
 
 export const HomePage: React.FC = () => {
-  const { state } = useSng();
+  const { state, currentUser } = useSng();
   const chromeVisible = useChromeVisible();
   const navigate = useNavigate();
 
   const [selectedBillId, setSelectedBillId] = useState<string | null>(null);
   const [showItemsBreakdown, setShowItemsBreakdown] = useState(false);
 
-  const hidden = state.hideDashboardAmounts;
+  const canViewSales = hasPerm(currentUser, 'viewSalesTotals');
+  const canViewTx = hasPerm(currentUser, 'viewTransactions');
+  const canViewReports = hasPerm(currentUser, 'viewReports');
+  const canHub = hasPerm(currentUser, 'accessIndustryHub');
+  const hidden = state.hideDashboardAmounts || !canViewSales;
   const activeMeta = BUSINESS_TYPES[state.shop.businessType];
   const isRestaurant = activeMeta.usesTablesAndKot;
   const isCustomHub = activeMeta.isCustomIndustryHub;
@@ -408,7 +412,8 @@ export const HomePage: React.FC = () => {
           </div>
         </SngCard>
 
-        {/* Desktop Hourly Sales Mini-Chart */}
+      {/* Desktop Hourly Sales Mini-Chart (hidden when owner hides revenue) */}
+        {canViewSales && canViewReports && (
         <SngCard className="hidden lg:flex lg:col-span-5 flex-col justify-between min-h-[158px]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -441,6 +446,7 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
         </SngCard>
+        )}
       </div>
 
       {/* 3. Top-selling items today (RaseedPillServiceCard) */}
@@ -482,8 +488,8 @@ export const HomePage: React.FC = () => {
         }
       />
 
-      {/* 4. Dynamic Industry Workspace Block (8 custom hubs) */}
-      {workspaceBlock && (
+      {/* 4. Dynamic Industry Workspace Block (8 custom hubs + Fashion) */}
+      {workspaceBlock && canHub && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
             <div>
@@ -539,7 +545,7 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* 4b. Restaurant Section (Tables & Kitchen quick cards) */}
-      {isRestaurant && (
+      {isRestaurant && canHub && (
         <section className="space-y-3">
           <div className="flex items-center gap-2 px-0.5">
             <SngCutleryIcon size={21} className="text-[var(--sng-text-primary)]" />
@@ -583,7 +589,8 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 5. Recent Sales (N) */}
+      {/* 5. Recent Sales (N) — hidden if owner restricts past bills */}
+      {canViewTx && (
       <SngCard>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
@@ -669,6 +676,7 @@ export const HomePage: React.FC = () => {
           </div>
         )}
       </SngCard>
+      )}
 
       {/* Mobile Floating "+ New Bill" CTA synced in lockstep with Floating Bottom Nav */}
       <div

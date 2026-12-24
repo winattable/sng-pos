@@ -15,7 +15,16 @@ import {
   X,
 } from 'lucide-react';
 import { useSng } from '../../store/SngContext';
-import { BUSINESS_TYPES, type BusinessTypeCode, type UserEntity, type UserRole } from '../../types/sng';
+import {
+  BUSINESS_TYPES,
+  STAFF_PERMISSION_META,
+  makeDefaultPermissionsForRole,
+  resolveUserPermissions,
+  type BusinessTypeCode,
+  type StaffPermissions,
+  type UserEntity,
+  type UserRole,
+} from '../../types/sng';
 import { formatDateOnly, formatDateTime, formatPaise, formatTimeAgo } from '../../utils/money';
 import { downloadCsv, downloadJson } from '../../utils/exportCsv';
 import { SngCard, SngCompactSwitch, SngStatusPill } from '../../components/SngComponents';
@@ -137,17 +146,8 @@ export const AdminShopPage: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 2. Staff & RBAC                                                     */
+/* 2. Staff & Custom Visibility Permissions (All 10 Business Types)    */
 /* ------------------------------------------------------------------ */
-const ROLE_PERMS: Record<UserRole, string[]> = {
-  OWNER: ['Billing', 'Voids & Discounts', 'Reports', 'Inventory', 'Staff', 'Subscription', 'Delete Shop'],
-  MANAGER: ['Billing', 'Voids & Discounts', 'Reports', 'Inventory'],
-  CASHIER: ['Billing', 'Customers', 'Own Shift'],
-  CAPTAIN: ['Tables & KOT', 'Order Taking'],
-  KITCHEN: ['KOT Board (read/update)'],
-};
-const ALL_PERMS = ['Billing', 'Customers', 'Own Shift', 'Tables & KOT', 'Order Taking', 'KOT Board (read/update)', 'Voids & Discounts', 'Reports', 'Inventory', 'Staff', 'Subscription', 'Delete Shop'];
-
 export const AdminStaffPage: React.FC = () => {
   const { state, upsertStaff } = useSng();
   const [editing, setEditing] = useState<Partial<UserEntity> | null>(null);
@@ -155,92 +155,171 @@ export const AdminStaffPage: React.FC = () => {
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing?.name || !editing.phone || !editing.role) return;
-    upsertStaff(editing as UserEntity);
+    const perms =
+      editing.role === 'OWNER'
+        ? makeDefaultPermissionsForRole('OWNER')
+        : { ...makeDefaultPermissionsForRole(editing.role), ...(editing.permissions || {}) };
+    upsertStaff({ ...editing, permissions: perms } as UserEntity);
     setEditing(null);
   };
+
+  const editPerms: StaffPermissions = editing?.role
+    ? editing.role === 'OWNER'
+      ? makeDefaultPermissionsForRole('OWNER')
+      : { ...makeDefaultPermissionsForRole(editing.role), ...(editing.permissions || {}) }
+    : makeDefaultPermissionsForRole('CASHIER');
 
   return (
     <div className="space-y-4 sng-fade-in">
       <PageTitle
-        title="Staff & Permissions"
-        subtitle="PIN login for Android/Web POS · role-based access control"
+        title="Staff & Visibility Controls"
+        subtitle="Create separate Owner & Staff logins and choose exactly what details each staff member can see"
         action={
-          <button type="button" onClick={() => setEditing({ role: 'CASHIER', maxDiscountPercent: 10, isActive: true, pin: '' })} className="sng-primary-btn px-5 inline-flex items-center gap-2 text-[14px] cursor-pointer">
+          <button
+            type="button"
+            onClick={() =>
+              setEditing({
+                role: 'CASHIER',
+                maxDiscountPercent: 10,
+                permissions: makeDefaultPermissionsForRole('CASHIER'),
+                isActive: true,
+                pin: '',
+              })
+            }
+            className="sng-primary-btn px-5 inline-flex items-center gap-2 text-[14px] cursor-pointer"
+          >
             <UserPlus size={18} /> Add Staff
           </button>
         }
       />
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        {state.staff.map((u) => (
-          <SngCard key={u.id} className={`space-y-2.5 ${!u.isActive ? 'opacity-60' : ''}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-11 h-11 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold flex items-center justify-center shrink-0">{u.name.slice(0, 2).toUpperCase()}</div>
-                <div className="min-w-0">
-                  <div className="text-[15.5px] font-bold truncate">{u.name}</div>
-                  <div className="text-[12.5px] text-[var(--sng-text-secondary)] break-words">{u.phone} · Max discount {u.maxDiscountPercent}%</div>
+        {state.staff.map((u) => {
+          const perms = resolveUserPermissions(u);
+          const visibleCount = STAFF_PERMISSION_META.filter((m) => perms[m.key]).length;
+          const hiddenCount = STAFF_PERMISSION_META.length - visibleCount;
+          return (
+            <SngCard key={u.id} className={`space-y-3 ${!u.isActive ? 'opacity-60' : ''}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-11 h-11 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold flex items-center justify-center shrink-0">
+                    {u.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[15.5px] font-bold truncate">{u.name}</div>
+                    <div className="text-[12.5px] text-[var(--sng-text-secondary)] break-words">
+                      {u.phone} · PIN: <strong className="font-mono">{u.pin}</strong> · Max disc {u.maxDiscountPercent}%
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <SngStatusPill text={u.role} variant={u.role === 'OWNER' ? 'primary' : 'blue'} />
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ ...u, permissions: resolveUserPermissions(u) })}
+                    className="w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer"
+                    aria-label={`Edit ${u.name}`}
+                  >
+                    <Pencil size={15} />
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <SngStatusPill text={u.role} variant={u.role === 'OWNER' ? 'primary' : 'blue'} />
-                <button type="button" onClick={() => setEditing(u)} className="w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer"><Pencil size={15} /></button>
+              <div className="text-[12px] font-semibold text-[var(--sng-text-secondary)]">
+                {u.role === 'OWNER'
+                  ? 'Full Owner access — sees every feature & financial detail'
+                  : `${visibleCount} visible · ${hiddenCount} hidden from this staff login`}
               </div>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {ROLE_PERMS[u.role].map((p) => <SngStatusPill key={p} text={p} variant="muted" />)}
-            </div>
-          </SngCard>
-        ))}
-      </div>
-
-      <SngCard className="overflow-x-auto">
-        <div className="text-[15.5px] font-bold mb-3">Permission Matrix</div>
-        <table className="w-full text-[13px]">
-          <thead>
-            <tr className="text-left text-[var(--sng-text-secondary)]">
-              <th className="py-2 pr-4">Permission</th>
-              {(Object.keys(ROLE_PERMS) as UserRole[]).map((r) => <th key={r} className="py-2 px-2 text-center">{r}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {ALL_PERMS.map((p) => (
-              <tr key={p} className="border-t border-[var(--sng-border)]">
-                <td className="py-2 pr-4 font-semibold">{p}</td>
-                {(Object.keys(ROLE_PERMS) as UserRole[]).map((r) => (
-                  <td key={r} className="py-2 px-2 text-center">
-                    {ROLE_PERMS[r].includes(p) ? <Check size={16} className="inline text-[var(--sng-growth-green)]" /> : <span className="text-[var(--sng-border)]">—</span>}
-                  </td>
+              <div className="flex flex-wrap gap-1.5">
+                {STAFF_PERMISSION_META.map((m) => (
+                  <SngStatusPill
+                    key={m.key}
+                    text={`${perms[m.key] ? '✓' : '✕'} ${m.label}`}
+                    variant={perms[m.key] ? 'green' : 'muted'}
+                  />
                 ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </SngCard>
+              </div>
+            </SngCard>
+          );
+        })}
+      </div>
 
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <form onSubmit={save} className="w-full max-w-[440px] rounded-[24px] bg-[var(--sng-surface)] border border-[var(--sng-border)] p-5 space-y-3 shadow-2xl sng-fade-in">
+          <form
+            onSubmit={save}
+            className="w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-[24px] bg-[var(--sng-surface)] border border-[var(--sng-border)] p-5 space-y-3.5 shadow-2xl sng-fade-in"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="text-[18px] font-bold">{editing.id ? 'Edit Staff' : 'Add Staff'}</h3>
-              <button type="button" onClick={() => setEditing(null)}><X size={18} /></button>
+              <h3 className="text-[18px] font-bold">{editing.id ? 'Edit Staff & Visibility' : 'Add Staff Login'}</h3>
+              <button type="button" onClick={() => setEditing(null)} className="w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer">
+                <X size={18} />
+              </button>
             </div>
             <input required placeholder="Full name" className={inputCls} value={editing.name || ''} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-            <input required placeholder="Phone (login)" className={inputCls} value={editing.phone || ''} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} />
+            <input required placeholder="Phone (used for Staff Login)" className={inputCls} value={editing.phone || ''} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} />
             <div className="grid grid-cols-2 gap-2">
-              <select className={inputCls} value={editing.role} onChange={(e) => setEditing({ ...editing, role: e.target.value as UserRole })}>
-                {(Object.keys(ROLE_PERMS) as UserRole[]).map((r) => <option key={r} value={r} className="text-[#111827]">{r}</option>)}
+              <select
+                className={inputCls}
+                value={editing.role}
+                onChange={(e) => {
+                  const nextRole = e.target.value as UserRole;
+                  setEditing({
+                    ...editing,
+                    role: nextRole,
+                    permissions: makeDefaultPermissionsForRole(nextRole),
+                  });
+                }}
+              >
+                {(['OWNER', 'MANAGER', 'CASHIER', 'CAPTAIN', 'KITCHEN'] as UserRole[]).map((r) => (
+                  <option key={r} value={r} className="text-[#111827]">{r}</option>
+                ))}
               </select>
-              <input placeholder="4-digit PIN" maxLength={4} inputMode="numeric" className={inputCls} value={editing.pin || ''} onChange={(e) => setEditing({ ...editing, pin: e.target.value.replace(/\D/g, '') })} />
+              <input
+                required
+                placeholder="4-digit PIN"
+                maxLength={4}
+                inputMode="numeric"
+                className={inputCls}
+                value={editing.pin || ''}
+                onChange={(e) => setEditing({ ...editing, pin: e.target.value.replace(/\D/g, '') })}
+              />
             </div>
             <div>
               <label className={labelCls}>Max discount cap: {editing.maxDiscountPercent ?? 0}%</label>
               <input type="range" min={0} max={100} value={editing.maxDiscountPercent ?? 0} onChange={(e) => setEditing({ ...editing, maxDiscountPercent: Number(e.target.value) })} className="w-full accent-[var(--sng-primary)]" />
             </div>
-            <div className="flex items-center justify-between rounded-xl bg-[var(--sng-surface-muted)] px-3.5 py-1.5">
-              <span className="text-[14px] font-semibold">Active</span>
+
+            <div className="rounded-2xl border border-[var(--sng-border)] p-3.5 space-y-2.5">
+              <div className="text-[13.5px] font-bold">
+                {editing.role === 'OWNER'
+                  ? 'Owner always has full access to all features'
+                  : 'Choose what this staff member can see'}
+              </div>
+              {STAFF_PERMISSION_META.map((m) => (
+                <div key={m.key} className="flex items-center justify-between gap-3 py-1 border-t border-[var(--sng-border)] first:border-0">
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold">{m.label}</div>
+                    <div className="text-[11.5px] text-[var(--sng-text-secondary)]">{m.desc}</div>
+                  </div>
+                  <SngCompactSwitch
+                    checked={editPerms[m.key]}
+                    onChange={(v) => {
+                      if (editing.role === 'OWNER') return;
+                      setEditing({
+                        ...editing,
+                        permissions: { ...editPerms, [m.key]: v },
+                      });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between rounded-xl bg-[var(--sng-surface-muted)] px-3.5 py-2">
+              <span className="text-[14px] font-semibold">Login Active</span>
               <SngCompactSwitch checked={editing.isActive ?? true} onChange={(v) => setEditing({ ...editing, isActive: v })} />
             </div>
-            <button type="submit" className="sng-primary-btn w-full cursor-pointer">Save Staff</button>
+            <button type="submit" className="sng-primary-btn w-full cursor-pointer">Save Staff &amp; Permissions</button>
           </form>
         </div>
       )}

@@ -15,6 +15,8 @@ import type {
   ItemEntity,
   KotEntity,
   LedgerTransaction,
+  LoyaltyPointTransaction,
+  LoyaltyProgramSettings,
   PaymentEntity,
   PlatformAdmin,
   PlatformAuditLog,
@@ -24,11 +26,12 @@ import type {
   ShiftEntity,
   ShopAuditLog,
   ShopEntity,
+  StaffPermissions,
   SubscriptionPlan,
   UserEntity,
   BusinessTypeCode,
 } from '../types/sng';
-import { BUSINESS_TYPES, normalizeBusinessType } from '../types/sng';
+import { BUSINESS_TYPES, makeDefaultPermissionsForRole, normalizeBusinessType } from '../types/sng';
 import {
   emptyIndustryData,
   makeDefaultIndustrySettings,
@@ -111,6 +114,9 @@ export interface SngPersistedState {
   industrySettings: IndustrySettingsMap;
   industryData: IndustryDataState;
   onboarded: boolean;
+  // Universal Loyalty Point System (all 10 business categories)
+  loyaltySettings: LoyaltyProgramSettings;
+  loyaltyTransactions: LoyaltyPointTransaction[];
 }
 
 const STORAGE_KEY = 'sng_pos_platform_state_v2';
@@ -155,6 +161,36 @@ function buildInitialState(): SngPersistedState {
     industrySettings: {},
     industryData: { ...emptyIndustryData(), fashion: makeDefaultFashionData(initialShop.id) },
     onboarded: true,
+    loyaltySettings: {
+      enabled: true,
+      pointsPer100Inr: 2,
+      redeemPaisePerPoint: 100, // 1 pt = ₹1
+      minRedeemPoints: 10,
+    },
+    loyaltyTransactions: [
+      {
+        id: 'loy-seed-1',
+        shopId: initialShop.id,
+        customerId: initialCustomers[1]?.id ?? null,
+        customerName: initialCustomers[1]?.name ?? 'Sneha Kulkarni',
+        customerPhone: initialCustomers[1]?.phone ?? '+91 98221 04512',
+        billId: null,
+        pointsDelta: 85,
+        note: 'Welcome & purchase loyalty points',
+        createdAt: Date.now() - 3 * 86400000,
+      },
+      {
+        id: 'loy-seed-2',
+        shopId: initialShop.id,
+        customerId: initialCustomers[2]?.id ?? null,
+        customerName: initialCustomers[2]?.name ?? 'Rohan Deshmukh',
+        customerPhone: initialCustomers[2]?.phone ?? '+91 98501 23490',
+        billId: null,
+        pointsDelta: 42,
+        note: 'Earned on repeat visits',
+        createdAt: Date.now() - 86400000,
+      },
+    ],
   };
 }
 
@@ -184,6 +220,18 @@ function loadState(): SngPersistedState {
     settingsMap[currentType] = makeDefaultIndustrySettings(currentType, settingsMap[currentType]);
     merged.industrySettings = settingsMap;
     if (typeof parsed.onboarded !== 'boolean') merged.onboarded = true;
+    merged.loyaltySettings = {
+      ...base.loyaltySettings,
+      ...(parsed.loyaltySettings || {}),
+    };
+    merged.loyaltyTransactions = Array.isArray(parsed.loyaltyTransactions)
+      ? parsed.loyaltyTransactions
+      : base.loyaltyTransactions;
+    // Ensure non-owner staff always have explicit permission defaults on load
+    merged.staff = (merged.staff || base.staff).map((u) => ({
+      ...u,
+      permissions: u.permissions ?? makeDefaultPermissionsForRole(u.role),
+    }));
     return merged;
   } catch {
     return buildInitialState();
@@ -230,6 +278,8 @@ export interface CreateBillInput {
   referenceNote: string;
   status?: 'PAID' | 'DRAFT';
   invoiceSeries?: string;
+  skipAutoLoyalty?: boolean;
+  loyaltyRedeemedPoints?: number;
 }
 
 interface SngContextValue {
@@ -241,8 +291,12 @@ interface SngContextValue {
   toggleOnline: () => void;
   triggerSyncNow: () => void;
   switchStaffUser: (userId: string) => void;
-  loginMerchant: (phone: string, pin: string) => { ok: boolean; error?: string };
-  loginDemoShop: () => void;
+  loginMerchant: (
+    phone: string,
+    pin: string,
+    loginType?: 'ANY' | 'OWNER' | 'STAFF'
+  ) => { ok: boolean; error?: string };
+  loginDemoShop: (role?: 'OWNER' | 'CASHIER') => void;
   registerMerchant: (input: {
     shopName: string;
     ownerName: string;
@@ -255,6 +309,17 @@ interface SngContextValue {
   completeOnboarding: (input: CompleteOnboardingInput) => void;
   updateIndustrySettings: (businessType: BusinessTypeCode, patch: Partial<IndustrySettings>) => void;
   updateIndustryData: (updater: (data: IndustryDataState) => IndustryDataState) => void;
+  // Universal Loyalty Point System
+  updateLoyaltySettings: (patch: Partial<LoyaltyProgramSettings>) => void;
+  addLoyaltyPoints: (input: {
+    customerId?: string | null;
+    customerName: string;
+    customerPhone?: string;
+    billId?: string | null;
+    pointsDelta: number;
+    note: string;
+  }) => void;
+  getCustomerLoyaltyPoints: (customerId?: string | null, phone?: string, name?: string) => number;
   // Billing & POS
   createBill: (input: CreateBillInput) => BillEntity;
   voidBill: (billId: string, reason: string) => void;
@@ -479,6 +544,51 @@ export const SngProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         : null;
 
+      // Universal Loyalty Points: redeem + auto-earn for named customers across ALL 10 industries
+      const newLoyaltyEntries: LoyaltyPointTransaction[] = [];
+      const custNameClean = (input.customerName || '').trim();
+      const custObj = input.customerId ? prev.customers.find((c) => c.id === input.customerId) : undefined;
+      const isNamedCustomer =
+        !!custNameClean &&
+        custNameClean.toLowerCase() !== 'cash sale' &&
+        custNameClean.toLowerCase() !== 'walk-in customer';
+
+      if (input.loyaltyRedeemedPoints && input.loyaltyRedeemedPoints > 0 && isNamedCustomer) {
+        newLoyaltyEntries.push({
+          id: newUuid(),
+          shopId: prev.shop.id,
+          customerId: input.customerId,
+          customerName: custNameClean,
+          customerPhone: custObj?.phone || '',
+          billId,
+          pointsDelta: -Math.abs(Math.round(input.loyaltyRedeemedPoints)),
+          note: `Redeemed on ${billNumber}`,
+          createdAt: now,
+        });
+      }
+      if (
+        !input.skipAutoLoyalty &&
+        prev.loyaltySettings.enabled &&
+        prev.loyaltySettings.pointsPer100Inr > 0 &&
+        isNamedCustomer &&
+        input.totalPaise >= 10000
+      ) {
+        const earned = Math.floor((input.totalPaise / 10000) * prev.loyaltySettings.pointsPer100Inr);
+        if (earned > 0) {
+          newLoyaltyEntries.push({
+            id: newUuid(),
+            shopId: prev.shop.id,
+            customerId: input.customerId,
+            customerName: custNameClean,
+            customerPhone: custObj?.phone || '',
+            billId,
+            pointsDelta: earned,
+            note: `Earned on ${billNumber}`,
+            createdAt: now,
+          });
+        }
+      }
+
       return {
         ...prev,
         shop: { ...prev.shop, nextInvoiceSeq: seq + 1, updatedAt: now },
@@ -490,6 +600,10 @@ export const SngProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         creditEntries: updatedCredits,
         tables: updatedTables,
         printJobs: newPrintJob ? [newPrintJob, ...prev.printJobs] : prev.printJobs,
+        loyaltyTransactions:
+          newLoyaltyEntries.length > 0
+            ? [...newLoyaltyEntries, ...prev.loyaltyTransactions]
+            : prev.loyaltyTransactions,
         lastSyncedAt: prev.isOnline ? now : prev.lastSyncedAt,
       };
     });
@@ -926,6 +1040,7 @@ export const SngProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         role: staffInput.role,
         pin: staffInput.pin || '1111',
         maxDiscountPercent: staffInput.maxDiscountPercent ?? (staffInput.role === 'CASHIER' ? 10 : 100),
+        permissions: staffInput.permissions ?? makeDefaultPermissionsForRole(staffInput.role),
         isActive: staffInput.isActive ?? true,
         createdAt: now,
         updatedAt: now,
@@ -1186,20 +1301,30 @@ export const SngProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
-  const loginMerchant = (phoneInput: string, pinInput: string): { ok: boolean; error?: string } => {
+  const loginMerchant = (
+    phoneInput: string,
+    pinInput: string,
+    loginType: 'ANY' | 'OWNER' | 'STAFF' = 'ANY'
+  ): { ok: boolean; error?: string } => {
     const cleanPhone = phoneInput.replace(/\D/g, '').slice(-10);
     const cleanPin = pinInput.trim();
     if (cleanPhone.length < 10) {
       return { ok: false, error: 'Please enter a valid 10-digit mobile number.' };
     }
     if (cleanPin.length < 4) {
-      return { ok: false, error: 'Please enter your 4-digit staff PIN.' };
+      return { ok: false, error: 'Please enter your 4-digit PIN.' };
     }
     const user = state.staff.find(
       (u) => u.isActive && u.phone.replace(/\D/g, '').slice(-10) === cleanPhone && u.pin === cleanPin
     );
     if (!user) {
-      return { ok: false, error: 'Invalid mobile number or PIN. Try demo: 9823045120 / 1234' };
+      return { ok: false, error: 'Invalid mobile number or PIN.' };
+    }
+    if (loginType === 'OWNER' && user.role !== 'OWNER') {
+      return { ok: false, error: 'This account is a Staff login. Please switch to the Staff Login tab.' };
+    }
+    if (loginType === 'STAFF' && user.role === 'OWNER') {
+      return { ok: false, error: 'This is an Owner account. Please switch to the Owner Login tab.' };
     }
     setState((prev) => ({
       ...prev,
@@ -1347,10 +1472,60 @@ export const SngProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState((prev) => ({ ...prev, industryData: updater(prev.industryData) }));
   };
 
-  const loginDemoShop = useCallback(() => {
+  const updateLoyaltySettings = (patch: Partial<LoyaltyProgramSettings>) => {
     setState((prev) => ({
       ...prev,
-      activeUserId: prev.staff.find((u) => u.role === 'OWNER')?.id ?? prev.staff[0].id,
+      loyaltySettings: { ...prev.loyaltySettings, ...patch },
+      shopAuditLogs: appendShopAudit(prev, 'LOYALTY_SETTINGS_UPDATED', 'loyalty', prev.shop.id, 'Updated loyalty program rules'),
+    }));
+  };
+
+  const addLoyaltyPoints = (input: {
+    customerId?: string | null;
+    customerName: string;
+    customerPhone?: string;
+    billId?: string | null;
+    pointsDelta: number;
+    note: string;
+  }) => {
+    const delta = Math.round(input.pointsDelta);
+    if (!input.customerName.trim() || delta === 0) return;
+    setState((prev) => ({
+      ...prev,
+      loyaltyTransactions: [
+        {
+          id: newUuid(),
+          shopId: prev.shop.id,
+          customerId: input.customerId ?? null,
+          customerName: input.customerName.trim(),
+          customerPhone: input.customerPhone?.trim() || '',
+          billId: input.billId ?? null,
+          pointsDelta: delta,
+          note: input.note.trim() || (delta > 0 ? 'Points added' : 'Points redeemed'),
+          createdAt: Date.now(),
+        },
+        ...prev.loyaltyTransactions,
+      ],
+    }));
+  };
+
+  const getCustomerLoyaltyPoints = (customerId?: string | null, phone?: string, name?: string): number => {
+    const cleanPhone = (phone || '').replace(/\D/g, '').slice(-10);
+    const cleanName = (name || '').trim().toLowerCase();
+    return state.loyaltyTransactions
+      .filter((t) => {
+        if (customerId && t.customerId === customerId) return true;
+        if (cleanPhone && t.customerPhone.replace(/\D/g, '').slice(-10) === cleanPhone) return true;
+        if (cleanName && t.customerName.trim().toLowerCase() === cleanName) return true;
+        return false;
+      })
+      .reduce((sum, t) => sum + t.pointsDelta, 0);
+  };
+
+  const loginDemoShop = useCallback((role: 'OWNER' | 'CASHIER' = 'OWNER') => {
+    setState((prev) => ({
+      ...prev,
+      activeUserId: prev.staff.find((u) => u.role === role && u.isActive)?.id ?? prev.staff[0].id,
       isMerchantAuthenticated: true,
       lastSyncedAt: Date.now(),
     }));
@@ -1378,6 +1553,9 @@ export const SngProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         completeOnboarding,
         updateIndustrySettings,
         updateIndustryData,
+        updateLoyaltySettings,
+        addLoyaltyPoints,
+        getCustomerLoyaltyPoints,
         createBill,
         voidBill,
         upsertItem,

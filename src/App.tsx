@@ -14,6 +14,8 @@ import { KitchenPage } from './pages/merchant/KitchenPage';
 import { TransactionsPage } from './pages/merchant/TransactionsPage';
 import { ReportsPage } from './pages/merchant/ReportsPage';
 import { MorePage } from './pages/merchant/MorePage';
+import { LoyaltyPage } from './pages/merchant/LoyaltyPage';
+import { hasPerm, type StaffPermissions } from './types/sng';
 import { BillViewPage } from './components/ReceiptModal';
 import { IndustryHubPage } from './pages/industry/IndustryHubPage';
 import { IndustryConfigPage } from './pages/industry/IndustryConfigPage';
@@ -117,8 +119,32 @@ const ProtectedPage: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   return <>{children}</>;
 };
 
-const ProtectedShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { state } = useSng();
+const RestrictedNotice: React.FC<{ label?: string }> = ({ label = 'this section' }) => {
+  const navigate = useNavigate();
+  return (
+    <div className="max-w-[460px] mx-auto my-12 sng-card p-6 text-center space-y-3">
+      <div className="text-[20px] font-bold">Access Restricted</div>
+      <p className="text-[14px] text-[var(--sng-text-secondary)]">
+        The shop owner has hidden <strong>{label}</strong> from your staff login.
+        Ask the owner to enable it in Staff &amp; Visibility Controls if you need access.
+      </p>
+      <button
+        type="button"
+        onClick={() => navigate('/dashboard')}
+        className="sng-primary-btn px-6 cursor-pointer"
+      >
+        Back to Home
+      </button>
+    </div>
+  );
+};
+
+const ProtectedShell: React.FC<{
+  children: React.ReactNode;
+  perm?: keyof StaffPermissions;
+  permLabel?: string;
+}> = ({ children, perm, permLabel }) => {
+  const { state, currentUser } = useSng();
   const [scannerOpen, setScannerOpen] = useState(false);
 
   if (!state.isMerchantAuthenticated) {
@@ -127,7 +153,7 @@ const ProtectedShell: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
   return (
     <AppShell onOpenScanner={() => setScannerOpen(true)}>
-      {children}
+      {perm && !hasPerm(currentUser, perm) ? <RestrictedNotice label={permLabel} /> : children}
       {scannerOpen && <BarcodeScannerModal onClose={() => setScannerOpen(false)} />}
     </AppShell>
   );
@@ -167,54 +193,55 @@ const AppRoutes: React.FC = () => (
     <Route path="/billing/new" element={<ProtectedShell><BillingPage /></ProtectedShell>} />
     <Route path="/billing/order/:id" element={<ProtectedShell><BillingPage /></ProtectedShell>} />
     <Route path="/bills/:billId" element={<ProtectedShell><BillViewPage /></ProtectedShell>} />
-    <Route path="/items" element={<ProtectedShell><ItemsPage /></ProtectedShell>} />
-    <Route path="/items/import" element={<ProtectedShell><ItemsPage initialImportOpen /></ProtectedShell>} />
-    <Route path="/customers" element={<ProtectedShell><CustomersPage /></ProtectedShell>} />
-    <Route path="/tables" element={<ProtectedShell><TablesPage /></ProtectedShell>} />
-    <Route path="/kitchen" element={<ProtectedShell><KitchenPage /></ProtectedShell>} />
-    <Route path="/transactions/:kind" element={<ProtectedShell><TransactionsPage /></ProtectedShell>} />
+    <Route path="/items" element={<ProtectedShell perm="manageItems" permLabel="Items & Inventory"><ItemsPage /></ProtectedShell>} />
+    <Route path="/items/import" element={<ProtectedShell perm="manageItems" permLabel="CSV Bulk Import"><ItemsPage initialImportOpen /></ProtectedShell>} />
+    <Route path="/customers" element={<ProtectedShell perm="viewCustomers" permLabel="Customers & Parties"><CustomersPage /></ProtectedShell>} />
+    <Route path="/loyalty" element={<ProtectedShell perm="manageLoyalty" permLabel="Loyalty Points"><LoyaltyPage /></ProtectedShell>} />
+    <Route path="/tables" element={<ProtectedShell perm="accessIndustryHub" permLabel="Tables & Floor"><TablesPage /></ProtectedShell>} />
+    <Route path="/kitchen" element={<ProtectedShell perm="accessIndustryHub" permLabel="Kitchen KOT"><KitchenPage /></ProtectedShell>} />
+    <Route path="/transactions/:kind" element={<ProtectedShell perm="viewTransactions" permLabel="Past Bills & Ledger"><TransactionsPage /></ProtectedShell>} />
     <Route path="/transactions" element={<Navigate to="/transactions/SALE" replace />} />
-    <Route path="/reports" element={<ProtectedShell><ReportsPage /></ProtectedShell>} />
+    <Route path="/reports" element={<ProtectedShell perm="viewReports" permLabel="Reports & Analytics"><ReportsPage /></ProtectedShell>} />
     <Route path="/more" element={<ProtectedShell><MorePage /></ProtectedShell>} />
 
     {/* Shared Industry Config & 8 Custom Industry Hubs (?tab=0..4) */}
-    <Route path="/industry-config" element={<ProtectedShell><IndustryConfigPage /></ProtectedShell>} />
-    <Route path="/general-store" element={<ProtectedShell><IndustryHubPage businessType="GENERAL_STORE" /></ProtectedShell>} />
-    <Route path="/bakery" element={<ProtectedShell><IndustryHubPage businessType="BAKERY_SWEETS" /></ProtectedShell>} />
-    <Route path="/salon" element={<ProtectedShell><IndustryHubPage businessType="SALON_SPA" /></ProtectedShell>} />
-    <Route path="/electronics" element={<ProtectedShell><IndustryHubPage businessType="ELECTRONICS_MOBILE" /></ProtectedShell>} />
-    <Route path="/gym" element={<ProtectedShell><IndustryHubPage businessType="GYM_FITNESS" /></ProtectedShell>} />
-    <Route path="/jewellery" element={<ProtectedShell><IndustryHubPage businessType="JEWELLERY" /></ProtectedShell>} />
-    <Route path="/books" element={<ProtectedShell><IndustryHubPage businessType="BOOKS_STATIONERY" /></ProtectedShell>} />
-    <Route path="/footwear" element={<ProtectedShell><IndustryHubPage businessType="FOOTWEAR" /></ProtectedShell>} />
+    <Route path="/industry-config" element={<ProtectedShell perm="manageSettings" permLabel="Business Configuration"><IndustryConfigPage /></ProtectedShell>} />
+    <Route path="/general-store" element={<ProtectedShell perm="accessIndustryHub" permLabel="General Store Hub"><IndustryHubPage businessType="GENERAL_STORE" /></ProtectedShell>} />
+    <Route path="/bakery" element={<ProtectedShell perm="accessIndustryHub" permLabel="Bakery Hub"><IndustryHubPage businessType="BAKERY_SWEETS" /></ProtectedShell>} />
+    <Route path="/salon" element={<ProtectedShell perm="accessIndustryHub" permLabel="Salon & Spa Hub"><IndustryHubPage businessType="SALON_SPA" /></ProtectedShell>} />
+    <Route path="/electronics" element={<ProtectedShell perm="accessIndustryHub" permLabel="Electronics Hub"><IndustryHubPage businessType="ELECTRONICS_MOBILE" /></ProtectedShell>} />
+    <Route path="/gym" element={<ProtectedShell perm="accessIndustryHub" permLabel="Gym & Fitness Hub"><IndustryHubPage businessType="GYM_FITNESS" /></ProtectedShell>} />
+    <Route path="/jewellery" element={<ProtectedShell perm="accessIndustryHub" permLabel="Jewellery Hub"><IndustryHubPage businessType="JEWELLERY" /></ProtectedShell>} />
+    <Route path="/books" element={<ProtectedShell perm="accessIndustryHub" permLabel="Books & Stationery Hub"><IndustryHubPage businessType="BOOKS_STATIONERY" /></ProtectedShell>} />
+    <Route path="/footwear" element={<ProtectedShell perm="accessIndustryHub" permLabel="Footwear Hub"><IndustryHubPage businessType="FOOTWEAR" /></ProtectedShell>} />
 
     {/* Fashion Retail Suite */}
     <Route path="/fashion" element={<Navigate to="/fashion/catalogue" replace />} />
-    <Route path="/fashion/catalogue" element={<ProtectedShell><FashionSuitePage section="catalogue" /></ProtectedShell>} />
+    <Route path="/fashion/catalogue" element={<ProtectedShell perm="accessIndustryHub" permLabel="Fashion Catalogue"><FashionSuitePage section="catalogue" /></ProtectedShell>} />
     <Route path="/fashion/billing" element={<ProtectedShell><FashionSuitePage section="billing" /></ProtectedShell>} />
-    <Route path="/fashion/settings" element={<ProtectedShell><FashionSuitePage section="settings" /></ProtectedShell>} />
-    <Route path="/fashion/tax-slabs" element={<ProtectedShell><FashionSuitePage section="tax-slabs" /></ProtectedShell>} />
-    <Route path="/fashion/returns" element={<ProtectedShell><FashionSuitePage section="returns" /></ProtectedShell>} />
-    <Route path="/fashion/stock-count" element={<ProtectedShell><FashionSuitePage section="stock-count" /></ProtectedShell>} />
-    <Route path="/fashion/schemes" element={<ProtectedShell><FashionSuitePage section="schemes" /></ProtectedShell>} />
-    <Route path="/fashion/loyalty" element={<ProtectedShell><FashionSuitePage section="loyalty" /></ProtectedShell>} />
-    <Route path="/fashion/credit" element={<ProtectedShell><FashionSuitePage section="credit" /></ProtectedShell>} />
-    <Route path="/fashion/alterations" element={<ProtectedShell><FashionSuitePage section="alterations" /></ProtectedShell>} />
-    <Route path="/fashion/online-store" element={<ProtectedShell><FashionSuitePage section="online-store" /></ProtectedShell>} />
-    <Route path="/fashion/reports" element={<ProtectedShell><FashionSuitePage section="reports" /></ProtectedShell>} />
-    <Route path="/fashion/analytics" element={<ProtectedShell><FashionSuitePage section="analytics" /></ProtectedShell>} />
+    <Route path="/fashion/settings" element={<ProtectedShell perm="manageSettings" permLabel="Fashion Settings"><FashionSuitePage section="settings" /></ProtectedShell>} />
+    <Route path="/fashion/tax-slabs" element={<ProtectedShell perm="manageSettings" permLabel="Fashion Tax Slabs"><FashionSuitePage section="tax-slabs" /></ProtectedShell>} />
+    <Route path="/fashion/returns" element={<ProtectedShell perm="accessIndustryHub" permLabel="Fashion Returns"><FashionSuitePage section="returns" /></ProtectedShell>} />
+    <Route path="/fashion/stock-count" element={<ProtectedShell perm="manageItems" permLabel="Stock Count"><FashionSuitePage section="stock-count" /></ProtectedShell>} />
+    <Route path="/fashion/schemes" element={<ProtectedShell perm="manageSettings" permLabel="Fashion Schemes"><FashionSuitePage section="schemes" /></ProtectedShell>} />
+    <Route path="/fashion/loyalty" element={<ProtectedShell perm="manageLoyalty" permLabel="Fashion Loyalty"><FashionSuitePage section="loyalty" /></ProtectedShell>} />
+    <Route path="/fashion/credit" element={<ProtectedShell perm="viewCustomers" permLabel="Store Credit"><FashionSuitePage section="credit" /></ProtectedShell>} />
+    <Route path="/fashion/alterations" element={<ProtectedShell perm="accessIndustryHub" permLabel="Alterations"><FashionSuitePage section="alterations" /></ProtectedShell>} />
+    <Route path="/fashion/online-store" element={<ProtectedShell perm="accessIndustryHub" permLabel="Online Store"><FashionSuitePage section="online-store" /></ProtectedShell>} />
+    <Route path="/fashion/reports" element={<ProtectedShell perm="viewReports" permLabel="Fashion Reports"><FashionSuitePage section="reports" /></ProtectedShell>} />
+    <Route path="/fashion/analytics" element={<ProtectedShell perm="viewReports" permLabel="Fashion Analytics"><FashionSuitePage section="analytics" /></ProtectedShell>} />
 
-    {/* Shop Admin Panel */}
+    {/* Shop Admin Panel (Owner / Permitted Staff only) */}
     <Route path="/admin" element={<Navigate to="/admin/shop" replace />} />
-    <Route path="/admin/shop" element={<ProtectedShell><AdminShopPage /></ProtectedShell>} />
-    <Route path="/admin/staff" element={<ProtectedShell><AdminStaffPage /></ProtectedShell>} />
-    <Route path="/admin/devices" element={<ProtectedShell><AdminDevicesPage /></ProtectedShell>} />
-    <Route path="/admin/billing" element={<ProtectedShell><AdminBillingPage /></ProtectedShell>} />
-    <Route path="/admin/receipt" element={<ProtectedShell><AdminBillingPage /></ProtectedShell>} />
-    <Route path="/admin/printers" element={<ProtectedShell><AdminPrintersPage /></ProtectedShell>} />
-    <Route path="/admin/plan" element={<ProtectedShell><AdminPlanPage /></ProtectedShell>} />
-    <Route path="/admin/data" element={<ProtectedShell><AdminDataPage /></ProtectedShell>} />
-    <Route path="/admin/audit" element={<ProtectedShell><AdminDataPage /></ProtectedShell>} />
+    <Route path="/admin/shop" element={<ProtectedShell perm="manageSettings" permLabel="Shop Settings"><AdminShopPage /></ProtectedShell>} />
+    <Route path="/admin/staff" element={<ProtectedShell perm="manageSettings" permLabel="Staff & Visibility"><AdminStaffPage /></ProtectedShell>} />
+    <Route path="/admin/devices" element={<ProtectedShell perm="manageSettings" permLabel="Active Devices"><AdminDevicesPage /></ProtectedShell>} />
+    <Route path="/admin/billing" element={<ProtectedShell perm="manageSettings" permLabel="Billing Settings"><AdminBillingPage /></ProtectedShell>} />
+    <Route path="/admin/receipt" element={<ProtectedShell perm="manageSettings" permLabel="Receipt Designer"><AdminBillingPage /></ProtectedShell>} />
+    <Route path="/admin/printers" element={<ProtectedShell perm="manageSettings" permLabel="Printers"><AdminPrintersPage /></ProtectedShell>} />
+    <Route path="/admin/plan" element={<ProtectedShell perm="manageSettings" permLabel="Account Status"><AdminPlanPage /></ProtectedShell>} />
+    <Route path="/admin/data" element={<ProtectedShell perm="manageSettings" permLabel="Backup & Audit Log"><AdminDataPage /></ProtectedShell>} />
+    <Route path="/admin/audit" element={<ProtectedShell perm="manageSettings" permLabel="Audit Log"><AdminDataPage /></ProtectedShell>} />
 
     {/* Fallback */}
     <Route path="*" element={<Navigate to="/" replace />} />

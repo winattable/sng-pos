@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSng } from '../store/SngContext';
-import { BUSINESS_TYPES } from '../types/sng';
+import { BUSINESS_TYPES, hasPerm } from '../types/sng';
 import { formatTimeAgo } from '../utils/money';
 import {
   SngCubeIcon,
@@ -132,6 +132,15 @@ export const AppShell: React.FC<{
   const isCustomHub = activeMeta.isCustomIndustryHub;
   const isFashionMode = state.shop.businessType === 'FASHION_RETAIL';
 
+  const canViewSales = hasPerm(currentUser, 'viewSalesTotals');
+  const canViewReports = hasPerm(currentUser, 'viewReports');
+  const canViewTx = hasPerm(currentUser, 'viewTransactions');
+  const canViewCustomers = hasPerm(currentUser, 'viewCustomers');
+  const canManageItems = hasPerm(currentUser, 'manageItems');
+  const canLoyalty = hasPerm(currentUser, 'manageLoyalty');
+  const canHub = hasPerm(currentUser, 'accessIndustryHub');
+  const canSettings = hasPerm(currentUser, 'manageSettings');
+
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     industry: true,
     restaurant: true,
@@ -226,11 +235,21 @@ export const AppShell: React.FC<{
     : '/items';
 
   const navTabs = [
-    { id: 'home', path: '/dashboard', label: 'Home', icon: <SngNavHomeIcon size={22} /> },
-    { id: 'customers', path: '/customers', label: 'Parties', icon: <SngNavCustomersIcon size={22} /> },
-    { id: 'items', path: thirdTabPath, label: activeMeta.primaryTabLabel, icon: <SngCubeIcon size={22} /> },
-    { id: 'more', path: '/more', label: 'More', icon: <SngNavMoreIcon size={22} /> },
-  ];
+    { id: 'home', path: '/dashboard', label: 'Home', icon: <SngNavHomeIcon size={22} />, show: true },
+    { id: 'customers', path: '/customers', label: 'Parties', icon: <SngNavCustomersIcon size={22} />, show: canViewCustomers },
+    { id: 'items', path: thirdTabPath, label: activeMeta.primaryTabLabel, icon: <SngCubeIcon size={22} />, show: canHub || canManageItems },
+    { id: 'more', path: '/more', label: 'More', icon: <SngNavMoreIcon size={22} />, show: true },
+  ].filter((t) => t.show);
+
+  const topNavItems = [
+    { label: 'Home', path: '/dashboard', show: true, active: location.pathname === '/dashboard' || location.pathname === '/tables' || location.pathname === '/kitchen' },
+    { label: 'Parties', path: '/customers', show: canViewCustomers, active: location.pathname.startsWith('/customers') },
+    { label: activeMeta.primaryTabLabel, path: thirdTabPath, show: canHub || canManageItems, active: location.pathname.startsWith('/items') || (isCustomHub && location.pathname === activeMeta.hubPath) || location.pathname.startsWith('/fashion') },
+    { label: 'Loyalty', path: '/loyalty', show: canLoyalty, active: location.pathname === '/loyalty' },
+    { label: 'Reports', path: '/reports', show: canViewReports, active: location.pathname.startsWith('/reports') },
+    { label: 'More', path: '/more', show: true, active: location.pathname === '/more' },
+    { label: 'Admin', path: '/admin/shop', show: canSettings, active: isAdminRoute },
+  ].filter((i) => i.show);
 
   const activeTabIndex = (() => {
     const p = location.pathname;
@@ -310,7 +329,7 @@ export const AppShell: React.FC<{
             View Profile
           </button>
           <span className="text-[11.5px] text-[var(--sng-text-secondary)]">
-            {currentUser.role} · v1.0
+            {currentUser.name} ({currentUser.role})
           </span>
         </div>
 
@@ -370,7 +389,7 @@ export const AppShell: React.FC<{
           <ChevronRight size={17} className="text-[var(--sng-text-secondary)]" />
         </button>
 
-        {isCustomHub && (
+        {isCustomHub && canHub && (
           <DrawerExpandableGroup
             title={activeMeta.shortLabel}
             subtitle="Active industry hub shortcuts"
@@ -391,20 +410,24 @@ export const AppShell: React.FC<{
               active={location.pathname === '/transactions/PURCHASE'}
               onClick={() => go('/transactions/PURCHASE')}
             />
-            <DrawerSubItem
-              label="Sales & Stock Reports"
-              active={location.pathname === '/reports'}
-              onClick={() => go('/reports')}
-            />
-            <DrawerSubItem
-              label={`${activeMeta.shortLabel} Config`}
-              active={location.pathname === '/industry-config'}
-              onClick={() => go('/industry-config')}
-            />
+            {canViewReports && (
+              <DrawerSubItem
+                label="Sales & Stock Reports"
+                active={location.pathname === '/reports'}
+                onClick={() => go('/reports')}
+              />
+            )}
+            {canSettings && (
+              <DrawerSubItem
+                label={`${activeMeta.shortLabel} Config`}
+                active={location.pathname === '/industry-config'}
+                onClick={() => go('/industry-config')}
+              />
+            )}
           </DrawerExpandableGroup>
         )}
 
-        {isFashionMode && (
+        {isFashionMode && canHub && (
           <DrawerExpandableGroup
             title="Fashion Retail Suite"
             subtitle="Catalogue, POS, GST slabs, schemes & alterations"
@@ -427,7 +450,7 @@ export const AppShell: React.FC<{
           </DrawerExpandableGroup>
         )}
 
-        {isRestaurantMode && (
+        {isRestaurantMode && canHub && (
           <DrawerExpandableGroup
             title="Restaurant"
             subtitle="Tables, Kitchen KOT & active orders"
@@ -454,13 +477,22 @@ export const AppShell: React.FC<{
           </DrawerExpandableGroup>
         )}
 
-        <DrawerExpandableGroup
-          title="Transactions"
-          subtitle="Sales, purchases, quotes, expenses"
-          icon={<Receipt size={20} />}
-          expanded={!!openGroups.transactions}
-          onToggle={() => setOpenGroups((g) => ({ ...g, transactions: !g.transactions }))}
-        >
+        {canLoyalty && (
+          <DrawerSubItem
+            label="Loyalty Points"
+            active={location.pathname === '/loyalty'}
+            onClick={() => go('/loyalty')}
+          />
+        )}
+
+        {canViewTx && (
+          <DrawerExpandableGroup
+            title="Transactions"
+            subtitle="Sales, purchases, quotes, expenses"
+            icon={<Receipt size={20} />}
+            expanded={!!openGroups.transactions}
+            onToggle={() => setOpenGroups((g) => ({ ...g, transactions: !g.transactions }))}
+          >
           <DrawerSubItem
             label="Sales & Print Bills"
             active={location.pathname === '/transactions/SALE'}
@@ -497,7 +529,9 @@ export const AppShell: React.FC<{
             onClick={() => go('/transactions/MONEY_OUT')}
           />
         </DrawerExpandableGroup>
+        )}
 
+        {(canViewCustomers || canManageItems) && (
         <DrawerExpandableGroup
           title="Party & Inventory"
           subtitle="Customers, items, low stock, CSV"
@@ -505,23 +539,31 @@ export const AppShell: React.FC<{
           expanded={!!openGroups.party}
           onToggle={() => setOpenGroups((g) => ({ ...g, party: !g.party }))}
         >
-          <DrawerSubItem
-            label="Customers & Suppliers"
-            active={location.pathname === '/customers'}
-            onClick={() => go('/customers')}
-          />
-          <DrawerSubItem
-            label="Items Catalog"
-            active={location.pathname === '/items'}
-            onClick={() => go('/items')}
-          />
-          <DrawerSubItem
-            label="CSV Bulk Import"
-            active={location.pathname === '/items/import'}
-            onClick={() => go('/items/import')}
-          />
+          {canViewCustomers && (
+            <DrawerSubItem
+              label="Customers & Suppliers"
+              active={location.pathname === '/customers'}
+              onClick={() => go('/customers')}
+            />
+          )}
+          {canManageItems && (
+            <>
+              <DrawerSubItem
+                label="Items Catalog"
+                active={location.pathname === '/items'}
+                onClick={() => go('/items')}
+              />
+              <DrawerSubItem
+                label="CSV Bulk Import"
+                active={location.pathname === '/items/import'}
+                onClick={() => go('/items/import')}
+              />
+            </>
+          )}
         </DrawerExpandableGroup>
+        )}
 
+        {canViewReports && (
         <DrawerExpandableGroup
           title="Reports & Analytics"
           subtitle="Day book, GST GSTR-1, P&L, shifts"
@@ -535,8 +577,9 @@ export const AppShell: React.FC<{
             onClick={() => go('/reports')}
           />
         </DrawerExpandableGroup>
+        )}
 
-        {(currentUser.role === 'OWNER' || currentUser.role === 'MANAGER') && (
+        {canSettings && (
           <DrawerExpandableGroup
             title="Shop Admin"
             subtitle="Staff RBAC, devices, tax, receipt, plan"
@@ -574,7 +617,7 @@ export const AppShell: React.FC<{
               active={location.pathname === '/admin/data'}
               onClick={() => go('/admin/data')}
             />
-            {isCustomHub && (
+            {isCustomHub && canHub && (
               <DrawerSubItem
                 label={`${activeMeta.shortLabel} Config`}
                 active={location.pathname === '/industry-config'}
@@ -665,16 +708,9 @@ export const AppShell: React.FC<{
                 </button>
               </div>
 
-              {/* Center: Clean Desktop Pill Navigation */}
+              {/* Center: Clean Desktop Pill Navigation (filtered by staff permissions) */}
               <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-1 bg-[var(--sng-surface-muted)]/85 p-1 rounded-full border border-[var(--sng-border)]/70">
-                {[
-                  { label: 'Home', path: '/dashboard', active: location.pathname === '/dashboard' || location.pathname === '/tables' || location.pathname === '/kitchen' },
-                  { label: 'Parties', path: '/customers', active: location.pathname.startsWith('/customers') },
-                  { label: activeMeta.primaryTabLabel, path: thirdTabPath, active: location.pathname.startsWith('/items') || (isCustomHub && location.pathname === activeMeta.hubPath) || location.pathname.startsWith('/fashion') },
-                  { label: 'Reports', path: '/reports', active: location.pathname.startsWith('/reports') },
-                  { label: 'More', path: '/more', active: location.pathname === '/more' },
-                  { label: 'Admin', path: '/admin/shop', active: isAdminRoute },
-                ].map((item) => (
+                {topNavItems.map((item) => (
                   <button
                     key={item.label}
                     type="button"
@@ -712,12 +748,16 @@ export const AppShell: React.FC<{
                     icon={<QrCode size={17} />}
                     onClick={onOpenScanner}
                   />
-                ) : (
+                ) : canViewSales ? (
                   <SngHeaderActionPill
                     text={state.hideDashboardAmounts ? 'Show' : 'Hide'}
                     icon={state.hideDashboardAmounts ? <Eye size={17} /> : <EyeOff size={17} />}
                     onClick={toggleHideAmounts}
                   />
+                ) : (
+                  <span className="px-3 py-1.5 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] text-[11.5px] font-bold">
+                    {currentUser.role}
+                  </span>
                 )}
               </div>
             </div>
@@ -770,12 +810,12 @@ export const AppShell: React.FC<{
               <div
                 className="absolute top-[4px] bottom-[4px] left-[5px] rounded-full bg-[var(--sng-glass-pill-bg)] border border-[var(--sng-glass-pill-border)] shadow-[0_4px_12px_rgba(10,31,68,0.10)] pointer-events-none"
                 style={{
-                  width: 'calc((100% - 10px) / 4)',
-                  transform: `translateX(${activeTabIndex * 100}%)`,
+                  width: `calc((100% - 10px) / ${navTabs.length})`,
+                  transform: `translateX(${Math.min(activeTabIndex, Math.max(0, navTabs.length - 1)) * 100}%)`,
                   transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               />
-              <div className="grid grid-cols-4 relative z-10">
+              <div className="grid relative z-10" style={{ gridTemplateColumns: `repeat(${navTabs.length}, minmax(0, 1fr))` }}>
                 {navTabs.map((tab, idx) => {
                   const selected = idx === activeTabIndex;
                   return (

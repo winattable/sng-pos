@@ -18,7 +18,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useSng } from '../../store/SngContext';
-import { BUSINESS_TYPES } from '../../types/sng';
+import { BUSINESS_TYPES, hasPerm } from '../../types/sng';
 import { formatTimeAgo } from '../../utils/money';
 import { SngCard, SngPillServiceCard } from '../../components/SngComponents';
 import { SngChefHatIcon, SngTablesIcon } from '../../components/SngIcons';
@@ -28,9 +28,18 @@ export const MorePage: React.FC = () => {
   const navigate = useNavigate();
   const activeMeta = BUSINESS_TYPES[state.shop.businessType];
   const isRestaurant = activeMeta.usesTablesAndKot;
+  const canViewReports = hasPerm(currentUser, 'viewReports');
+  const canViewTx = hasPerm(currentUser, 'viewTransactions');
+  const canManageItems = hasPerm(currentUser, 'manageItems');
+  const canLoyalty = hasPerm(currentUser, 'manageLoyalty');
+  const canHub = hasPerm(currentUser, 'accessIndustryHub');
+  const canSettings = hasPerm(currentUser, 'manageSettings');
 
   const core = [
-    ...(activeMeta.isCustomIndustryHub
+    ...(canLoyalty
+      ? [{ title: 'Loyalty Points', subtitle: `${state.loyaltySettings.enabled ? `${state.loyaltySettings.pointsPer100Inr} pts / ₹100` : 'Paused'} · all businesses`, icon: <CreditCard size={19} />, path: '/loyalty' }]
+      : []),
+    ...(activeMeta.isCustomIndustryHub && canHub
       ? [
           {
             title: `${activeMeta.shortLabel} Hub`,
@@ -38,29 +47,39 @@ export const MorePage: React.FC = () => {
             icon: <Settings size={19} />,
             path: activeMeta.hubPath,
           },
-          {
-            title: `${activeMeta.shortLabel} Config`,
-            subtitle: 'Modules, tax & defaults',
-            icon: <Settings size={19} />,
-            path: '/industry-config',
-          },
+          ...(canSettings
+            ? [{
+                title: `${activeMeta.shortLabel} Config`,
+                subtitle: 'Modules, tax & defaults',
+                icon: <Settings size={19} />,
+                path: '/industry-config',
+              }]
+            : []),
         ]
       : []),
-    { title: 'Fashion Retail Suite', subtitle: 'Catalogue, POS, GST slabs, schemes & alterations', icon: <Settings size={19} />, path: '/fashion/catalogue' },
-    { title: 'Setup Wizard', subtitle: 'Switch business type (10 industries)', icon: <Settings size={19} />, path: '/onboarding' },
-    { title: 'Sales', subtitle: 'All bills & invoices', icon: <Receipt size={19} />, path: '/transactions/SALE' },
-    { title: 'Purchases', subtitle: 'Supplier purchases & balance', icon: <ShoppingCart size={19} />, path: '/transactions/PURCHASE' },
-    { title: 'Expenses', subtitle: 'Daily shop expenses', icon: <Wallet size={19} />, path: '/transactions/EXPENSE' },
-    { title: 'Money received', subtitle: 'Payments in by Cash / UPI', icon: <CreditCard size={19} />, path: '/transactions/MONEY_IN' },
-    { title: 'Money paid', subtitle: 'Payments out to suppliers', icon: <CreditCard size={19} />, path: '/transactions/MONEY_OUT' },
-    { title: 'Estimates / Quotes', subtitle: 'Convert quotes to bills', icon: <FileText size={19} />, path: '/transactions/ESTIMATE' },
-    { title: 'Sale returns', subtitle: 'Refunds & returned goods', icon: <RotateCcw size={19} />, path: '/transactions/SALE_RETURN' },
-    { title: 'Reports', subtitle: 'GST, P&L, Day book, Stock', icon: <BarChart3 size={19} />, path: '/reports' },
-    { title: 'CSV Import', subtitle: 'Bulk upload catalog', icon: <Upload size={19} />, path: '/items/import' },
-    { title: 'Printers', subtitle: `${state.printers.length} saved printers`, icon: <Printer size={19} />, path: '/admin/printers' },
-    { title: 'Staff & Permissions', subtitle: 'Roles, PIN, discount caps', icon: <UserCog size={19} />, path: '/admin/staff' },
-    { title: 'Active Devices', subtitle: 'Android & Web sync', icon: <MonitorSmartphone size={19} />, path: '/admin/devices' },
-    { title: 'Shop Settings', subtitle: 'Profile, GST, UPI, receipt', icon: <Settings size={19} />, path: '/admin/shop' },
+    ...(canHub ? [{ title: 'Fashion Retail Suite', subtitle: 'Catalogue, POS, GST slabs, schemes & alterations', icon: <Settings size={19} />, path: '/fashion/catalogue' }] : []),
+    ...(canSettings ? [{ title: 'Setup Wizard', subtitle: 'Switch business type (10 industries)', icon: <Settings size={19} />, path: '/onboarding' }] : []),
+    ...(canViewTx
+      ? [
+          { title: 'Sales', subtitle: 'All bills & invoices', icon: <Receipt size={19} />, path: '/transactions/SALE' },
+          { title: 'Purchases', subtitle: 'Supplier purchases & balance', icon: <ShoppingCart size={19} />, path: '/transactions/PURCHASE' },
+          { title: 'Expenses', subtitle: 'Daily shop expenses', icon: <Wallet size={19} />, path: '/transactions/EXPENSE' },
+          { title: 'Money received', subtitle: 'Payments in by Cash / UPI', icon: <CreditCard size={19} />, path: '/transactions/MONEY_IN' },
+          { title: 'Money paid', subtitle: 'Payments out to suppliers', icon: <CreditCard size={19} />, path: '/transactions/MONEY_OUT' },
+          { title: 'Estimates / Quotes', subtitle: 'Convert quotes to bills', icon: <FileText size={19} />, path: '/transactions/ESTIMATE' },
+          { title: 'Sale returns', subtitle: 'Refunds & returned goods', icon: <RotateCcw size={19} />, path: '/transactions/SALE_RETURN' },
+        ]
+      : []),
+    ...(canViewReports ? [{ title: 'Reports', subtitle: 'GST, P&L, Day book, Stock', icon: <BarChart3 size={19} />, path: '/reports' }] : []),
+    ...(canManageItems ? [{ title: 'CSV Import', subtitle: 'Bulk upload catalog', icon: <Upload size={19} />, path: '/items/import' }] : []),
+    ...(canSettings
+      ? [
+          { title: 'Printers', subtitle: `${state.printers.length} saved printers`, icon: <Printer size={19} />, path: '/admin/printers' },
+          { title: 'Staff & Visibility', subtitle: 'Owner & staff logins, hide details', icon: <UserCog size={19} />, path: '/admin/staff' },
+          { title: 'Active Devices', subtitle: 'Android & Web sync', icon: <MonitorSmartphone size={19} />, path: '/admin/devices' },
+          { title: 'Shop Settings', subtitle: 'Profile, GST, UPI, receipt', icon: <Settings size={19} />, path: '/admin/shop' },
+        ]
+      : []),
   ];
 
   return (
@@ -95,11 +114,12 @@ export const MorePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Switch Staff */}
+      {/* Switch Staff (Owner only, or quick logout for Staff) */}
+      {currentUser.role === 'OWNER' && (
       <SngCard>
         <div className="flex items-center gap-2 mb-3">
           <Users size={18} />
-          <span className="text-[15.5px] font-bold">Switch staff (PIN login)</span>
+          <span className="text-[15.5px] font-bold">Switch active login (Owner Preview)</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {state.staff.filter((s) => s.isActive).map((s) => (
@@ -116,6 +136,7 @@ export const MorePage: React.FC = () => {
           ))}
         </div>
       </SngCard>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {core.map((c) => (
@@ -134,6 +155,7 @@ export const MorePage: React.FC = () => {
         />
       </div>
 
+      {canSettings && (
       <button
         type="button"
         onClick={() => {
@@ -143,6 +165,7 @@ export const MorePage: React.FC = () => {
       >
         Reset demo data
       </button>
+      )}
     </div>
   );
 };

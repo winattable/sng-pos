@@ -257,6 +257,7 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
         totals.creditUsedPaise > 0 ? `Store Credit: ${formatPaise(totals.creditUsedPaise)}` : '',
       ].filter(Boolean).join(' · ') || 'Fashion POS sale',
       invoiceSeries: fd.settings.invoicePrefix,
+      skipAutoLoyalty: true,
     });
 
     // Atomic Fashion state updates: decrement variants, scheme count, loyalty & store credit
@@ -411,6 +412,7 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
       tenderedPaise: calc.lineTotalPaise,
       referenceNote: label,
       invoiceSeries: fd.settings.invoicePrefix,
+      skipAutoLoyalty: true,
     });
     setReceiptBillId(bill.id);
     showToast(`Generated bill ${bill.billNumber}`);

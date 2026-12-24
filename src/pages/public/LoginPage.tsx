@@ -10,8 +10,12 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [mode, setMode] = useState<'LOGIN' | 'SIGNUP'>(
-    searchParams.get('mode') === 'signup' ? 'SIGNUP' : 'LOGIN'
+  const [mode, setMode] = useState<'OWNER' | 'STAFF' | 'SIGNUP'>(
+    searchParams.get('mode') === 'signup'
+      ? 'SIGNUP'
+      : searchParams.get('mode') === 'staff'
+      ? 'STAFF'
+      : 'OWNER'
   );
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
@@ -24,9 +28,9 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     setError(null);
     const res =
-      mode === 'LOGIN'
-        ? loginMerchant(phone, pin)
-        : registerMerchant({ shopName, ownerName, phone, pin, businessType });
+      mode === 'SIGNUP'
+        ? registerMerchant({ shopName, ownerName, phone, pin, businessType })
+        : loginMerchant(phone, pin, mode === 'OWNER' ? 'OWNER' : 'STAFF');
 
     if (!res.ok) {
       setError(res.error || 'Could not sign in.');
@@ -35,10 +39,10 @@ export const LoginPage: React.FC = () => {
     navigate(mode === 'SIGNUP' ? '/onboarding' : '/dashboard', { replace: true });
   };
 
-  const fillDemo = () => {
-    setMode('LOGIN');
-    setPhone('9823045120');
-    setPin('1234');
+  const fillDemo = (nextMode: 'OWNER' | 'STAFF', p: string, code: string) => {
+    setMode(nextMode);
+    setPhone(p);
+    setPin(code);
     setError(null);
   };
 
@@ -61,23 +65,30 @@ export const LoginPage: React.FC = () => {
               <span className="font-wordmark text-[15px] leading-none text-white">SNG</span>
             </div>
             <h1 className="text-[22px] font-bold tracking-[-0.3px] pt-1">
-              {mode === 'LOGIN' ? 'Login to your shop' : 'Create your SNG shop'}
+              {mode === 'OWNER'
+                ? 'Owner Login'
+                : mode === 'STAFF'
+                ? 'Staff Login'
+                : 'Create your SNG shop'}
             </h1>
             <p className="text-[13.5px] text-[var(--sng-text-secondary)]">
-              {mode === 'LOGIN'
-                ? 'Sign in with your mobile number & 4-digit PIN to bill and print receipts.'
-                : 'Set up your shop in 30 seconds and start printing bills right from your browser.'}
+              {mode === 'OWNER'
+                ? 'Full access to sales, reports, loyalty rules & staff visibility.'
+                : mode === 'STAFF'
+                ? 'Sign in with your staff mobile & PIN. Only owner-approved features are shown.'
+                : 'Set up your shop in 30 seconds and choose any of 10 business types.'}
             </p>
           </div>
 
           <SngSegmentedTabs
             tabs={[
-              { id: 'LOGIN', label: 'Merchant Login' },
-              { id: 'SIGNUP', label: 'Create Shop' },
+              { id: 'OWNER', label: 'Owner Login' },
+              { id: 'STAFF', label: 'Staff Login' },
+              { id: 'SIGNUP', label: 'New Shop' },
             ]}
             activeId={mode}
             onChange={(id) => {
-              setMode(id as 'LOGIN' | 'SIGNUP');
+              setMode(id as 'OWNER' | 'STAFF' | 'SIGNUP');
               setError(null);
             }}
           />
@@ -180,17 +191,23 @@ export const LoginPage: React.FC = () => {
               type="submit"
               className="sng-primary-btn w-full flex items-center justify-center gap-2 text-[15px] cursor-pointer"
             >
-              <span>{mode === 'LOGIN' ? 'Sign In & Open POS' : 'Create Shop & Start Billing'}</span>
+              <span>
+                {mode === 'OWNER'
+                  ? 'Sign In as Owner'
+                  : mode === 'STAFF'
+                  ? 'Sign In as Staff'
+                  : 'Create Shop & Start Billing'}
+              </span>
               <ArrowRight size={18} />
             </button>
           </form>
 
-          {mode === 'LOGIN' && (
+          {mode === 'OWNER' && (
             <div className="rounded-[16px] bg-[var(--sng-highlight-end)] border border-[var(--sng-highlight-border)] p-3.5 space-y-2.5 text-[12.5px]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <div className="font-bold text-[var(--sng-deep-hero)] inline-flex items-center gap-1">
-                    <CheckCircle2 size={14} className="text-[var(--sng-growth-green)]" /> Sample Shop: Shree Sai Cafe &amp; Kitchen
+                    <CheckCircle2 size={14} className="text-[var(--sng-growth-green)]" /> Demo Owner Account
                   </div>
                   <div className="text-[var(--sng-text-secondary)]">
                     Mobile: <strong className="text-[var(--sng-text-primary)]">9823045120</strong> · PIN: <strong className="text-[var(--sng-text-primary)]">1234</strong>
@@ -198,7 +215,7 @@ export const LoginPage: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={fillDemo}
+                  onClick={() => fillDemo('OWNER', '9823045120', '1234')}
                   className="px-3 py-1.5 rounded-full bg-[var(--sng-surface)] border border-[var(--sng-highlight-border)] text-[var(--sng-primary)] font-bold cursor-pointer hover:bg-white"
                 >
                   Auto-fill
@@ -207,12 +224,51 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  loginDemoShop();
+                  loginDemoShop('OWNER');
                   navigate('/dashboard', { replace: true });
                 }}
                 className="w-full min-h-[42px] rounded-full bg-[#16A34A] text-white text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:brightness-105"
               >
-                <span>Instant Login to Sample Shop</span>
+                <span>Instant Login as Owner</span>
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          )}
+
+          {mode === 'STAFF' && (
+            <div className="rounded-[16px] bg-[var(--sng-surface-muted)] border border-[var(--sng-border)] p-3.5 space-y-2 text-[12.5px]">
+              <div className="font-bold text-[var(--sng-text-primary)]">Demo Staff Accounts (Limited View)</div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {[
+                  { label: 'Cashier (Amit)', phone: '9823045122', pin: '3333', note: 'Sales & Reports hidden' },
+                  { label: 'Manager (Sneha)', phone: '9823045121', pin: '2222', note: 'Admin Settings hidden' },
+                  { label: 'Kitchen (Raju)', phone: '9823045123', pin: '4444', note: 'Only Kitchen / Hub visible' },
+                ].map((s) => (
+                  <button
+                    key={s.phone}
+                    type="button"
+                    onClick={() => fillDemo('STAFF', s.phone, s.pin)}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--sng-surface)] border border-[var(--sng-border)] hover:border-[var(--sng-primary)] flex items-center justify-between gap-2 text-left cursor-pointer"
+                  >
+                    <div>
+                      <div className="font-bold text-[var(--sng-text-primary)]">{s.label}</div>
+                      <div className="text-[11px] text-[var(--sng-text-secondary)]">{s.note}</div>
+                    </div>
+                    <span className="text-[11.5px] font-mono font-bold text-[var(--sng-primary)] shrink-0">
+                      {s.phone} / {s.pin}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  loginDemoShop('CASHIER');
+                  navigate('/dashboard', { replace: true });
+                }}
+                className="w-full min-h-[40px] rounded-full bg-[var(--sng-primary)] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>Instant Demo as Cashier</span>
                 <ArrowRight size={15} />
               </button>
             </div>

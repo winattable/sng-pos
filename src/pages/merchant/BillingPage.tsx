@@ -13,7 +13,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import { useSng } from '../../store/SngContext';
-import { BUSINESS_TYPES, type ItemEntity } from '../../types/sng';
+import { BUSINESS_TYPES, hasPerm, type ItemEntity } from '../../types/sng';
 import { computeGrossTax, computeLineTax, formatPaise, formatPaiseExact, rupeesToPaise } from '../../utils/money';
 import { DietaryDot, SngFilterPill, SngStatusPill } from '../../components/SngComponents';
 import { QrCodeSvg } from '../../components/QrCodeSvg';
@@ -26,9 +26,12 @@ interface CartEntry {
 }
 
 export const BillingPage: React.FC = () => {
-  const { state, createBill, createKotForTable } = useSng();
+  const { state, currentUser, createBill, createKotForTable, getCustomerLoyaltyPoints } = useSng();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const canDiscount = hasPerm(currentUser, 'applyDiscounts');
+  const canLoyalty = hasPerm(currentUser, 'manageLoyalty');
+  const [redeemLoyalty, setRedeemLoyalty] = useState(false);
 
   const initialTableId = searchParams.get('tableId');
   const initialTable = state.tables.find((t) => t.id === initialTableId);
@@ -87,7 +90,23 @@ export const BillingPage: React.FC = () => {
     }));
 
     const grossSum = priced.reduce((sum, p) => sum + p.calc.lineTotalPaise, 0);
-    const discountPaise = Math.min(grossSum, Math.max(0, rupeesToPaise(discountRupees)));
+    const manualMaxPaise = canDiscount ? Math.round((grossSum * Math.max(0, currentUser.maxDiscountPercent)) / 100) : 0;
+    const manualDiscountPaise = Math.min(manualMaxPaise, Math.max(0, rupeesToPaise(discountRupees)));
+    const selCustomer = state.customers.find((c) => c.id === customerId);
+    const isNamedCust = !!selCustomer && selCustomer.name.toLowerCase() !== 'cash sale';
+    const availPts = isNamedCust ? getCustomerLoyaltyPoints(selCustomer?.id, selCustomer?.phone, selCustomer?.name) : 0;
+    const loyaltyEligible =
+      redeemLoyalty &&
+      canLoyalty &&
+      state.loyaltySettings.enabled &&
+      availPts >= state.loyaltySettings.minRedeemPoints &&
+      state.loyaltySettings.redeemPaisePerPoint > 0;
+    const remainingAfterManual = Math.max(0, grossSum - manualDiscountPaise);
+    const loyaltyPtsUsed = loyaltyEligible
+      ? Math.min(availPts, Math.floor(remainingAfterManual / state.loyaltySettings.redeemPaisePerPoint))
+      : 0;
+    const loyaltyDiscountPaise = loyaltyPtsUsed * state.loyaltySettings.redeemPaisePerPoint;
+    const discountPaise = Math.min(grossSum, manualDiscountPaise + loyaltyDiscountPaise);
 
     // Share the discount across lines by value. Then compute tax on the discounted amount.
     let cumGross = 0;
@@ -129,8 +148,15 @@ export const BillingPage: React.FC = () => {
       cgstPaise,
       sgstPaise,
       grandTotalPaise,
+      loyaltyPtsUsed,
+      loyaltyDiscountPaise,
+      availPts,
+      earnedPts:
+        state.loyaltySettings.enabled && isNamedCust && grandTotalPaise >= 10000
+          ? Math.floor((grandTotalPaise / 10000) * state.loyaltySettings.pointsPer100Inr)
+          : 0,
     };
-  }, [cartLines, discountRupees, state.shop.isGstRegistered]);
+  }, [cartLines, discountRupees, state.shop.isGstRegistered, canDiscount, currentUser.maxDiscountPercent, state.customers, customerId, getCustomerLoyaltyPoints, redeemLoyalty, canLoyalty, state.loyaltySettings]);
 
   const addOne = (item: ItemEntity) => {
     setCart((prev) => {
@@ -202,10 +228,12 @@ export const BillingPage: React.FC = () => {
       paymentMethod,
       tenderedPaise: tendered,
       referenceNote,
+      loyaltyRedeemedPoints: totals.loyaltyPtsUsed,
     });
 
     setCart({});
     setDiscountRupees('');
+    setRedeemLoyalty(false);
     setCashTenderedRupees('');
     setMobileCartOpen(false);
     setCreatedBillId(bill.id);
@@ -359,16 +387,42 @@ export const BillingPage: React.FC = () => {
       {/* Discount & GST Summary */}
       <div className="pt-2 border-t border-[var(--sng-border)] space-y-1.5 text-[13px]">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[var(--sng-text-secondary)]">Discount (₹)</span>
+          <span className="text-[var(--sng-text-secondary)]">
+            Discount (₹) {canDiscount ? `(max ${currentUser.maxDiscountPercent}%)` : '(Restricted)'}
+          </span>
           <input
             type="number"
             min="0"
+            disabled={!canDiscount}
             value={discountRupees}
             onChange={(e) => setDiscountRupees(e.target.value)}
-            placeholder="0"
-            className="w-24 text-right rounded-lg border border-[var(--sng-border)] px-2 py-1 text-[13px] tabular-nums bg-[var(--sng-surface)]"
+            placeholder={canDiscount ? '0' : 'Hidden'}
+            className="w-24 text-right rounded-lg border border-[var(--sng-border)] px-2 py-1 text-[13px] tabular-nums bg-[var(--sng-surface)] disabled:opacity-50"
           />
         </div>
+        {state.loyaltySettings.enabled && canLoyalty && totals.availPts > 0 && (
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--sng-soft-blue)]/70 px-2.5 py-1.5">
+            <span className="text-[12px] font-semibold text-[var(--sng-primary)]">
+              Loyalty: {totals.availPts} pts ({formatPaise(totals.availPts * state.loyaltySettings.redeemPaisePerPoint)})
+            </span>
+            {totals.availPts >= state.loyaltySettings.minRedeemPoints && (
+              <button
+                type="button"
+                onClick={() => setRedeemLoyalty((v) => !v)}
+                className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold cursor-pointer ${
+                  redeemLoyalty ? 'bg-[var(--sng-primary)] text-white' : 'bg-white text-[var(--sng-primary)] border border-[var(--sng-primary)]/40'
+                }`}
+              >
+                {redeemLoyalty ? `−${totals.loyaltyPtsUsed} pts` : 'Redeem'}
+              </button>
+            )}
+          </div>
+        )}
+        {state.loyaltySettings.enabled && totals.earnedPts > 0 && (
+          <div className="text-[11.5px] text-[var(--sng-success)] font-semibold text-right">
+            Customer will earn +{totals.earnedPts} loyalty pts
+          </div>
+        )}
         <div className="flex justify-between text-[var(--sng-text-secondary)]">
           <span>Taxable Value</span>
           <span className="tabular-nums">{formatPaiseExact(totals.subtotalPaise)}</span>

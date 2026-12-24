@@ -294,6 +294,128 @@ export const CUSTOM_INDUSTRY_HUB_CODES: BusinessTypeCode[] = (Object.keys(BUSINE
 export type UserRole = 'OWNER' | 'MANAGER' | 'CASHIER' | 'CAPTAIN' | 'KITCHEN';
 export type HqRole = 'FOUNDER' | 'CO_FOUNDER' | 'SUPPORT_OPS' | 'FINANCE_OPS';
 
+export interface StaffPermissions {
+  viewSalesTotals: boolean;
+  viewReports: boolean;
+  viewTransactions: boolean;
+  viewCustomers: boolean;
+  manageItems: boolean;
+  applyDiscounts: boolean;
+  manageLoyalty: boolean;
+  accessIndustryHub: boolean;
+  manageSettings: boolean;
+}
+
+export const STAFF_PERMISSION_META: { key: keyof StaffPermissions; label: string; desc: string }[] = [
+  { key: 'viewSalesTotals', label: 'Sales Totals & Revenue', desc: 'See today’s ₹ totals, charts, and bill amounts' },
+  { key: 'viewReports', label: 'Reports & Analytics', desc: 'View Day Book, GST, P&L & stock reports' },
+  { key: 'viewTransactions', label: 'Past Bills & Expenses', desc: 'Browse sales history, purchases & money ledger' },
+  { key: 'viewCustomers', label: 'Customers & Parties', desc: 'See customer phone numbers & udhaar balances' },
+  { key: 'manageItems', label: 'Items & Inventory', desc: 'Add/edit items, prices, stock & CSV import' },
+  { key: 'applyDiscounts', label: 'Apply Discounts & Voids', desc: 'Give bill discounts up to their discount cap' },
+  { key: 'manageLoyalty', label: 'Loyalty Points', desc: 'View, earn & redeem customer loyalty points' },
+  { key: 'accessIndustryHub', label: 'Business Hub / Tables', desc: 'Access Fashion, Gym, Jewellery, Tables, etc.' },
+  { key: 'manageSettings', label: 'Shop Admin & Settings', desc: 'Edit shop profile, printers, staff & config' },
+];
+
+export function makeDefaultPermissionsForRole(role: UserRole): StaffPermissions {
+  if (role === 'OWNER') {
+    return {
+      viewSalesTotals: true,
+      viewReports: true,
+      viewTransactions: true,
+      viewCustomers: true,
+      manageItems: true,
+      applyDiscounts: true,
+      manageLoyalty: true,
+      accessIndustryHub: true,
+      manageSettings: true,
+    };
+  }
+  if (role === 'MANAGER') {
+    return {
+      viewSalesTotals: true,
+      viewReports: true,
+      viewTransactions: true,
+      viewCustomers: true,
+      manageItems: true,
+      applyDiscounts: true,
+      manageLoyalty: true,
+      accessIndustryHub: true,
+      manageSettings: false,
+    };
+  }
+  if (role === 'CASHIER') {
+    return {
+      viewSalesTotals: false,
+      viewReports: false,
+      viewTransactions: false,
+      viewCustomers: true,
+      manageItems: false,
+      applyDiscounts: true,
+      manageLoyalty: true,
+      accessIndustryHub: true,
+      manageSettings: false,
+    };
+  }
+  if (role === 'CAPTAIN') {
+    return {
+      viewSalesTotals: false,
+      viewReports: false,
+      viewTransactions: false,
+      viewCustomers: false,
+      manageItems: false,
+      applyDiscounts: false,
+      manageLoyalty: false,
+      accessIndustryHub: true,
+      manageSettings: false,
+    };
+  }
+  // KITCHEN
+  return {
+    viewSalesTotals: false,
+    viewReports: false,
+    viewTransactions: false,
+    viewCustomers: false,
+    manageItems: false,
+    applyDiscounts: false,
+    manageLoyalty: false,
+    accessIndustryHub: true,
+    manageSettings: false,
+  };
+}
+
+export function resolveUserPermissions(user: UserEntity | undefined): StaffPermissions {
+  if (!user) return makeDefaultPermissionsForRole('CASHIER');
+  if (user.role === 'OWNER') return makeDefaultPermissionsForRole('OWNER');
+  return { ...makeDefaultPermissionsForRole(user.role), ...(user.permissions || {}) };
+}
+
+export function hasPerm(user: UserEntity | undefined, key: keyof StaffPermissions): boolean {
+  if (!user) return false;
+  if (user.role === 'OWNER') return true;
+  return !!resolveUserPermissions(user)[key];
+}
+
+export interface LoyaltyProgramSettings {
+  enabled: boolean;
+  pointsPer100Inr: number;
+  redeemPaisePerPoint: number;
+  minRedeemPoints: number;
+}
+
+export interface LoyaltyPointTransaction {
+  id: string;
+  shopId: string;
+  customerId: string | null;
+  customerName: string;
+  customerPhone: string;
+  billId: string | null;
+  pointsDelta: number; // + earned/added, - redeemed
+  note: string;
+  createdAt: number;
+}
+
 export interface ShopEntity {
   id: string;
   shopId: string;
@@ -332,6 +454,7 @@ export interface UserEntity {
   role: UserRole;
   pin: string;
   maxDiscountPercent: number;
+  permissions?: Partial<StaffPermissions>;
   isActive: boolean;
   createdAt: number;
   updatedAt: number;
