@@ -22724,7 +22724,7 @@ const createLucideIcon = (iconName, iconNode) => {
  */
 
 
-const __iconNode$1j = [
+const __iconNode$1l = [
   [
     "path",
     {
@@ -22733,7 +22733,35 @@ const __iconNode$1j = [
     }
   ]
 ];
-const Activity = createLucideIcon("Activity", __iconNode$1j);
+const Activity = createLucideIcon("Activity", __iconNode$1l);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$1k = [
+  ["path", { d: "M17 7 7 17", key: "15tmo1" }],
+  ["path", { d: "M17 17H7V7", key: "1org7z" }]
+];
+const ArrowDownLeft = createLucideIcon("ArrowDownLeft", __iconNode$1k);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$1j = [
+  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
+  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+];
+const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$1j);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22744,10 +22772,10 @@ const Activity = createLucideIcon("Activity", __iconNode$1j);
 
 
 const __iconNode$1i = [
-  ["path", { d: "M17 7 7 17", key: "15tmo1" }],
-  ["path", { d: "M17 17H7V7", key: "1org7z" }]
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
 ];
-const ArrowDownLeft = createLucideIcon("ArrowDownLeft", __iconNode$1i);
+const ArrowRight = createLucideIcon("ArrowRight", __iconNode$1i);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22758,10 +22786,10 @@ const ArrowDownLeft = createLucideIcon("ArrowDownLeft", __iconNode$1i);
 
 
 const __iconNode$1h = [
-  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
-  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
+  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
 ];
-const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$1h);
+const ArrowUpRight = createLucideIcon("ArrowUpRight", __iconNode$1h);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22772,10 +22800,16 @@ const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$1h);
 
 
 const __iconNode$1g = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
+  [
+    "path",
+    {
+      d: "m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526",
+      key: "1yiouv"
+    }
+  ],
+  ["circle", { cx: "12", cy: "8", r: "6", key: "1vp47v" }]
 ];
-const ArrowRight = createLucideIcon("ArrowRight", __iconNode$1g);
+const Award = createLucideIcon("Award", __iconNode$1g);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22786,24 +22820,10 @@ const ArrowRight = createLucideIcon("ArrowRight", __iconNode$1g);
 
 
 const __iconNode$1f = [
-  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
-  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
-];
-const ArrowUpRight = createLucideIcon("ArrowUpRight", __iconNode$1f);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$1e = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
   ["path", { d: "m4.9 4.9 14.2 14.2", key: "1m5liu" }]
 ];
-const Ban = createLucideIcon("Ban", __iconNode$1e);
+const Ban = createLucideIcon("Ban", __iconNode$1f);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22813,8 +22833,28 @@ const Ban = createLucideIcon("Ban", __iconNode$1e);
  */
 
 
-const __iconNode$1d = [["path", { d: "m7 7 10 10-5 5V2l5 5L7 17", key: "1q5490" }]];
-const Bluetooth = createLucideIcon("Bluetooth", __iconNode$1d);
+const __iconNode$1e = [["path", { d: "m7 7 10 10-5 5V2l5 5L7 17", key: "1q5490" }]];
+const Bluetooth = createLucideIcon("Bluetooth", __iconNode$1e);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$1d = [
+  ["path", { d: "M12 7v14", key: "1akyts" }],
+  [
+    "path",
+    {
+      d: "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
+      key: "ruj8y"
+    }
+  ]
+];
+const BookOpen = createLucideIcon("BookOpen", __iconNode$1d);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22825,26 +22865,6 @@ const Bluetooth = createLucideIcon("Bluetooth", __iconNode$1d);
 
 
 const __iconNode$1c = [
-  ["path", { d: "M12 7v14", key: "1akyts" }],
-  [
-    "path",
-    {
-      d: "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
-      key: "ruj8y"
-    }
-  ]
-];
-const BookOpen = createLucideIcon("BookOpen", __iconNode$1c);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$1b = [
   [
     "path",
     {
@@ -22876,7 +22896,26 @@ const __iconNode$1b = [
   ["path", { d: "m12 8 4.74-2.85", key: "3rx089" }],
   ["path", { d: "M12 13.5V8", key: "1io7kd" }]
 ];
-const Boxes = createLucideIcon("Boxes", __iconNode$1b);
+const Boxes = createLucideIcon("Boxes", __iconNode$1c);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$1b = [
+  ["circle", { cx: "9", cy: "7", r: "2", key: "1305pl" }],
+  [
+    "path",
+    { d: "M7.2 7.9 3 11v9c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-9c0-2-3-6-7-8l-3.6 2.6", key: "xle13f" }
+  ],
+  ["path", { d: "M16 13H3", key: "1wpj08" }],
+  ["path", { d: "M16 17H3", key: "3lvfcd" }]
+];
+const CakeSlice = createLucideIcon("CakeSlice", __iconNode$1b);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22887,15 +22926,12 @@ const Boxes = createLucideIcon("Boxes", __iconNode$1b);
 
 
 const __iconNode$1a = [
-  ["circle", { cx: "9", cy: "7", r: "2", key: "1305pl" }],
-  [
-    "path",
-    { d: "M7.2 7.9 3 11v9c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-9c0-2-3-6-7-8l-3.6 2.6", key: "xle13f" }
-  ],
-  ["path", { d: "M16 13H3", key: "1wpj08" }],
-  ["path", { d: "M16 17H3", key: "3lvfcd" }]
+  ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
+  ["path", { d: "M18 17V9", key: "2bz60n" }],
+  ["path", { d: "M13 17V5", key: "1frdt8" }],
+  ["path", { d: "M8 17v-3", key: "17ska0" }]
 ];
-const CakeSlice = createLucideIcon("CakeSlice", __iconNode$1a);
+const ChartColumn = createLucideIcon("ChartColumn", __iconNode$1a);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22906,22 +22942,6 @@ const CakeSlice = createLucideIcon("CakeSlice", __iconNode$1a);
 
 
 const __iconNode$19 = [
-  ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
-  ["path", { d: "M18 17V9", key: "2bz60n" }],
-  ["path", { d: "M13 17V5", key: "1frdt8" }],
-  ["path", { d: "M8 17v-3", key: "17ska0" }]
-];
-const ChartColumn = createLucideIcon("ChartColumn", __iconNode$19);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$18 = [
   [
     "path",
     {
@@ -22931,7 +22951,7 @@ const __iconNode$18 = [
   ],
   ["path", { d: "M21.21 15.89A10 10 0 1 1 8 2.83", key: "k2fpak" }]
 ];
-const ChartPie = createLucideIcon("ChartPie", __iconNode$18);
+const ChartPie = createLucideIcon("ChartPie", __iconNode$19);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22941,8 +22961,8 @@ const ChartPie = createLucideIcon("ChartPie", __iconNode$18);
  */
 
 
-const __iconNode$17 = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("Check", __iconNode$17);
+const __iconNode$18 = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("Check", __iconNode$18);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22952,7 +22972,7 @@ const Check = createLucideIcon("Check", __iconNode$17);
  */
 
 
-const __iconNode$16 = [
+const __iconNode$17 = [
   [
     "path",
     {
@@ -22962,7 +22982,7 @@ const __iconNode$16 = [
   ],
   ["path", { d: "M6 17h12", key: "1jwigz" }]
 ];
-const ChefHat = createLucideIcon("ChefHat", __iconNode$16);
+const ChefHat = createLucideIcon("ChefHat", __iconNode$17);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22972,8 +22992,8 @@ const ChefHat = createLucideIcon("ChefHat", __iconNode$16);
  */
 
 
-const __iconNode$15 = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("ChevronDown", __iconNode$15);
+const __iconNode$16 = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("ChevronDown", __iconNode$16);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22983,8 +23003,22 @@ const ChevronDown = createLucideIcon("ChevronDown", __iconNode$15);
  */
 
 
-const __iconNode$14 = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("ChevronRight", __iconNode$14);
+const __iconNode$15 = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("ChevronRight", __iconNode$15);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$14 = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+];
+const CircleCheck = createLucideIcon("CircleCheck", __iconNode$14);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22996,9 +23030,10 @@ const ChevronRight = createLucideIcon("ChevronRight", __iconNode$14);
 
 const __iconNode$13 = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+  ["line", { x1: "10", x2: "10", y1: "15", y2: "9", key: "c1nkhi" }],
+  ["line", { x1: "14", x2: "14", y1: "15", y2: "9", key: "h65svq" }]
 ];
-const CircleCheck = createLucideIcon("CircleCheck", __iconNode$13);
+const CirclePause = createLucideIcon("CirclePause", __iconNode$13);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23010,10 +23045,9 @@ const CircleCheck = createLucideIcon("CircleCheck", __iconNode$13);
 
 const __iconNode$12 = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "10", x2: "10", y1: "15", y2: "9", key: "c1nkhi" }],
-  ["line", { x1: "14", x2: "14", y1: "15", y2: "9", key: "h65svq" }]
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
 ];
-const CirclePause = createLucideIcon("CirclePause", __iconNode$12);
+const Clock = createLucideIcon("Clock", __iconNode$12);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23024,20 +23058,6 @@ const CirclePause = createLucideIcon("CirclePause", __iconNode$12);
 
 
 const __iconNode$11 = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
-];
-const Clock = createLucideIcon("Clock", __iconNode$11);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$10 = [
   ["circle", { cx: "12", cy: "17", r: "3", key: "1spfwm" }],
   ["path", { d: "M4.2 15.1A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.2", key: "zaobp" }],
   ["path", { d: "m15.7 18.4-.9-.3", key: "4qxpbn" }],
@@ -23049,7 +23069,25 @@ const __iconNode$10 = [
   ["path", { d: "m8.3 18.6 1-.4", key: "s42vdx" }],
   ["path", { d: "m14.7 15.8 1-.4", key: "2wizun" }]
 ];
-const CloudCog = createLucideIcon("CloudCog", __iconNode$10);
+const CloudCog = createLucideIcon("CloudCog", __iconNode$11);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$10 = [
+  ["path", { d: "m2 2 20 20", key: "1ooewy" }],
+  ["path", { d: "M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193", key: "yfwify" }],
+  [
+    "path",
+    { d: "M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07", key: "jlfiyv" }
+  ]
+];
+const CloudOff = createLucideIcon("CloudOff", __iconNode$10);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23060,14 +23098,10 @@ const CloudCog = createLucideIcon("CloudCog", __iconNode$10);
 
 
 const __iconNode$$ = [
-  ["path", { d: "m2 2 20 20", key: "1ooewy" }],
-  ["path", { d: "M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193", key: "yfwify" }],
-  [
-    "path",
-    { d: "M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07", key: "jlfiyv" }
-  ]
+  ["rect", { width: "20", height: "14", x: "2", y: "5", rx: "2", key: "ynyp8z" }],
+  ["line", { x1: "2", x2: "22", y1: "10", y2: "10", key: "1b3vmo" }]
 ];
-const CloudOff = createLucideIcon("CloudOff", __iconNode$$);
+const CreditCard = createLucideIcon("CreditCard", __iconNode$$);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23078,10 +23112,11 @@ const CloudOff = createLucideIcon("CloudOff", __iconNode$$);
 
 
 const __iconNode$_ = [
-  ["rect", { width: "20", height: "14", x: "2", y: "5", rx: "2", key: "ynyp8z" }],
-  ["line", { x1: "2", x2: "22", y1: "10", y2: "10", key: "1b3vmo" }]
+  ["ellipse", { cx: "12", cy: "5", rx: "9", ry: "3", key: "msslwz" }],
+  ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "1wlel7" }],
+  ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "mv7ke4" }]
 ];
-const CreditCard = createLucideIcon("CreditCard", __iconNode$_);
+const Database = createLucideIcon("Database", __iconNode$_);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23092,11 +23127,11 @@ const CreditCard = createLucideIcon("CreditCard", __iconNode$_);
 
 
 const __iconNode$Z = [
-  ["ellipse", { cx: "12", cy: "5", rx: "9", ry: "3", key: "msslwz" }],
-  ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "1wlel7" }],
-  ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "mv7ke4" }]
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
+  ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
+  ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
 ];
-const Database = createLucideIcon("Database", __iconNode$Z);
+const Download = createLucideIcon("Download", __iconNode$Z);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23107,21 +23142,6 @@ const Database = createLucideIcon("Database", __iconNode$Z);
 
 
 const __iconNode$Y = [
-  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
-  ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
-  ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
-];
-const Download = createLucideIcon("Download", __iconNode$Y);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$X = [
   ["path", { d: "M14.4 14.4 9.6 9.6", key: "ic80wn" }],
   [
     "path",
@@ -23140,7 +23160,22 @@ const __iconNode$X = [
     }
   ]
 ];
-const Dumbbell = createLucideIcon("Dumbbell", __iconNode$X);
+const Dumbbell = createLucideIcon("Dumbbell", __iconNode$Y);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$X = [
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+];
+const ExternalLink = createLucideIcon("ExternalLink", __iconNode$X);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23151,21 +23186,6 @@ const Dumbbell = createLucideIcon("Dumbbell", __iconNode$X);
 
 
 const __iconNode$W = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("ExternalLink", __iconNode$W);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$V = [
   [
     "path",
     {
@@ -23183,7 +23203,27 @@ const __iconNode$V = [
   ],
   ["path", { d: "m2 2 20 20", key: "1ooewy" }]
 ];
-const EyeOff = createLucideIcon("EyeOff", __iconNode$V);
+const EyeOff = createLucideIcon("EyeOff", __iconNode$W);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$V = [
+  [
+    "path",
+    {
+      d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+      key: "1nclc0"
+    }
+  ],
+  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+];
+const Eye = createLucideIcon("Eye", __iconNode$V);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23194,16 +23234,14 @@ const EyeOff = createLucideIcon("EyeOff", __iconNode$V);
 
 
 const __iconNode$U = [
-  [
-    "path",
-    {
-      d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
-      key: "1nclc0"
-    }
-  ],
-  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+  ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
+  ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
+  ["path", { d: "M8 13h2", key: "yr2amv" }],
+  ["path", { d: "M14 13h2", key: "un5t4a" }],
+  ["path", { d: "M8 17h2", key: "2yhykz" }],
+  ["path", { d: "M14 17h2", key: "10kma7" }]
 ];
-const Eye = createLucideIcon("Eye", __iconNode$U);
+const FileSpreadsheet = createLucideIcon("FileSpreadsheet", __iconNode$U);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23216,12 +23254,11 @@ const Eye = createLucideIcon("Eye", __iconNode$U);
 const __iconNode$T = [
   ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
   ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
-  ["path", { d: "M8 13h2", key: "yr2amv" }],
-  ["path", { d: "M14 13h2", key: "un5t4a" }],
-  ["path", { d: "M8 17h2", key: "2yhykz" }],
-  ["path", { d: "M14 17h2", key: "10kma7" }]
+  ["path", { d: "M10 9H8", key: "b1mrlr" }],
+  ["path", { d: "M16 13H8", key: "t4e002" }],
+  ["path", { d: "M16 17H8", key: "z1uh3a" }]
 ];
-const FileSpreadsheet = createLucideIcon("FileSpreadsheet", __iconNode$T);
+const FileText = createLucideIcon("FileText", __iconNode$T);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23232,23 +23269,6 @@ const FileSpreadsheet = createLucideIcon("FileSpreadsheet", __iconNode$T);
 
 
 const __iconNode$S = [
-  ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
-  ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
-  ["path", { d: "M10 9H8", key: "b1mrlr" }],
-  ["path", { d: "M16 13H8", key: "t4e002" }],
-  ["path", { d: "M16 17H8", key: "z1uh3a" }]
-];
-const FileText = createLucideIcon("FileText", __iconNode$S);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$R = [
   [
     "path",
     {
@@ -23266,7 +23286,22 @@ const __iconNode$R = [
   ["path", { d: "M16 17h4", key: "1dejxt" }],
   ["path", { d: "M4 13h4", key: "1bwh8b" }]
 ];
-const Footprints = createLucideIcon("Footprints", __iconNode$R);
+const Footprints = createLucideIcon("Footprints", __iconNode$S);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$R = [
+  ["path", { d: "M6 3h12l4 6-10 13L2 9Z", key: "1pcd5k" }],
+  ["path", { d: "M11 3 8 9l4 13 4-13-3-6", key: "1fcu3u" }],
+  ["path", { d: "M2 9h20", key: "16fsjt" }]
+];
+const Gem = createLucideIcon("Gem", __iconNode$R);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23277,11 +23312,18 @@ const Footprints = createLucideIcon("Footprints", __iconNode$R);
 
 
 const __iconNode$Q = [
-  ["path", { d: "M6 3h12l4 6-10 13L2 9Z", key: "1pcd5k" }],
-  ["path", { d: "M11 3 8 9l4 13 4-13-3-6", key: "1fcu3u" }],
-  ["path", { d: "M2 9h20", key: "16fsjt" }]
+  ["rect", { x: "3", y: "8", width: "18", height: "4", rx: "1", key: "bkv52" }],
+  ["path", { d: "M12 8v13", key: "1c76mn" }],
+  ["path", { d: "M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7", key: "6wjy6b" }],
+  [
+    "path",
+    {
+      d: "M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5",
+      key: "1ihvrl"
+    }
+  ]
 ];
-const Gem = createLucideIcon("Gem", __iconNode$Q);
+const Gift = createLucideIcon("Gift", __iconNode$Q);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -24481,6 +24523,92 @@ function normalizeBusinessType(code) {
 Object.keys(BUSINESS_TYPES).filter(
   (c) => BUSINESS_TYPES[c].isCustomIndustryHub
 );
+const STAFF_PERMISSION_META = [
+  { key: "viewSalesTotals", label: "Sales Totals & Revenue", desc: "See today’s ₹ totals, charts, and bill amounts" },
+  { key: "viewReports", label: "Reports & Analytics", desc: "View Day Book, GST, P&L & stock reports" },
+  { key: "viewTransactions", label: "Past Bills & Expenses", desc: "Browse sales history, purchases & money ledger" },
+  { key: "viewCustomers", label: "Customers & Parties", desc: "See customer phone numbers & udhaar balances" },
+  { key: "manageItems", label: "Items & Inventory", desc: "Add/edit items, prices, stock & CSV import" },
+  { key: "applyDiscounts", label: "Apply Discounts & Voids", desc: "Give bill discounts up to their discount cap" },
+  { key: "manageLoyalty", label: "Loyalty Points", desc: "View, earn & redeem customer loyalty points" },
+  { key: "accessIndustryHub", label: "Business Hub / Tables", desc: "Access Fashion, Gym, Jewellery, Tables, etc." },
+  { key: "manageSettings", label: "Shop Admin & Settings", desc: "Edit shop profile, printers, staff & config" }
+];
+function makeDefaultPermissionsForRole(role) {
+  if (role === "OWNER") {
+    return {
+      viewSalesTotals: true,
+      viewReports: true,
+      viewTransactions: true,
+      viewCustomers: true,
+      manageItems: true,
+      applyDiscounts: true,
+      manageLoyalty: true,
+      accessIndustryHub: true,
+      manageSettings: true
+    };
+  }
+  if (role === "MANAGER") {
+    return {
+      viewSalesTotals: true,
+      viewReports: true,
+      viewTransactions: true,
+      viewCustomers: true,
+      manageItems: true,
+      applyDiscounts: true,
+      manageLoyalty: true,
+      accessIndustryHub: true,
+      manageSettings: false
+    };
+  }
+  if (role === "CASHIER") {
+    return {
+      viewSalesTotals: false,
+      viewReports: false,
+      viewTransactions: false,
+      viewCustomers: true,
+      manageItems: false,
+      applyDiscounts: true,
+      manageLoyalty: true,
+      accessIndustryHub: true,
+      manageSettings: false
+    };
+  }
+  if (role === "CAPTAIN") {
+    return {
+      viewSalesTotals: false,
+      viewReports: false,
+      viewTransactions: false,
+      viewCustomers: false,
+      manageItems: false,
+      applyDiscounts: false,
+      manageLoyalty: false,
+      accessIndustryHub: true,
+      manageSettings: false
+    };
+  }
+  return {
+    viewSalesTotals: false,
+    viewReports: false,
+    viewTransactions: false,
+    viewCustomers: false,
+    manageItems: false,
+    applyDiscounts: false,
+    manageLoyalty: false,
+    accessIndustryHub: true,
+    manageSettings: false
+  };
+}
+function resolveUserPermissions(user) {
+  if (!user) return makeDefaultPermissionsForRole("CASHIER");
+  if (user.role === "OWNER") return makeDefaultPermissionsForRole("OWNER");
+  return { ...makeDefaultPermissionsForRole(user.role), ...user.permissions || {} };
+}
+function hasPerm(user, key) {
+  if (!user) return false;
+  if (user.role === "OWNER") return true;
+  return !!resolveUserPermissions(user)[key];
+}
 
 const NO_SPEC = { toggles: [], numbers: [], strings: [] };
 const INDUSTRY_SPECS = {
@@ -26070,7 +26198,38 @@ function buildInitialState() {
     preImpersonationShop: null,
     industrySettings: {},
     industryData: { ...emptyIndustryData(), fashion: makeDefaultFashionData(initialShop.id) },
-    onboarded: true
+    onboarded: true,
+    loyaltySettings: {
+      enabled: true,
+      pointsPer100Inr: 2,
+      redeemPaisePerPoint: 100,
+      // 1 pt = ₹1
+      minRedeemPoints: 10
+    },
+    loyaltyTransactions: [
+      {
+        id: "loy-seed-1",
+        shopId: initialShop.id,
+        customerId: initialCustomers[1]?.id ?? null,
+        customerName: initialCustomers[1]?.name ?? "Sneha Kulkarni",
+        customerPhone: initialCustomers[1]?.phone ?? "+91 98221 04512",
+        billId: null,
+        pointsDelta: 85,
+        note: "Welcome & purchase loyalty points",
+        createdAt: Date.now() - 3 * 864e5
+      },
+      {
+        id: "loy-seed-2",
+        shopId: initialShop.id,
+        customerId: initialCustomers[2]?.id ?? null,
+        customerName: initialCustomers[2]?.name ?? "Rohan Deshmukh",
+        customerPhone: initialCustomers[2]?.phone ?? "+91 98501 23490",
+        billId: null,
+        pointsDelta: 42,
+        note: "Earned on repeat visits",
+        createdAt: Date.now() - 864e5
+      }
+    ]
   };
 }
 function loadState() {
@@ -26095,6 +26254,15 @@ function loadState() {
     settingsMap[currentType] = makeDefaultIndustrySettings(currentType, settingsMap[currentType]);
     merged.industrySettings = settingsMap;
     if (typeof parsed.onboarded !== "boolean") merged.onboarded = true;
+    merged.loyaltySettings = {
+      ...base.loyaltySettings,
+      ...parsed.loyaltySettings || {}
+    };
+    merged.loyaltyTransactions = Array.isArray(parsed.loyaltyTransactions) ? parsed.loyaltyTransactions : base.loyaltyTransactions;
+    merged.staff = (merged.staff || base.staff).map((u) => ({
+      ...u,
+      permissions: u.permissions ?? makeDefaultPermissionsForRole(u.role)
+    }));
     return merged;
   } catch {
     return buildInitialState();
@@ -26242,6 +26410,39 @@ const SngProvider = ({ children }) => {
         errorReason: "",
         createdAt: now
       } : null;
+      const newLoyaltyEntries = [];
+      const custNameClean = (input.customerName || "").trim();
+      const custObj = input.customerId ? prev.customers.find((c) => c.id === input.customerId) : void 0;
+      const isNamedCustomer = !!custNameClean && custNameClean.toLowerCase() !== "cash sale" && custNameClean.toLowerCase() !== "walk-in customer";
+      if (input.loyaltyRedeemedPoints && input.loyaltyRedeemedPoints > 0 && isNamedCustomer) {
+        newLoyaltyEntries.push({
+          id: newUuid(),
+          shopId: prev.shop.id,
+          customerId: input.customerId,
+          customerName: custNameClean,
+          customerPhone: custObj?.phone || "",
+          billId,
+          pointsDelta: -Math.abs(Math.round(input.loyaltyRedeemedPoints)),
+          note: `Redeemed on ${billNumber}`,
+          createdAt: now
+        });
+      }
+      if (!input.skipAutoLoyalty && prev.loyaltySettings.enabled && prev.loyaltySettings.pointsPer100Inr > 0 && isNamedCustomer && input.totalPaise >= 1e4) {
+        const earned = Math.floor(input.totalPaise / 1e4 * prev.loyaltySettings.pointsPer100Inr);
+        if (earned > 0) {
+          newLoyaltyEntries.push({
+            id: newUuid(),
+            shopId: prev.shop.id,
+            customerId: input.customerId,
+            customerName: custNameClean,
+            customerPhone: custObj?.phone || "",
+            billId,
+            pointsDelta: earned,
+            note: `Earned on ${billNumber}`,
+            createdAt: now
+          });
+        }
+      }
       return {
         ...prev,
         shop: { ...prev.shop, nextInvoiceSeq: seq + 1, updatedAt: now },
@@ -26253,6 +26454,7 @@ const SngProvider = ({ children }) => {
         creditEntries: updatedCredits,
         tables: updatedTables,
         printJobs: newPrintJob ? [newPrintJob, ...prev.printJobs] : prev.printJobs,
+        loyaltyTransactions: newLoyaltyEntries.length > 0 ? [...newLoyaltyEntries, ...prev.loyaltyTransactions] : prev.loyaltyTransactions,
         lastSyncedAt: prev.isOnline ? now : prev.lastSyncedAt
       };
     });
@@ -26646,6 +26848,7 @@ const SngProvider = ({ children }) => {
         role: staffInput.role,
         pin: staffInput.pin || "1111",
         maxDiscountPercent: staffInput.maxDiscountPercent ?? (staffInput.role === "CASHIER" ? 10 : 100),
+        permissions: staffInput.permissions ?? makeDefaultPermissionsForRole(staffInput.role),
         isActive: staffInput.isActive ?? true,
         createdAt: now,
         updatedAt: now
@@ -26882,20 +27085,26 @@ const SngProvider = ({ children }) => {
       platformAuditLogs: appendPlatformAudit(prev, "COUPON_CREATED", null, void 0, null, coupon)
     }));
   };
-  const loginMerchant = (phoneInput, pinInput) => {
+  const loginMerchant = (phoneInput, pinInput, loginType = "ANY") => {
     const cleanPhone = phoneInput.replace(/\D/g, "").slice(-10);
     const cleanPin = pinInput.trim();
     if (cleanPhone.length < 10) {
       return { ok: false, error: "Please enter a valid 10-digit mobile number." };
     }
     if (cleanPin.length < 4) {
-      return { ok: false, error: "Please enter your 4-digit staff PIN." };
+      return { ok: false, error: "Please enter your 4-digit PIN." };
     }
     const user = state.staff.find(
       (u) => u.isActive && u.phone.replace(/\D/g, "").slice(-10) === cleanPhone && u.pin === cleanPin
     );
     if (!user) {
-      return { ok: false, error: "Invalid mobile number or PIN. Try demo: 9823045120 / 1234" };
+      return { ok: false, error: "Invalid mobile number or PIN." };
+    }
+    if (loginType === "OWNER" && user.role !== "OWNER") {
+      return { ok: false, error: "This account is a Staff login. Please switch to the Staff Login tab." };
+    }
+    if (loginType === "STAFF" && user.role === "OWNER") {
+      return { ok: false, error: "This is an Owner account. Please switch to the Owner Login tab." };
     }
     setState((prev) => ({
       ...prev,
@@ -27030,10 +27239,48 @@ const SngProvider = ({ children }) => {
   const updateIndustryData = (updater) => {
     setState((prev) => ({ ...prev, industryData: updater(prev.industryData) }));
   };
-  const loginDemoShop = reactExports.useCallback(() => {
+  const updateLoyaltySettings = (patch) => {
     setState((prev) => ({
       ...prev,
-      activeUserId: prev.staff.find((u) => u.role === "OWNER")?.id ?? prev.staff[0].id,
+      loyaltySettings: { ...prev.loyaltySettings, ...patch },
+      shopAuditLogs: appendShopAudit(prev, "LOYALTY_SETTINGS_UPDATED", "loyalty", prev.shop.id, "Updated loyalty program rules")
+    }));
+  };
+  const addLoyaltyPoints = (input) => {
+    const delta = Math.round(input.pointsDelta);
+    if (!input.customerName.trim() || delta === 0) return;
+    setState((prev) => ({
+      ...prev,
+      loyaltyTransactions: [
+        {
+          id: newUuid(),
+          shopId: prev.shop.id,
+          customerId: input.customerId ?? null,
+          customerName: input.customerName.trim(),
+          customerPhone: input.customerPhone?.trim() || "",
+          billId: input.billId ?? null,
+          pointsDelta: delta,
+          note: input.note.trim() || (delta > 0 ? "Points added" : "Points redeemed"),
+          createdAt: Date.now()
+        },
+        ...prev.loyaltyTransactions
+      ]
+    }));
+  };
+  const getCustomerLoyaltyPoints = (customerId, phone, name) => {
+    const cleanPhone = (phone || "").replace(/\D/g, "").slice(-10);
+    const cleanName = (name || "").trim().toLowerCase();
+    return state.loyaltyTransactions.filter((t) => {
+      if (customerId && t.customerId === customerId) return true;
+      if (cleanPhone && t.customerPhone.replace(/\D/g, "").slice(-10) === cleanPhone) return true;
+      if (cleanName && t.customerName.trim().toLowerCase() === cleanName) return true;
+      return false;
+    }).reduce((sum, t) => sum + t.pointsDelta, 0);
+  };
+  const loginDemoShop = reactExports.useCallback((role = "OWNER") => {
+    setState((prev) => ({
+      ...prev,
+      activeUserId: prev.staff.find((u) => u.role === role && u.isActive)?.id ?? prev.staff[0].id,
       isMerchantAuthenticated: true,
       lastSyncedAt: Date.now()
     }));
@@ -27060,6 +27307,9 @@ const SngProvider = ({ children }) => {
         completeOnboarding,
         updateIndustrySettings,
         updateIndustryData,
+        updateLoyaltySettings,
+        addLoyaltyPoints,
+        getCustomerLoyaltyPoints,
         createBill,
         voidBill,
         upsertItem,
@@ -27497,6 +27747,14 @@ const AppShell = ({ children, onOpenScanner }) => {
   const isRestaurantMode = activeMeta.usesTablesAndKot;
   const isCustomHub = activeMeta.isCustomIndustryHub;
   const isFashionMode = state.shop.businessType === "FASHION_RETAIL";
+  const canViewSales = hasPerm(currentUser, "viewSalesTotals");
+  const canViewReports = hasPerm(currentUser, "viewReports");
+  const canViewTx = hasPerm(currentUser, "viewTransactions");
+  const canViewCustomers = hasPerm(currentUser, "viewCustomers");
+  const canManageItems = hasPerm(currentUser, "manageItems");
+  const canLoyalty = hasPerm(currentUser, "manageLoyalty");
+  const canHub = hasPerm(currentUser, "accessIndustryHub");
+  const canSettings = hasPerm(currentUser, "manageSettings");
   const [openGroups, setOpenGroups] = reactExports.useState({
     industry: true,
     restaurant: true,
@@ -27574,11 +27832,20 @@ const AppShell = ({ children, onOpenScanner }) => {
   }, [navigate, isCustomHub, activeMeta.hubPath]);
   const thirdTabPath = isCustomHub ? `${activeMeta.hubPath}?tab=0` : isFashionMode ? "/fashion/catalogue" : "/items";
   const navTabs = [
-    { id: "home", path: "/dashboard", label: "Home", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SngNavHomeIcon, { size: 22 }) },
-    { id: "customers", path: "/customers", label: "Parties", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SngNavCustomersIcon, { size: 22 }) },
-    { id: "items", path: thirdTabPath, label: activeMeta.primaryTabLabel, icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SngCubeIcon, { size: 22 }) },
-    { id: "more", path: "/more", label: "More", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SngNavMoreIcon, { size: 22 }) }
-  ];
+    { id: "home", path: "/dashboard", label: "Home", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SngNavHomeIcon, { size: 22 }), show: true },
+    { id: "customers", path: "/customers", label: "Parties", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SngNavCustomersIcon, { size: 22 }), show: canViewCustomers },
+    { id: "items", path: thirdTabPath, label: activeMeta.primaryTabLabel, icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SngCubeIcon, { size: 22 }), show: canHub || canManageItems },
+    { id: "more", path: "/more", label: "More", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SngNavMoreIcon, { size: 22 }), show: true }
+  ].filter((t) => t.show);
+  const topNavItems = [
+    { label: "Home", path: "/dashboard", show: true, active: location.pathname === "/dashboard" || location.pathname === "/tables" || location.pathname === "/kitchen" },
+    { label: "Parties", path: "/customers", show: canViewCustomers, active: location.pathname.startsWith("/customers") },
+    { label: activeMeta.primaryTabLabel, path: thirdTabPath, show: canHub || canManageItems, active: location.pathname.startsWith("/items") || isCustomHub && location.pathname === activeMeta.hubPath || location.pathname.startsWith("/fashion") },
+    { label: "Loyalty", path: "/loyalty", show: canLoyalty, active: location.pathname === "/loyalty" },
+    { label: "Reports", path: "/reports", show: canViewReports, active: location.pathname.startsWith("/reports") },
+    { label: "More", path: "/more", show: true, active: location.pathname === "/more" },
+    { label: "Admin", path: "/admin/shop", show: canSettings, active: isAdminRoute }
+  ].filter((i) => i.show);
   const activeTabIndex = (() => {
     const p = location.pathname;
     if (p === "/dashboard" || p === "/tables" || p === "/kitchen") return 0;
@@ -27642,8 +27909,10 @@ const AppShell = ({ children, onOpenScanner }) => {
           }
         ),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-[11.5px] text-[var(--sng-text-secondary)]", children: [
+          currentUser.name,
+          " (",
           currentUser.role,
-          " · v1.0"
+          ")"
         ] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -27699,7 +27968,7 @@ const AppShell = ({ children, onOpenScanner }) => {
           ]
         }
       ),
-      isCustomHub && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      isCustomHub && canHub && /* @__PURE__ */ jsxRuntimeExports.jsxs(
         DrawerExpandableGroup,
         {
           title: activeMeta.shortLabel,
@@ -27725,7 +27994,7 @@ const AppShell = ({ children, onOpenScanner }) => {
                 onClick: () => go("/transactions/PURCHASE")
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
+            canViewReports && /* @__PURE__ */ jsxRuntimeExports.jsx(
               DrawerSubItem,
               {
                 label: "Sales & Stock Reports",
@@ -27733,7 +28002,7 @@ const AppShell = ({ children, onOpenScanner }) => {
                 onClick: () => go("/reports")
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
+            canSettings && /* @__PURE__ */ jsxRuntimeExports.jsx(
               DrawerSubItem,
               {
                 label: `${activeMeta.shortLabel} Config`,
@@ -27744,7 +28013,7 @@ const AppShell = ({ children, onOpenScanner }) => {
           ]
         }
       ),
-      isFashionMode && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      isFashionMode && canHub && /* @__PURE__ */ jsxRuntimeExports.jsxs(
         DrawerExpandableGroup,
         {
           title: "Fashion Retail Suite",
@@ -27768,7 +28037,7 @@ const AppShell = ({ children, onOpenScanner }) => {
           ]
         }
       ),
-      isRestaurantMode && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      isRestaurantMode && canHub && /* @__PURE__ */ jsxRuntimeExports.jsxs(
         DrawerExpandableGroup,
         {
           title: "Restaurant",
@@ -27805,7 +28074,15 @@ const AppShell = ({ children, onOpenScanner }) => {
           ]
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      canLoyalty && /* @__PURE__ */ jsxRuntimeExports.jsx(
+        DrawerSubItem,
+        {
+          label: "Loyalty Points",
+          active: location.pathname === "/loyalty",
+          onClick: () => go("/loyalty")
+        }
+      ),
+      canViewTx && /* @__PURE__ */ jsxRuntimeExports.jsxs(
         DrawerExpandableGroup,
         {
           title: "Transactions",
@@ -27873,7 +28150,7 @@ const AppShell = ({ children, onOpenScanner }) => {
           ]
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      (canViewCustomers || canManageItems) && /* @__PURE__ */ jsxRuntimeExports.jsxs(
         DrawerExpandableGroup,
         {
           title: "Party & Inventory",
@@ -27882,7 +28159,7 @@ const AppShell = ({ children, onOpenScanner }) => {
           expanded: !!openGroups.party,
           onToggle: () => setOpenGroups((g) => ({ ...g, party: !g.party })),
           children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
+            canViewCustomers && /* @__PURE__ */ jsxRuntimeExports.jsx(
               DrawerSubItem,
               {
                 label: "Customers & Suppliers",
@@ -27890,26 +28167,28 @@ const AppShell = ({ children, onOpenScanner }) => {
                 onClick: () => go("/customers")
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              DrawerSubItem,
-              {
-                label: "Items Catalog",
-                active: location.pathname === "/items",
-                onClick: () => go("/items")
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              DrawerSubItem,
-              {
-                label: "CSV Bulk Import",
-                active: location.pathname === "/items/import",
-                onClick: () => go("/items/import")
-              }
-            )
+            canManageItems && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                DrawerSubItem,
+                {
+                  label: "Items Catalog",
+                  active: location.pathname === "/items",
+                  onClick: () => go("/items")
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                DrawerSubItem,
+                {
+                  label: "CSV Bulk Import",
+                  active: location.pathname === "/items/import",
+                  onClick: () => go("/items/import")
+                }
+              )
+            ] })
           ]
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
+      canViewReports && /* @__PURE__ */ jsxRuntimeExports.jsx(
         DrawerExpandableGroup,
         {
           title: "Reports & Analytics",
@@ -27927,7 +28206,7 @@ const AppShell = ({ children, onOpenScanner }) => {
           )
         }
       ),
-      (currentUser.role === "OWNER" || currentUser.role === "MANAGER") && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      canSettings && /* @__PURE__ */ jsxRuntimeExports.jsxs(
         DrawerExpandableGroup,
         {
           title: "Shop Admin",
@@ -27984,7 +28263,7 @@ const AppShell = ({ children, onOpenScanner }) => {
                 onClick: () => go("/admin/data")
               }
             ),
-            isCustomHub && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            isCustomHub && canHub && /* @__PURE__ */ jsxRuntimeExports.jsx(
               DrawerSubItem,
               {
                 label: `${activeMeta.shortLabel} Config`,
@@ -28080,14 +28359,7 @@ const AppShell = ({ children, onOpenScanner }) => {
             }
           )
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { "aria-label": "Primary Navigation", className: "hidden lg:flex items-center gap-1 bg-[var(--sng-surface-muted)]/85 p-1 rounded-full border border-[var(--sng-border)]/70", children: [
-          { label: "Home", path: "/dashboard", active: location.pathname === "/dashboard" || location.pathname === "/tables" || location.pathname === "/kitchen" },
-          { label: "Parties", path: "/customers", active: location.pathname.startsWith("/customers") },
-          { label: activeMeta.primaryTabLabel, path: thirdTabPath, active: location.pathname.startsWith("/items") || isCustomHub && location.pathname === activeMeta.hubPath || location.pathname.startsWith("/fashion") },
-          { label: "Reports", path: "/reports", active: location.pathname.startsWith("/reports") },
-          { label: "More", path: "/more", active: location.pathname === "/more" },
-          { label: "Admin", path: "/admin/shop", active: isAdminRoute }
-        ].map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { "aria-label": "Primary Navigation", className: "hidden lg:flex items-center gap-1 bg-[var(--sng-surface-muted)]/85 p-1 rounded-full border border-[var(--sng-border)]/70", children: topNavItems.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
           "button",
           {
             type: "button",
@@ -28123,14 +28395,14 @@ const AppShell = ({ children, onOpenScanner }) => {
               icon: /* @__PURE__ */ jsxRuntimeExports.jsx(QrCode, { size: 17 }),
               onClick: onOpenScanner
             }
-          ) : /* @__PURE__ */ jsxRuntimeExports.jsx(
+          ) : canViewSales ? /* @__PURE__ */ jsxRuntimeExports.jsx(
             SngHeaderActionPill,
             {
               text: state.hideDashboardAmounts ? "Show" : "Hide",
               icon: state.hideDashboardAmounts ? /* @__PURE__ */ jsxRuntimeExports.jsx(Eye, { size: 17 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(EyeOff, { size: 17 }),
               onClick: toggleHideAmounts
             }
-          )
+          ) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-3 py-1.5 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] text-[11.5px] font-bold", children: currentUser.role })
         ] })
       ] }) }),
       state.globalConfig.maintenanceEnabled && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "no-print bg-[var(--sng-warning-soft)] text-[var(--sng-warning)] px-4 py-2 text-[13px] font-medium border-b border-[var(--sng-warning)]/20 flex items-center justify-center gap-2", children: [
@@ -28181,13 +28453,13 @@ const AppShell = ({ children, onOpenScanner }) => {
             {
               className: "absolute top-[4px] bottom-[4px] left-[5px] rounded-full bg-[var(--sng-glass-pill-bg)] border border-[var(--sng-glass-pill-border)] shadow-[0_4px_12px_rgba(10,31,68,0.10)] pointer-events-none",
               style: {
-                width: "calc((100% - 10px) / 4)",
-                transform: `translateX(${activeTabIndex * 100}%)`,
+                width: `calc((100% - 10px) / ${navTabs.length})`,
+                transform: `translateX(${Math.min(activeTabIndex, Math.max(0, navTabs.length - 1)) * 100}%)`,
                 transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)"
               }
             }
           ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-4 relative z-10", children: navTabs.map((tab, idx) => {
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid relative z-10", style: { gridTemplateColumns: `repeat(${navTabs.length}, minmax(0, 1fr))` }, children: navTabs.map((tab, idx) => {
             const selected = idx === activeTabIndex;
             return /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "button",
@@ -28474,7 +28746,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [mode, setMode] = reactExports.useState(
-    searchParams.get("mode") === "signup" ? "SIGNUP" : "LOGIN"
+    searchParams.get("mode") === "signup" ? "SIGNUP" : searchParams.get("mode") === "staff" ? "STAFF" : "OWNER"
   );
   const [phone, setPhone] = reactExports.useState("");
   const [pin, setPin] = reactExports.useState("");
@@ -28485,17 +28757,17 @@ const LoginPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setError(null);
-    const res = mode === "LOGIN" ? loginMerchant(phone, pin) : registerMerchant({ shopName, ownerName, phone, pin, businessType });
+    const res = mode === "SIGNUP" ? registerMerchant({ shopName, ownerName, phone, pin, businessType }) : loginMerchant(phone, pin, mode === "OWNER" ? "OWNER" : "STAFF");
     if (!res.ok) {
       setError(res.error || "Could not sign in.");
       return;
     }
     navigate(mode === "SIGNUP" ? "/onboarding" : "/dashboard", { replace: true });
   };
-  const fillDemo = () => {
-    setMode("LOGIN");
-    setPhone("9823045120");
-    setPin("1234");
+  const fillDemo = (nextMode, p, code) => {
+    setMode(nextMode);
+    setPhone(p);
+    setPin(code);
     setError(null);
   };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-h-screen bg-[var(--sng-bg)] flex flex-col", children: [
@@ -28510,15 +28782,16 @@ const LoginPage = () => {
     /* @__PURE__ */ jsxRuntimeExports.jsx("main", { className: "flex-1 flex items-center justify-center p-4 sm:p-6", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "w-full max-w-[460px] sng-card p-6 sm:p-7 space-y-5 sng-fade-in", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center space-y-1.5", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mx-auto w-[54px] h-[54px] rounded-full bg-[var(--sng-primary)] flex items-center justify-center shadow-sm", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-wordmark text-[15px] leading-none text-white", children: "SNG" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-[22px] font-bold tracking-[-0.3px] pt-1", children: mode === "LOGIN" ? "Login to your shop" : "Create your SNG shop" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[13.5px] text-[var(--sng-text-secondary)]", children: mode === "LOGIN" ? "Sign in with your mobile number & 4-digit PIN to bill and print receipts." : "Set up your shop in 30 seconds and start printing bills right from your browser." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-[22px] font-bold tracking-[-0.3px] pt-1", children: mode === "OWNER" ? "Owner Login" : mode === "STAFF" ? "Staff Login" : "Create your SNG shop" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[13.5px] text-[var(--sng-text-secondary)]", children: mode === "OWNER" ? "Full access to sales, reports, loyalty rules & staff visibility." : mode === "STAFF" ? "Sign in with your staff mobile & PIN. Only owner-approved features are shown." : "Set up your shop in 30 seconds and choose any of 10 business types." })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         SngSegmentedTabs,
         {
           tabs: [
-            { id: "LOGIN", label: "Merchant Login" },
-            { id: "SIGNUP", label: "Create Shop" }
+            { id: "OWNER", label: "Owner Login" },
+            { id: "STAFF", label: "Staff Login" },
+            { id: "SIGNUP", label: "New Shop" }
           ],
           activeId: mode,
           onChange: (id) => {
@@ -28617,18 +28890,18 @@ const LoginPage = () => {
             type: "submit",
             className: "sng-primary-btn w-full flex items-center justify-center gap-2 text-[15px] cursor-pointer",
             children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: mode === "LOGIN" ? "Sign In & Open POS" : "Create Shop & Start Billing" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: mode === "OWNER" ? "Sign In as Owner" : mode === "STAFF" ? "Sign In as Staff" : "Create Shop & Start Billing" }),
               /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 18 })
             ]
           }
         )
       ] }),
-      mode === "LOGIN" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-[16px] bg-[var(--sng-highlight-end)] border border-[var(--sng-highlight-border)] p-3.5 space-y-2.5 text-[12.5px]", children: [
+      mode === "OWNER" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-[16px] bg-[var(--sng-highlight-end)] border border-[var(--sng-highlight-border)] p-3.5 space-y-2.5 text-[12.5px]", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-0.5", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-bold text-[var(--sng-deep-hero)] inline-flex items-center gap-1", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "text-[var(--sng-growth-green)]" }),
-              " Sample Shop: Shree Sai Cafe & Kitchen"
+              " Demo Owner Account"
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[var(--sng-text-secondary)]", children: [
               "Mobile: ",
@@ -28641,7 +28914,7 @@ const LoginPage = () => {
             "button",
             {
               type: "button",
-              onClick: fillDemo,
+              onClick: () => fillDemo("OWNER", "9823045120", "1234"),
               className: "px-3 py-1.5 rounded-full bg-[var(--sng-surface)] border border-[var(--sng-highlight-border)] text-[var(--sng-primary)] font-bold cursor-pointer hover:bg-white",
               children: "Auto-fill"
             }
@@ -28652,12 +28925,54 @@ const LoginPage = () => {
           {
             type: "button",
             onClick: () => {
-              loginDemoShop();
+              loginDemoShop("OWNER");
               navigate("/dashboard", { replace: true });
             },
             className: "w-full min-h-[42px] rounded-full bg-[#16A34A] text-white text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:brightness-105",
             children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Instant Login to Sample Shop" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Instant Login as Owner" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 15 })
+            ]
+          }
+        )
+      ] }),
+      mode === "STAFF" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-[16px] bg-[var(--sng-surface-muted)] border border-[var(--sng-border)] p-3.5 space-y-2 text-[12.5px]", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-bold text-[var(--sng-text-primary)]", children: "Demo Staff Accounts (Limited View)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 gap-1.5", children: [
+          { label: "Cashier (Amit)", phone: "9823045122", pin: "3333", note: "Sales & Reports hidden" },
+          { label: "Manager (Sneha)", phone: "9823045121", pin: "2222", note: "Admin Settings hidden" },
+          { label: "Kitchen (Raju)", phone: "9823045123", pin: "4444", note: "Only Kitchen / Hub visible" }
+        ].map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => fillDemo("STAFF", s.phone, s.pin),
+            className: "w-full px-3 py-2 rounded-xl bg-[var(--sng-surface)] border border-[var(--sng-border)] hover:border-[var(--sng-primary)] flex items-center justify-between gap-2 text-left cursor-pointer",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-bold text-[var(--sng-text-primary)]", children: s.label }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11px] text-[var(--sng-text-secondary)]", children: s.note })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-[11.5px] font-mono font-bold text-[var(--sng-primary)] shrink-0", children: [
+                s.phone,
+                " / ",
+                s.pin
+              ] })
+            ]
+          },
+          s.phone
+        )) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => {
+              loginDemoShop("CASHIER");
+              navigate("/dashboard", { replace: true });
+            },
+            className: "w-full min-h-[40px] rounded-full bg-[var(--sng-primary)] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Instant Demo as Cashier" }),
               /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 15 })
             ]
           }
@@ -33236,12 +33551,16 @@ const BillViewPage = () => {
 };
 
 const HomePage = () => {
-  const { state } = useSng();
+  const { state, currentUser } = useSng();
   const chromeVisible = useChromeVisible();
   const navigate = useNavigate();
   const [selectedBillId, setSelectedBillId] = reactExports.useState(null);
   const [showItemsBreakdown, setShowItemsBreakdown] = reactExports.useState(false);
-  const hidden = state.hideDashboardAmounts;
+  const canViewSales = hasPerm(currentUser, "viewSalesTotals");
+  const canViewTx = hasPerm(currentUser, "viewTransactions");
+  const canViewReports = hasPerm(currentUser, "viewReports");
+  const canHub = hasPerm(currentUser, "accessIndustryHub");
+  const hidden = state.hideDashboardAmounts || !canViewSales;
   const activeMeta = BUSINESS_TYPES[state.shop.businessType];
   const isRestaurant = activeMeta.usesTablesAndKot;
   const isCustomHub = activeMeta.isCustomIndustryHub;
@@ -33577,7 +33896,7 @@ const HomePage = () => {
           ]
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { className: "hidden lg:flex lg:col-span-5 flex-col justify-between min-h-[158px]", children: [
+      canViewSales && canViewReports && /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { className: "hidden lg:flex lg:col-span-5 flex-col justify-between min-h-[158px]", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-[34px] h-[34px] rounded-[10px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] flex items-center justify-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SngGrowthBarsIcon, { size: 18 }) }),
@@ -33636,7 +33955,7 @@ const HomePage = () => {
         ] }, item.itemId)) }) : void 0
       }
     ),
-    workspaceBlock && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-3", children: [
+    workspaceBlock && canHub && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-3", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-baseline justify-between gap-2 px-0.5", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-[19px] font-bold tracking-[-0.25px] text-[var(--sng-text-primary)]", children: workspaceBlock.title }),
@@ -33676,7 +33995,7 @@ const HomePage = () => {
         card.label
       )) })
     ] }),
-    isRestaurant && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-3", children: [
+    isRestaurant && canHub && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-3", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 px-0.5", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(SngCutleryIcon, { size: 21, className: "text-[var(--sng-text-primary)]" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-[19.5px] font-bold tracking-[-0.25px] text-[var(--sng-text-primary)]", children: "Restaurant" })
@@ -33724,7 +34043,7 @@ const HomePage = () => {
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { children: [
+    canViewTx && /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-3", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(SngClockIcon, { size: 21 }),
@@ -33880,9 +34199,12 @@ const HomePage = () => {
 };
 
 const BillingPage = () => {
-  const { state, createBill, createKotForTable } = useSng();
+  const { state, currentUser, createBill, createKotForTable, getCustomerLoyaltyPoints } = useSng();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const canDiscount = hasPerm(currentUser, "applyDiscounts");
+  const canLoyalty = hasPerm(currentUser, "manageLoyalty");
+  const [redeemLoyalty, setRedeemLoyalty] = reactExports.useState(false);
   const initialTableId = searchParams.get("tableId");
   const initialTable = state.tables.find((t) => t.id === initialTableId);
   const [search, setSearch] = reactExports.useState("");
@@ -33929,7 +34251,16 @@ const BillingPage = () => {
       )
     }));
     const grossSum = priced.reduce((sum, p) => sum + p.calc.lineTotalPaise, 0);
-    const discountPaise = Math.min(grossSum, Math.max(0, rupeesToPaise(discountRupees)));
+    const manualMaxPaise = canDiscount ? Math.round(grossSum * Math.max(0, currentUser.maxDiscountPercent) / 100) : 0;
+    const manualDiscountPaise = Math.min(manualMaxPaise, Math.max(0, rupeesToPaise(discountRupees)));
+    const selCustomer = state.customers.find((c) => c.id === customerId);
+    const isNamedCust = !!selCustomer && selCustomer.name.toLowerCase() !== "cash sale";
+    const availPts = isNamedCust ? getCustomerLoyaltyPoints(selCustomer?.id, selCustomer?.phone, selCustomer?.name) : 0;
+    const loyaltyEligible = redeemLoyalty && canLoyalty && state.loyaltySettings.enabled && availPts >= state.loyaltySettings.minRedeemPoints && state.loyaltySettings.redeemPaisePerPoint > 0;
+    const remainingAfterManual = Math.max(0, grossSum - manualDiscountPaise);
+    const loyaltyPtsUsed = loyaltyEligible ? Math.min(availPts, Math.floor(remainingAfterManual / state.loyaltySettings.redeemPaisePerPoint)) : 0;
+    const loyaltyDiscountPaise = loyaltyPtsUsed * state.loyaltySettings.redeemPaisePerPoint;
+    const discountPaise = Math.min(grossSum, manualDiscountPaise + loyaltyDiscountPaise);
     let cumGross = 0;
     let prevAllocated = 0;
     let baseSum = 0;
@@ -33965,9 +34296,13 @@ const BillingPage = () => {
       discountPaise,
       cgstPaise,
       sgstPaise,
-      grandTotalPaise
+      grandTotalPaise,
+      loyaltyPtsUsed,
+      loyaltyDiscountPaise,
+      availPts,
+      earnedPts: state.loyaltySettings.enabled && isNamedCust && grandTotalPaise >= 1e4 ? Math.floor(grandTotalPaise / 1e4 * state.loyaltySettings.pointsPer100Inr) : 0
     };
-  }, [cartLines, discountRupees, state.shop.isGstRegistered]);
+  }, [cartLines, discountRupees, state.shop.isGstRegistered, canDiscount, currentUser.maxDiscountPercent, state.customers, customerId, getCustomerLoyaltyPoints, redeemLoyalty, canLoyalty, state.loyaltySettings]);
   const addOne = (item) => {
     setCart((prev) => {
       const ex = prev[item.id];
@@ -34028,10 +34363,12 @@ const BillingPage = () => {
       totalPaise: totals.grandTotalPaise,
       paymentMethod,
       tenderedPaise: tendered,
-      referenceNote
+      referenceNote,
+      loyaltyRedeemedPoints: totals.loyaltyPtsUsed
     });
     setCart({});
     setDiscountRupees("");
+    setRedeemLoyalty(false);
     setCashTenderedRupees("");
     setMobileCartOpen(false);
     setCreatedBillId(bill.id);
@@ -34170,18 +34507,45 @@ const BillingPage = () => {
     ] }, item.id)) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2 border-t border-[var(--sng-border)] space-y-1.5 text-[13px]", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[var(--sng-text-secondary)]", children: "Discount (₹)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-[var(--sng-text-secondary)]", children: [
+          "Discount (₹) ",
+          canDiscount ? `(max ${currentUser.maxDiscountPercent}%)` : "(Restricted)"
+        ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           "input",
           {
             type: "number",
             min: "0",
+            disabled: !canDiscount,
             value: discountRupees,
             onChange: (e) => setDiscountRupees(e.target.value),
-            placeholder: "0",
-            className: "w-24 text-right rounded-lg border border-[var(--sng-border)] px-2 py-1 text-[13px] tabular-nums bg-[var(--sng-surface)]"
+            placeholder: canDiscount ? "0" : "Hidden",
+            className: "w-24 text-right rounded-lg border border-[var(--sng-border)] px-2 py-1 text-[13px] tabular-nums bg-[var(--sng-surface)] disabled:opacity-50"
           }
         )
+      ] }),
+      state.loyaltySettings.enabled && canLoyalty && totals.availPts > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-2 rounded-lg bg-[var(--sng-soft-blue)]/70 px-2.5 py-1.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-[12px] font-semibold text-[var(--sng-primary)]", children: [
+          "Loyalty: ",
+          totals.availPts,
+          " pts (",
+          formatPaise(totals.availPts * state.loyaltySettings.redeemPaisePerPoint),
+          ")"
+        ] }),
+        totals.availPts >= state.loyaltySettings.minRedeemPoints && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => setRedeemLoyalty((v) => !v),
+            className: `px-2.5 py-0.5 rounded-full text-[11.5px] font-bold cursor-pointer ${redeemLoyalty ? "bg-[var(--sng-primary)] text-white" : "bg-white text-[var(--sng-primary)] border border-[var(--sng-primary)]/40"}`,
+            children: redeemLoyalty ? `−${totals.loyaltyPtsUsed} pts` : "Redeem"
+          }
+        )
+      ] }),
+      state.loyaltySettings.enabled && totals.earnedPts > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[11.5px] text-[var(--sng-success)] font-semibold text-right", children: [
+        "Customer will earn +",
+        totals.earnedPts,
+        " loyalty pts"
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-[var(--sng-text-secondary)]", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Taxable Value" }),
@@ -35007,7 +35371,7 @@ const ItemsPage = ({ initialImportOpen = false }) => {
 };
 
 const CustomersPage = () => {
-  const { state, upsertCustomer, recordPartyPayment } = useSng();
+  const { state, currentUser, upsertCustomer, recordPartyPayment, getCustomerLoyaltyPoints } = useSng();
   const chromeVisible = useChromeVisible();
   const [tab, setTab] = reactExports.useState("PARTIES");
   const [search, setSearch] = reactExports.useState("");
@@ -35022,7 +35386,7 @@ const CustomersPage = () => {
   const [address, setAddress] = reactExports.useState("");
   const [payAmount, setPayAmount] = reactExports.useState("");
   const [payNote, setPayNote] = reactExports.useState("");
-  const hidden = state.hideDashboardAmounts;
+  const hidden = state.hideDashboardAmounts || !hasPerm(currentUser, "viewSalesTotals");
   const totalToReceive = reactExports.useMemo(
     () => state.customers.reduce((acc, c) => acc + c.creditBalancePaise, 0),
     [state.customers]
@@ -35137,6 +35501,13 @@ const CustomersPage = () => {
                     {
                       text: party.partyType,
                       variant: party.partyType === "SUPPLIER" ? "amber" : "blue"
+                    }
+                  ),
+                  party.partyType === "CUSTOMER" && getCustomerLoyaltyPoints(party.id, party.phone, party.name) > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    SngStatusPill,
+                    {
+                      text: `${getCustomerLoyaltyPoints(party.id, party.phone, party.name)} pts`,
+                      variant: "green"
                     }
                   )
                 ] }),
@@ -35976,36 +36347,47 @@ const MorePage = () => {
   const navigate = useNavigate();
   const activeMeta = BUSINESS_TYPES[state.shop.businessType];
   const isRestaurant = activeMeta.usesTablesAndKot;
+  const canViewReports = hasPerm(currentUser, "viewReports");
+  const canViewTx = hasPerm(currentUser, "viewTransactions");
+  const canManageItems = hasPerm(currentUser, "manageItems");
+  const canLoyalty = hasPerm(currentUser, "manageLoyalty");
+  const canHub = hasPerm(currentUser, "accessIndustryHub");
+  const canSettings = hasPerm(currentUser, "manageSettings");
   const core = [
-    ...activeMeta.isCustomIndustryHub ? [
+    ...canLoyalty ? [{ title: "Loyalty Points", subtitle: `${state.loyaltySettings.enabled ? `${state.loyaltySettings.pointsPer100Inr} pts / ₹100` : "Paused"} · all businesses`, icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CreditCard, { size: 19 }), path: "/loyalty" }] : [],
+    ...activeMeta.isCustomIndustryHub && canHub ? [
       {
         title: `${activeMeta.shortLabel} Hub`,
         subtitle: activeMeta.tagline,
         icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 19 }),
         path: activeMeta.hubPath
       },
-      {
+      ...canSettings ? [{
         title: `${activeMeta.shortLabel} Config`,
         subtitle: "Modules, tax & defaults",
         icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 19 }),
         path: "/industry-config"
-      }
+      }] : []
     ] : [],
-    { title: "Fashion Retail Suite", subtitle: "Catalogue, POS, GST slabs, schemes & alterations", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 19 }), path: "/fashion/catalogue" },
-    { title: "Setup Wizard", subtitle: "Switch business type (10 industries)", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 19 }), path: "/onboarding" },
-    { title: "Sales", subtitle: "All bills & invoices", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Receipt, { size: 19 }), path: "/transactions/SALE" },
-    { title: "Purchases", subtitle: "Supplier purchases & balance", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingCart, { size: 19 }), path: "/transactions/PURCHASE" },
-    { title: "Expenses", subtitle: "Daily shop expenses", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Wallet, { size: 19 }), path: "/transactions/EXPENSE" },
-    { title: "Money received", subtitle: "Payments in by Cash / UPI", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CreditCard, { size: 19 }), path: "/transactions/MONEY_IN" },
-    { title: "Money paid", subtitle: "Payments out to suppliers", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CreditCard, { size: 19 }), path: "/transactions/MONEY_OUT" },
-    { title: "Estimates / Quotes", subtitle: "Convert quotes to bills", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(FileText, { size: 19 }), path: "/transactions/ESTIMATE" },
-    { title: "Sale returns", subtitle: "Refunds & returned goods", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { size: 19 }), path: "/transactions/SALE_RETURN" },
-    { title: "Reports", subtitle: "GST, P&L, Day book, Stock", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ChartColumn, { size: 19 }), path: "/reports" },
-    { title: "CSV Import", subtitle: "Bulk upload catalog", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Upload, { size: 19 }), path: "/items/import" },
-    { title: "Printers", subtitle: `${state.printers.length} saved printers`, icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Printer, { size: 19 }), path: "/admin/printers" },
-    { title: "Staff & Permissions", subtitle: "Roles, PIN, discount caps", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(UserCog, { size: 19 }), path: "/admin/staff" },
-    { title: "Active Devices", subtitle: "Android & Web sync", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MonitorSmartphone, { size: 19 }), path: "/admin/devices" },
-    { title: "Shop Settings", subtitle: "Profile, GST, UPI, receipt", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 19 }), path: "/admin/shop" }
+    ...canHub ? [{ title: "Fashion Retail Suite", subtitle: "Catalogue, POS, GST slabs, schemes & alterations", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 19 }), path: "/fashion/catalogue" }] : [],
+    ...canSettings ? [{ title: "Setup Wizard", subtitle: "Switch business type (10 industries)", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 19 }), path: "/onboarding" }] : [],
+    ...canViewTx ? [
+      { title: "Sales", subtitle: "All bills & invoices", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Receipt, { size: 19 }), path: "/transactions/SALE" },
+      { title: "Purchases", subtitle: "Supplier purchases & balance", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingCart, { size: 19 }), path: "/transactions/PURCHASE" },
+      { title: "Expenses", subtitle: "Daily shop expenses", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Wallet, { size: 19 }), path: "/transactions/EXPENSE" },
+      { title: "Money received", subtitle: "Payments in by Cash / UPI", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CreditCard, { size: 19 }), path: "/transactions/MONEY_IN" },
+      { title: "Money paid", subtitle: "Payments out to suppliers", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CreditCard, { size: 19 }), path: "/transactions/MONEY_OUT" },
+      { title: "Estimates / Quotes", subtitle: "Convert quotes to bills", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(FileText, { size: 19 }), path: "/transactions/ESTIMATE" },
+      { title: "Sale returns", subtitle: "Refunds & returned goods", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { size: 19 }), path: "/transactions/SALE_RETURN" }
+    ] : [],
+    ...canViewReports ? [{ title: "Reports", subtitle: "GST, P&L, Day book, Stock", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ChartColumn, { size: 19 }), path: "/reports" }] : [],
+    ...canManageItems ? [{ title: "CSV Import", subtitle: "Bulk upload catalog", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Upload, { size: 19 }), path: "/items/import" }] : [],
+    ...canSettings ? [
+      { title: "Printers", subtitle: `${state.printers.length} saved printers`, icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Printer, { size: 19 }), path: "/admin/printers" },
+      { title: "Staff & Visibility", subtitle: "Owner & staff logins, hide details", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(UserCog, { size: 19 }), path: "/admin/staff" },
+      { title: "Active Devices", subtitle: "Android & Web sync", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MonitorSmartphone, { size: 19 }), path: "/admin/devices" },
+      { title: "Shop Settings", subtitle: "Profile, GST, UPI, receipt", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 19 }), path: "/admin/shop" }
+    ] : []
   ];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 sng-fade-in", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-[22px] font-bold tracking-[-0.3px]", children: "More" }),
@@ -36044,10 +36426,10 @@ const MorePage = () => {
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: triggerSyncNow, className: "flex-1 sm:flex-none px-3.5 py-2 rounded-full bg-[var(--sng-primary)] text-white text-[12.5px] font-bold cursor-pointer whitespace-nowrap", children: "Sync now" })
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { children: [
+    currentUser.role === "OWNER" && /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-3", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { size: 18 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[15.5px] font-bold", children: "Switch staff (PIN login)" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[15.5px] font-bold", children: "Switch active login (Owner Preview)" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-2", children: state.staff.filter((s) => s.isActive).map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
         "button",
@@ -36081,7 +36463,7 @@ const MorePage = () => {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
+    canSettings && /* @__PURE__ */ jsxRuntimeExports.jsx(
       "button",
       {
         type: "button",
@@ -36092,6 +36474,295 @@ const MorePage = () => {
         children: "Reset demo data"
       }
     )
+  ] });
+};
+
+const LoyaltyPage = () => {
+  const { state, currentUser, updateLoyaltySettings, addLoyaltyPoints } = useSng();
+  const [toastNode, showToast] = useToast();
+  const canEditRules = currentUser.role === "OWNER" || hasPerm(currentUser, "manageSettings");
+  const [search, setSearch] = reactExports.useState("");
+  const [custId, setCustId] = reactExports.useState("");
+  const [custName, setCustName] = reactExports.useState("");
+  const [custPhone, setCustPhone] = reactExports.useState("");
+  const [pointsInput, setPointsInput] = reactExports.useState("25");
+  const [noteInput, setNoteInput] = reactExports.useState("");
+  const rules = state.loyaltySettings;
+  const activeMeta = BUSINESS_TYPES[state.shop.businessType];
+  const memberBalances = reactExports.useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    for (const tx of state.loyaltyTransactions) {
+      const cleanPhone = tx.customerPhone.replace(/\D/g, "").slice(-10);
+      const key = tx.customerId || cleanPhone || tx.customerName.trim().toLowerCase();
+      const prev = map.get(key);
+      if (prev) {
+        prev.points += tx.pointsDelta;
+        if (tx.pointsDelta > 0) prev.earned += tx.pointsDelta;
+        else prev.redeemed += Math.abs(tx.pointsDelta);
+      } else {
+        map.set(key, {
+          key,
+          customerId: tx.customerId,
+          name: tx.customerName,
+          phone: tx.customerPhone,
+          points: tx.pointsDelta,
+          earned: tx.pointsDelta > 0 ? tx.pointsDelta : 0,
+          redeemed: tx.pointsDelta < 0 ? Math.abs(tx.pointsDelta) : 0
+        });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => b.points - a.points);
+  }, [state.loyaltyTransactions]);
+  const filteredMembers = reactExports.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return memberBalances;
+    return memberBalances.filter((m) => m.name.toLowerCase().includes(q) || m.phone.includes(q));
+  }, [memberBalances, search]);
+  const totalActivePoints = memberBalances.reduce((s, m) => s + Math.max(0, m.points), 0);
+  const totalLiabilityPaise = totalActivePoints * rules.redeemPaisePerPoint;
+  const handleAdjust = (sign) => {
+    const selectedCust = state.customers.find((c) => c.id === custId);
+    const name = selectedCust?.name || custName.trim();
+    const phone = selectedCust?.phone || custPhone.trim();
+    const pts = Math.max(1, Math.round(Number(pointsInput) || 0));
+    if (!name) {
+      showToast("Select a customer or enter a customer name.", "error");
+      return;
+    }
+    addLoyaltyPoints({
+      customerId: selectedCust?.id ?? null,
+      customerName: name,
+      customerPhone: phone,
+      pointsDelta: pts * sign,
+      note: noteInput.trim() || (sign > 0 ? "Bonus points added" : "Points redeemed")
+    });
+    setNoteInput("");
+    showToast(`${sign > 0 ? "Added" : "Redeemed"} ${pts} points for ${name}`);
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 sng-fade-in", children: [
+    toastNode,
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "text-[22px] font-bold tracking-[-0.3px] inline-flex items-center gap-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Award, { size: 22, className: "text-[var(--sng-primary)]" }),
+          "Loyalty Points"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-[13px] text-[var(--sng-text-secondary)]", children: [
+          "Works across all businesses · Active for ",
+          activeMeta.shortLabel
+        ] })
+      ] }),
+      canEditRules && /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Toggle,
+        {
+          checked: rules.enabled,
+          onChange: (enabled) => updateLoyaltySettings({ enabled }),
+          label: rules.enabled ? "Program Active" : "Program Paused"
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kpi, { label: "Active Points", value: `${totalActivePoints.toLocaleString("en-IN")} pts` }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Kpi,
+        {
+          label: "Reward Value",
+          value: hasPerm(currentUser, "viewSalesTotals") ? formatPaise(totalLiabilityPaise) : "••••",
+          sub: hasPerm(currentUser, "viewSalesTotals") ? "Redeemable balance" : "Hidden by Owner"
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kpi, { label: "Loyalty Members", value: String(memberBalances.length) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kpi, { label: "Earn Rate", value: `${rules.pointsPer100Inr} pts / ₹100`, sub: `1 pt = ${formatPaise(rules.redeemPaisePerPoint)}` })
+    ] }),
+    canEditRules && /* @__PURE__ */ jsxRuntimeExports.jsxs(HubCard, { title: "Program Rules (Owner Controlled)", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: "Points Earned per ₹100 spent", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "number",
+            min: "0",
+            className: inputCls$1,
+            value: rules.pointsPer100Inr,
+            onChange: (e) => updateLoyaltySettings({ pointsPer100Inr: Math.max(0, Number(e.target.value) || 0) })
+          }
+        ) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: "Value of 1 Point (₹)", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "number",
+            step: "0.5",
+            min: "0",
+            className: inputCls$1,
+            value: rules.redeemPaisePerPoint / 100,
+            onChange: (e) => updateLoyaltySettings({ redeemPaisePerPoint: Math.max(0, rupeesToPaise(e.target.value)) })
+          }
+        ) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: "Minimum Points to Redeem", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "number",
+            min: "0",
+            className: inputCls$1,
+            value: rules.minRedeemPoints,
+            onChange: (e) => updateLoyaltySettings({ minRedeemPoints: Math.max(0, Math.round(Number(e.target.value) || 0)) })
+          }
+        ) })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[12px] text-[var(--sng-text-secondary)] mt-2.5", children: "Points are awarded automatically on every named customer bill in Counter Billing & Fashion POS, and can be redeemed right at checkout." })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(HubCard, { title: "Add or Redeem Customer Points", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "select",
+          {
+            className: inputCls$1,
+            value: custId,
+            onChange: (e) => {
+              setCustId(e.target.value);
+              const c = state.customers.find((x) => x.id === e.target.value);
+              if (c) {
+                setCustName(c.name);
+                setCustPhone(c.phone);
+              }
+            },
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "Select existing customer…" }),
+              state.customers.filter((c) => c.partyType === "CUSTOMER").map((c) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: c.id, className: "text-[#111827]", children: [
+                c.name,
+                " ",
+                c.phone ? `(${c.phone})` : ""
+              ] }, c.id))
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            className: inputCls$1,
+            placeholder: "Or type customer name",
+            value: custName,
+            onChange: (e) => {
+              setCustId("");
+              setCustName(e.target.value);
+            }
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            className: inputCls$1,
+            placeholder: "Mobile number",
+            value: custPhone,
+            onChange: (e) => setCustPhone(e.target.value)
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "number",
+            min: "1",
+            className: inputCls$1,
+            placeholder: "Points",
+            value: pointsInput,
+            onChange: (e) => setPointsInput(e.target.value)
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2 mt-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            className: `${inputCls$1} flex-1 min-w-[200px]`,
+            placeholder: "Note (e.g. Birthday bonus, Festival reward)",
+            value: noteInput,
+            onChange: (e) => setNoteInput(e.target.value)
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => handleAdjust(1),
+            className: "min-h-[42px] px-4 rounded-full bg-[var(--sng-success-soft)] text-[var(--sng-success)] text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 15 }),
+              " Add Points"
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => handleAdjust(-1),
+            className: "min-h-[42px] px-4 rounded-full bg-[var(--sng-warning-soft)] text-[var(--sng-warning)] text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Minus, { size: 15 }),
+              " Redeem"
+            ]
+          }
+        )
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(HubCard, { title: `Customer Balances (${filteredMembers.length})`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative mb-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 16, className: "absolute left-3 top-1/2 -translate-y-1/2 text-[var(--sng-text-secondary)]" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            className: `${inputCls$1} !pl-9`,
+            placeholder: "Search customer name or mobile…",
+            value: search,
+            onChange: (e) => setSearch(e.target.value)
+          }
+        )
+      ] }),
+      filteredMembers.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(EmptyNote, { text: "No loyalty members yet. Create a bill with a customer or add points above." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-2.5", children: filteredMembers.map((m) => /* @__PURE__ */ jsxRuntimeExports.jsxs(Row, { className: "flex items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[14.5px] font-bold truncate inline-flex items-center gap-1.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Gift, { size: 14, className: "text-[var(--sng-primary)] shrink-0" }),
+            m.name
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[12px] text-[var(--sng-text-secondary)]", children: [
+            m.phone || "No phone",
+            " · Earned ",
+            m.earned,
+            " · Used ",
+            m.redeemed
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right shrink-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[16px] font-bold text-[var(--sng-primary)] tabular-nums", children: [
+            m.points,
+            " pts"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[11px] text-[var(--sng-text-secondary)]", children: [
+            "Worth ",
+            formatPaise(Math.max(0, m.points) * rules.redeemPaisePerPoint)
+          ] })
+        ] })
+      ] }, m.key)) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(HubCard, { title: `Points Activity (${state.loyaltyTransactions.length})`, children: state.loyaltyTransactions.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(EmptyNote, { text: "No loyalty point activity recorded yet." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "divide-y divide-[var(--sng-border)]", children: state.loyaltyTransactions.slice(0, 30).map((t) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-2.5 flex items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[14px] font-semibold truncate", children: t.customerName }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[12px] text-[var(--sng-text-secondary)] truncate", children: [
+          t.note,
+          " · ",
+          formatDateTime(t.createdAt)
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "span",
+        {
+          className: `text-[14px] font-bold tabular-nums shrink-0 ${t.pointsDelta >= 0 ? "text-[var(--sng-success)]" : "text-[var(--sng-warning)]"}`,
+          children: [
+            t.pointsDelta >= 0 ? `+${t.pointsDelta}` : t.pointsDelta,
+            " pts"
+          ]
+        }
+      )
+    ] }, t.id)) }) })
   ] });
 };
 
@@ -41161,7 +41832,8 @@ const FashionSuitePage = ({ section }) => {
         totals.loyaltyRedeemedPts > 0 ? `Loyalty: -${totals.loyaltyRedeemedPts} pts` : "",
         totals.creditUsedPaise > 0 ? `Store Credit: ${formatPaise(totals.creditUsedPaise)}` : ""
       ].filter(Boolean).join(" · ") || "Fashion POS sale",
-      invoiceSeries: fd.settings.invoicePrefix
+      invoiceSeries: fd.settings.invoicePrefix,
+      skipAutoLoyalty: true
     });
     updateFashion((f) => ({
       ...f,
@@ -41298,7 +41970,8 @@ const FashionSuitePage = ({ section }) => {
       paymentMethod: "UPI",
       tenderedPaise: calc.lineTotalPaise,
       referenceNote: label,
-      invoiceSeries: fd.settings.invoicePrefix
+      invoiceSeries: fd.settings.invoicePrefix,
+      skipAutoLoyalty: true
     });
     setReceiptBillId(bill.id);
     showToast(`Generated bill ${bill.billNumber}`);
@@ -41863,94 +42536,168 @@ const AdminShopPage = () => {
     /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", className: "sng-primary-btn px-8 cursor-pointer", children: "Save Shop Profile" })
   ] });
 };
-const ROLE_PERMS = {
-  OWNER: ["Billing", "Voids & Discounts", "Reports", "Inventory", "Staff", "Subscription", "Delete Shop"],
-  MANAGER: ["Billing", "Voids & Discounts", "Reports", "Inventory"],
-  CASHIER: ["Billing", "Customers", "Own Shift"],
-  CAPTAIN: ["Tables & KOT", "Order Taking"],
-  KITCHEN: ["KOT Board (read/update)"]
-};
-const ALL_PERMS = ["Billing", "Customers", "Own Shift", "Tables & KOT", "Order Taking", "KOT Board (read/update)", "Voids & Discounts", "Reports", "Inventory", "Staff", "Subscription", "Delete Shop"];
 const AdminStaffPage = () => {
   const { state, upsertStaff } = useSng();
   const [editing, setEditing] = reactExports.useState(null);
   const save = (e) => {
     e.preventDefault();
     if (!editing?.name || !editing.phone || !editing.role) return;
-    upsertStaff(editing);
+    const perms = editing.role === "OWNER" ? makeDefaultPermissionsForRole("OWNER") : { ...makeDefaultPermissionsForRole(editing.role), ...editing.permissions || {} };
+    upsertStaff({ ...editing, permissions: perms });
     setEditing(null);
   };
+  const editPerms = editing?.role ? editing.role === "OWNER" ? makeDefaultPermissionsForRole("OWNER") : { ...makeDefaultPermissionsForRole(editing.role), ...editing.permissions || {} } : makeDefaultPermissionsForRole("CASHIER");
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 sng-fade-in", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       PageTitle,
       {
-        title: "Staff & Permissions",
-        subtitle: "PIN login for Android/Web POS · role-based access control",
-        action: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", onClick: () => setEditing({ role: "CASHIER", maxDiscountPercent: 10, isActive: true, pin: "" }), className: "sng-primary-btn px-5 inline-flex items-center gap-2 text-[14px] cursor-pointer", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(UserPlus, { size: 18 }),
-          " Add Staff"
-        ] })
+        title: "Staff & Visibility Controls",
+        subtitle: "Create separate Owner & Staff logins and choose exactly what details each staff member can see",
+        action: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => setEditing({
+              role: "CASHIER",
+              maxDiscountPercent: 10,
+              permissions: makeDefaultPermissionsForRole("CASHIER"),
+              isActive: true,
+              pin: ""
+            }),
+            className: "sng-primary-btn px-5 inline-flex items-center gap-2 text-[14px] cursor-pointer",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(UserPlus, { size: 18 }),
+              " Add Staff"
+            ]
+          }
+        )
       }
     ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3.5", children: state.staff.map((u) => /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { className: `space-y-2.5 ${!u.isActive ? "opacity-60" : ""}`, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 min-w-0 flex-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-11 h-11 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold flex items-center justify-center shrink-0", children: u.name.slice(0, 2).toUpperCase() }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[15.5px] font-bold truncate", children: u.name }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[12.5px] text-[var(--sng-text-secondary)] break-words", children: [
-              u.phone,
-              " · Max discount ",
-              u.maxDiscountPercent,
-              "%"
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3.5", children: state.staff.map((u) => {
+      const perms = resolveUserPermissions(u);
+      const visibleCount = STAFF_PERMISSION_META.filter((m) => perms[m.key]).length;
+      const hiddenCount = STAFF_PERMISSION_META.length - visibleCount;
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { className: `space-y-3 ${!u.isActive ? "opacity-60" : ""}`, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 min-w-0 flex-1", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-11 h-11 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold flex items-center justify-center shrink-0", children: u.name.slice(0, 2).toUpperCase() }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[15.5px] font-bold truncate", children: u.name }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[12.5px] text-[var(--sng-text-secondary)] break-words", children: [
+                u.phone,
+                " · PIN: ",
+                /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "font-mono", children: u.pin }),
+                " · Max disc ",
+                u.maxDiscountPercent,
+                "%"
+              ] })
             ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 shrink-0", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(SngStatusPill, { text: u.role, variant: u.role === "OWNER" ? "primary" : "blue" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => setEditing({ ...u, permissions: resolveUserPermissions(u) }),
+                className: "w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer",
+                "aria-label": `Edit ${u.name}`,
+                children: /* @__PURE__ */ jsxRuntimeExports.jsx(Pencil, { size: 15 })
+              }
+            )
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1 shrink-0", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(SngStatusPill, { text: u.role, variant: u.role === "OWNER" ? "primary" : "blue" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setEditing(u), className: "w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Pencil, { size: 15 }) })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5", children: ROLE_PERMS[u.role].map((p) => /* @__PURE__ */ jsxRuntimeExports.jsx(SngStatusPill, { text: p, variant: "muted" }, p)) })
-    ] }, u.id)) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { className: "overflow-x-auto", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[15.5px] font-bold mb-3", children: "Permission Matrix" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { className: "w-full text-[13px]", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { className: "text-left text-[var(--sng-text-secondary)]", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "py-2 pr-4", children: "Permission" }),
-          Object.keys(ROLE_PERMS).map((r) => /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "py-2 px-2 text-center", children: r }, r))
-        ] }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { children: ALL_PERMS.map((p) => /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { className: "border-t border-[var(--sng-border)]", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "py-2 pr-4 font-semibold", children: p }),
-          Object.keys(ROLE_PERMS).map((r) => /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "py-2 px-2 text-center", children: ROLE_PERMS[r].includes(p) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 16, className: "inline text-[var(--sng-growth-green)]" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[var(--sng-border)]", children: "—" }) }, r))
-        ] }, p)) })
-      ] })
-    ] }),
-    editing && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { onSubmit: save, className: "w-full max-w-[440px] rounded-[24px] bg-[var(--sng-surface)] border border-[var(--sng-border)] p-5 space-y-3 shadow-2xl sng-fade-in", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-[18px] font-bold", children: editing.id ? "Edit Staff" : "Add Staff" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setEditing(null), children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { required: true, placeholder: "Full name", className: inputCls, value: editing.name || "", onChange: (e) => setEditing({ ...editing, name: e.target.value }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { required: true, placeholder: "Phone (login)", className: inputCls, value: editing.phone || "", onChange: (e) => setEditing({ ...editing, phone: e.target.value }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("select", { className: inputCls, value: editing.role, onChange: (e) => setEditing({ ...editing, role: e.target.value }), children: Object.keys(ROLE_PERMS).map((r) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: r, className: "text-[#111827]", children: r }, r)) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { placeholder: "4-digit PIN", maxLength: 4, inputMode: "numeric", className: inputCls, value: editing.pin || "", onChange: (e) => setEditing({ ...editing, pin: e.target.value.replace(/\D/g, "") }) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: labelCls, children: [
-          "Max discount cap: ",
-          editing.maxDiscountPercent ?? 0,
-          "%"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "range", min: 0, max: 100, value: editing.maxDiscountPercent ?? 0, onChange: (e) => setEditing({ ...editing, maxDiscountPercent: Number(e.target.value) }), className: "w-full accent-[var(--sng-primary)]" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between rounded-xl bg-[var(--sng-surface-muted)] px-3.5 py-1.5", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[14px] font-semibold", children: "Active" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(SngCompactSwitch, { checked: editing.isActive ?? true, onChange: (v) => setEditing({ ...editing, isActive: v }) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", className: "sng-primary-btn w-full cursor-pointer", children: "Save Staff" })
-    ] }) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[12px] font-semibold text-[var(--sng-text-secondary)]", children: u.role === "OWNER" ? "Full Owner access — sees every feature & financial detail" : `${visibleCount} visible · ${hiddenCount} hidden from this staff login` }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5", children: STAFF_PERMISSION_META.map((m) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+          SngStatusPill,
+          {
+            text: `${perms[m.key] ? "✓" : "✕"} ${m.label}`,
+            variant: perms[m.key] ? "green" : "muted"
+          },
+          m.key
+        )) })
+      ] }, u.id);
+    }) }),
+    editing && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "form",
+      {
+        onSubmit: save,
+        className: "w-full max-w-[540px] max-h-[90vh] overflow-y-auto rounded-[24px] bg-[var(--sng-surface)] border border-[var(--sng-border)] p-5 space-y-3.5 shadow-2xl sng-fade-in",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-[18px] font-bold", children: editing.id ? "Edit Staff & Visibility" : "Add Staff Login" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setEditing(null), className: "w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { required: true, placeholder: "Full name", className: inputCls, value: editing.name || "", onChange: (e) => setEditing({ ...editing, name: e.target.value }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { required: true, placeholder: "Phone (used for Staff Login)", className: inputCls, value: editing.phone || "", onChange: (e) => setEditing({ ...editing, phone: e.target.value }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "select",
+              {
+                className: inputCls,
+                value: editing.role,
+                onChange: (e) => {
+                  const nextRole = e.target.value;
+                  setEditing({
+                    ...editing,
+                    role: nextRole,
+                    permissions: makeDefaultPermissionsForRole(nextRole)
+                  });
+                },
+                children: ["OWNER", "MANAGER", "CASHIER", "CAPTAIN", "KITCHEN"].map((r) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: r, className: "text-[#111827]", children: r }, r))
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "input",
+              {
+                required: true,
+                placeholder: "4-digit PIN",
+                maxLength: 4,
+                inputMode: "numeric",
+                className: inputCls,
+                value: editing.pin || "",
+                onChange: (e) => setEditing({ ...editing, pin: e.target.value.replace(/\D/g, "") })
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: labelCls, children: [
+              "Max discount cap: ",
+              editing.maxDiscountPercent ?? 0,
+              "%"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "range", min: 0, max: 100, value: editing.maxDiscountPercent ?? 0, onChange: (e) => setEditing({ ...editing, maxDiscountPercent: Number(e.target.value) }), className: "w-full accent-[var(--sng-primary)]" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl border border-[var(--sng-border)] p-3.5 space-y-2.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[13.5px] font-bold", children: editing.role === "OWNER" ? "Owner always has full access to all features" : "Choose what this staff member can see" }),
+            STAFF_PERMISSION_META.map((m) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-3 py-1 border-t border-[var(--sng-border)] first:border-0", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[13px] font-semibold", children: m.label }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11.5px] text-[var(--sng-text-secondary)]", children: m.desc })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                SngCompactSwitch,
+                {
+                  checked: editPerms[m.key],
+                  onChange: (v) => {
+                    if (editing.role === "OWNER") return;
+                    setEditing({
+                      ...editing,
+                      permissions: { ...editPerms, [m.key]: v }
+                    });
+                  }
+                }
+              )
+            ] }, m.key))
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between rounded-xl bg-[var(--sng-surface-muted)] px-3.5 py-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[14px] font-semibold", children: "Login Active" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(SngCompactSwitch, { checked: editing.isActive ?? true, onChange: (v) => setEditing({ ...editing, isActive: v }) })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", className: "sng-primary-btn w-full cursor-pointer", children: "Save Staff & Permissions" })
+        ]
+      }
+    ) })
   ] });
 };
 const AdminDevicesPage = () => {
@@ -42380,14 +43127,34 @@ const ProtectedPage = ({ children }) => {
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children });
 };
-const ProtectedShell = ({ children }) => {
-  const { state } = useSng();
+const RestrictedNotice = ({ label = "this section" }) => {
+  const navigate = useNavigate();
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "max-w-[460px] mx-auto my-12 sng-card p-6 text-center space-y-3", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[20px] font-bold", children: "Access Restricted" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-[14px] text-[var(--sng-text-secondary)]", children: [
+      "The shop owner has hidden ",
+      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: label }),
+      " from your staff login. Ask the owner to enable it in Staff & Visibility Controls if you need access."
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "button",
+      {
+        type: "button",
+        onClick: () => navigate("/dashboard"),
+        className: "sng-primary-btn px-6 cursor-pointer",
+        children: "Back to Home"
+      }
+    )
+  ] });
+};
+const ProtectedShell = ({ children, perm, permLabel }) => {
+  const { state, currentUser } = useSng();
   const [scannerOpen, setScannerOpen] = reactExports.useState(false);
   if (!state.isMerchantAuthenticated) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/login", replace: true });
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(AppShell, { onOpenScanner: () => setScannerOpen(true), children: [
-    children,
+    perm && !hasPerm(currentUser, perm) ? /* @__PURE__ */ jsxRuntimeExports.jsx(RestrictedNotice, { label: permLabel }) : children,
     scannerOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(BarcodeScannerModal, { onClose: () => setScannerOpen(false) })
   ] });
 };
@@ -42412,48 +43179,49 @@ const AppRoutes = () => /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { childre
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/billing/new", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(BillingPage, {}) }) }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/billing/order/:id", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(BillingPage, {}) }) }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/bills/:billId", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(BillViewPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/items", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(ItemsPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/items/import", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(ItemsPage, { initialImportOpen: true }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/customers", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(CustomersPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/tables", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(TablesPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/kitchen", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(KitchenPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/transactions/:kind", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(TransactionsPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/items", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageItems", permLabel: "Items & Inventory", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ItemsPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/items/import", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageItems", permLabel: "CSV Bulk Import", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ItemsPage, { initialImportOpen: true }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/customers", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "viewCustomers", permLabel: "Customers & Parties", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CustomersPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/loyalty", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageLoyalty", permLabel: "Loyalty Points", children: /* @__PURE__ */ jsxRuntimeExports.jsx(LoyaltyPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/tables", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Tables & Floor", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TablesPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/kitchen", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Kitchen KOT", children: /* @__PURE__ */ jsxRuntimeExports.jsx(KitchenPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/transactions/:kind", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "viewTransactions", permLabel: "Past Bills & Ledger", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TransactionsPage, {}) }) }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/transactions", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/transactions/SALE", replace: true }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/reports", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(ReportsPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/reports", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "viewReports", permLabel: "Reports & Analytics", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ReportsPage, {}) }) }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/more", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(MorePage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/industry-config", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryConfigPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/general-store", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "GENERAL_STORE" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/bakery", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "BAKERY_SWEETS" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/salon", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "SALON_SPA" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/electronics", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "ELECTRONICS_MOBILE" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/gym", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "GYM_FITNESS" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/jewellery", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "JEWELLERY" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/books", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "BOOKS_STATIONERY" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/footwear", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "FOOTWEAR" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/industry-config", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Business Configuration", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryConfigPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/general-store", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "General Store Hub", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "GENERAL_STORE" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/bakery", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Bakery Hub", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "BAKERY_SWEETS" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/salon", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Salon & Spa Hub", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "SALON_SPA" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/electronics", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Electronics Hub", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "ELECTRONICS_MOBILE" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/gym", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Gym & Fitness Hub", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "GYM_FITNESS" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/jewellery", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Jewellery Hub", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "JEWELLERY" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/books", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Books & Stationery Hub", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "BOOKS_STATIONERY" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/footwear", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Footwear Hub", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IndustryHubPage, { businessType: "FOOTWEAR" }) }) }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/fashion/catalogue", replace: true }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/catalogue", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "catalogue" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/catalogue", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Fashion Catalogue", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "catalogue" }) }) }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/billing", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "billing" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/settings", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "settings" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/tax-slabs", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "tax-slabs" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/returns", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "returns" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/stock-count", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "stock-count" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/schemes", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "schemes" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/loyalty", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "loyalty" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/credit", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "credit" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/alterations", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "alterations" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/online-store", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "online-store" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/reports", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "reports" }) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/analytics", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "analytics" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/settings", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Fashion Settings", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "settings" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/tax-slabs", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Fashion Tax Slabs", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "tax-slabs" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/returns", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Fashion Returns", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "returns" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/stock-count", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageItems", permLabel: "Stock Count", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "stock-count" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/schemes", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Fashion Schemes", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "schemes" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/loyalty", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageLoyalty", permLabel: "Fashion Loyalty", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "loyalty" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/credit", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "viewCustomers", permLabel: "Store Credit", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "credit" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/alterations", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Alterations", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "alterations" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/online-store", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "accessIndustryHub", permLabel: "Online Store", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "online-store" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/reports", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "viewReports", permLabel: "Fashion Reports", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "reports" }) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/fashion/analytics", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "viewReports", permLabel: "Fashion Analytics", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FashionSuitePage, { section: "analytics" }) }) }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/admin/shop", replace: true }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/shop", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminShopPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/staff", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminStaffPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/devices", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminDevicesPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/billing", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminBillingPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/receipt", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminBillingPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/printers", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPrintersPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/plan", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPlanPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/data", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminDataPage, {}) }) }),
-  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/audit", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminDataPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/shop", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Shop Settings", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminShopPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/staff", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Staff & Visibility", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminStaffPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/devices", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Active Devices", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminDevicesPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/billing", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Billing Settings", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminBillingPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/receipt", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Receipt Designer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminBillingPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/printers", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Printers", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPrintersPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/plan", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Account Status", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPlanPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/data", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Backup & Audit Log", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminDataPage, {}) }) }),
+  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/admin/audit", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ProtectedShell, { perm: "manageSettings", permLabel: "Audit Log", children: /* @__PURE__ */ jsxRuntimeExports.jsx(AdminDataPage, {}) }) }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "*", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/", replace: true }) })
 ] });
 function App() {
