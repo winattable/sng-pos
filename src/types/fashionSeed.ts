@@ -1,0 +1,228 @@
+import type { FashionDataState, GarmentTaxRule } from './industry';
+
+/** Compute GST rate in bps using per-piece garment slab rule (PRD §7). */
+export function resolveGarmentGstBps(unitPricePaise: number, rules: GarmentTaxRule[]): number {
+  const active = rules.find((r) => r.isActive) ?? rules[0];
+  if (!active) return unitPricePaise <= 100000 ? 500 : 1200;
+  return unitPricePaise <= active.thresholdPaise ? active.belowRateBps : active.aboveRateBps;
+}
+
+export function makeDefaultFashionData(shopId = 'shop-demo-001'): FashionDataState {
+  const now = Date.now();
+  const day = 86400000;
+  return {
+    settings: {
+      invoicePrefix: 'FSH-2627',
+      autoBarcode: true,
+      allowNegativeStock: false,
+      exchangeWindowDays: 14,
+      defaultSizeGroup: 'Apparel Standard',
+      receiptFooter: 'Exchange within 14 days with original tag & bill. Thank you for shopping!',
+      activeTemplateId: 'tpl-thermal-58',
+      taxInclusive: false,
+    },
+    attributeGroups: [
+      { id: 'attr-size', name: 'Sizes', values: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
+      { id: 'attr-color', name: 'Colours', values: ['Black', 'White', 'Navy', 'Olive', 'Maroon', 'Beige', 'Indigo'] },
+      { id: 'attr-fabric', name: 'Fabrics', values: ['Cotton', 'Linen', 'Denim', 'Silk', 'Rayon', 'Polyester'] },
+      { id: 'attr-season', name: 'Seasons', values: ['All Season', 'Summer 26', 'Festive 26', 'Winter 26'] },
+    ],
+    taxRules: [
+      {
+        id: 'tax-garment-std',
+        name: 'Indian Garment Per-Piece Slab',
+        hsnCode: '6109 / 6203',
+        thresholdPaise: 100000, // ₹1,000 per piece
+        belowRateBps: 500, // 5%
+        aboveRateBps: 1200, // 12%
+        isActive: true,
+      },
+    ],
+    styles: [
+      {
+        id: 'sty-1',
+        shopId,
+        sku: 'TEE-OXF-01',
+        name: 'Classic Cotton Crew T-Shirt',
+        brand: 'UrbanWeave',
+        category: 'T-Shirts',
+        gender: 'Men',
+        fabric: 'Cotton',
+        season: 'All Season',
+        hsnCode: '6109',
+        purchasePaise: 32000,
+        mrpPaise: 79900,
+        salePaise: 69900,
+        isActive: true,
+        createdAt: now - 10 * day,
+        updatedAt: now - 2 * day,
+      },
+      {
+        id: 'sty-2',
+        shopId,
+        sku: 'SHRT-LIN-02',
+        name: 'Relaxed Linen Formal Shirt',
+        brand: 'Vastra Studio',
+        category: 'Shirts',
+        gender: 'Men',
+        fabric: 'Linen',
+        season: 'Summer 26',
+        hsnCode: '6205',
+        purchasePaise: 78000,
+        mrpPaise: 189900,
+        salePaise: 159900,
+        isActive: true,
+        createdAt: now - 8 * day,
+        updatedAt: now - 1 * day,
+      },
+      {
+        id: 'sty-3',
+        shopId,
+        sku: 'KUR-FST-03',
+        name: 'Embroidered Festive Kurti',
+        brand: 'Aaradhya',
+        category: 'Ethnic Wear',
+        gender: 'Women',
+        fabric: 'Rayon',
+        season: 'Festive 26',
+        hsnCode: '6204',
+        purchasePaise: 54000,
+        mrpPaise: 149900,
+        salePaise: 119900,
+        isActive: true,
+        createdAt: now - 6 * day,
+        updatedAt: now - 1 * day,
+      },
+      {
+        id: 'sty-4',
+        shopId,
+        sku: 'DNM-SLM-04',
+        name: 'Slim Fit Stretch Denim',
+        brand: 'RoadCraft',
+        category: 'Jeans',
+        gender: 'Unisex',
+        fabric: 'Denim',
+        season: 'All Season',
+        hsnCode: '6203',
+        purchasePaise: 92000,
+        mrpPaise: 249900,
+        salePaise: 199900,
+        isActive: true,
+        createdAt: now - 5 * day,
+        updatedAt: now - 1 * day,
+      },
+    ],
+    variants: [
+      { id: 'var-1', shopId, styleId: 'sty-1', size: 'M', colour: 'Black', barcode: '890500101', stockQty: 14, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
+      { id: 'var-2', shopId, styleId: 'sty-1', size: 'L', colour: 'Black', barcode: '890500102', stockQty: 9, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
+      { id: 'var-3', shopId, styleId: 'sty-1', size: 'L', colour: 'White', barcode: '890500103', stockQty: 3, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
+      { id: 'var-4', shopId, styleId: 'sty-2', size: 'M', colour: 'Navy', barcode: '890500201', stockQty: 7, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: 'var-5', shopId, styleId: 'sty-2', size: 'XL', colour: 'Beige', barcode: '890500202', stockQty: 2, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: 'var-6', shopId, styleId: 'sty-3', size: 'S', colour: 'Maroon', barcode: '890500301', stockQty: 11, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: 'var-7', shopId, styleId: 'sty-3', size: 'M', colour: 'Olive', barcode: '890500302', stockQty: 6, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: 'var-8', shopId, styleId: 'sty-4', size: 'L', colour: 'Indigo', barcode: '890500401', stockQty: 8, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: 'var-9', shopId, styleId: 'sty-4', size: 'XL', colour: 'Black', barcode: '890500402', stockQty: 1, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+    ],
+    draftBills: [],
+    invoiceTemplates: [
+      { id: 'tpl-thermal-58', name: 'Thermal 58mm Compact', paper: '58mm', showGstBreakup: true, showSizeColour: true, showLoyalty: true },
+      { id: 'tpl-thermal-80', name: 'Thermal 80mm Detailed', paper: '80mm', showGstBreakup: true, showSizeColour: true, showLoyalty: true },
+      { id: 'tpl-a4', name: 'A4 Boutique Tax Invoice', paper: 'A4', showGstBreakup: true, showSizeColour: true, showLoyalty: false },
+    ],
+    returns: [
+      {
+        id: 'ret-1',
+        originalBillNo: 'FSH-2627-104',
+        customerName: 'Sneha Kulkarni',
+        customerPhone: '9822104512',
+        kind: 'SIZE_EXCHANGE',
+        returnedVariantId: 'var-6',
+        returnedLabel: 'Embroidered Festive Kurti · S · Maroon',
+        replacementVariantId: 'var-7',
+        replacementLabel: 'Embroidered Festive Kurti · M · Olive',
+        qty: 1,
+        priceDiffPaise: 0,
+        refundMode: 'STORE_CREDIT',
+        reason: 'Fit preference — exchanged for size M',
+        createdAt: now - day,
+      },
+    ],
+    storeCredit: [
+      { id: 'sc-1', customerName: 'Sneha Kulkarni', customerPhone: '9822104512', deltaPaise: 50000, note: 'Return credit note #CN-012', createdAt: now - 3 * day },
+      { id: 'sc-2', customerName: 'Rohan Deshmukh', customerPhone: '9850123490', deltaPaise: 25000, note: 'Promo store credit', createdAt: now - day },
+    ],
+    stockCounts: [],
+    transfers: [
+      {
+        id: 'trf-1',
+        fromOutlet: 'Main Flagship Store',
+        toOutlet: 'Mall Kiosk Branch',
+        variantLabel: 'Classic Cotton Crew T-Shirt · M · Black',
+        qty: 5,
+        status: 'IN_TRANSIT',
+        createdAt: now - day,
+      },
+    ],
+    schemes: [
+      { id: 'sch-1', name: 'Festive 10% OFF', schemeType: 'PERCENT', value: 10, minBillPaise: 150000, isActive: true, usedCount: 18 },
+      { id: 'sch-2', name: 'Flat ₹200 OFF above ₹2,500', schemeType: 'FLAT_PAISE', value: 20000, minBillPaise: 250000, isActive: true, usedCount: 9 },
+      { id: 'sch-3', name: 'Clearance BOGO (50% on 2nd)', schemeType: 'BOGO', value: 50, minBillPaise: 0, isActive: false, usedCount: 4 },
+    ],
+    loyaltySettings: {
+      enabled: true,
+      pointsPer100Inr: 2,
+      redeemPaisePerPoint: 100, // 1 pt = ₹1
+      minRedeemPoints: 20,
+    },
+    loyaltyLedger: [
+      { id: 'loy-1', customerName: 'Sneha Kulkarni', customerPhone: '9822104512', pointsDelta: 84, note: 'Earned on past purchases', createdAt: now - 4 * day },
+      { id: 'loy-2', customerName: 'Rohan Deshmukh', customerPhone: '9850123490', pointsDelta: 46, note: 'Earned on bill #FSH-2627-102', createdAt: now - 2 * day },
+    ],
+    alterations: [
+      {
+        id: 'alt-1',
+        customerName: 'Amit Joshi',
+        customerPhone: '9823456701',
+        garmentLabel: 'Slim Fit Stretch Denim · L · Indigo',
+        instructions: 'Shorten hem by 1.5 inches, keep original chain stitch',
+        tailorName: 'Master Ramesh',
+        chargePaise: 12000,
+        dueDateMillis: now + 2 * day,
+        status: 'IN_PROGRESS',
+        createdAt: now - day,
+      },
+      {
+        id: 'alt-2',
+        customerName: 'Priya Nair',
+        customerPhone: '9765432109',
+        garmentLabel: 'Embroidered Festive Kurti · M · Olive',
+        instructions: 'Taper waist by 0.5 inch each side',
+        tailorName: 'Master Ramesh',
+        chargePaise: 15000,
+        dueDateMillis: now + day,
+        status: 'READY',
+        createdAt: now - 2 * day,
+      },
+    ],
+    onlineSettings: {
+      storeSlug: 'sng-fashion-studio',
+      isLive: true,
+      whatsappPhone: '9823045120',
+      deliveryChargePaise: 6000,
+      freeDeliveryAbovePaise: 199900,
+    },
+    onlineOrders: [
+      {
+        id: 'onl-1',
+        orderNo: 'WEB-1042',
+        customerName: 'Neha Patil',
+        customerPhone: '9890112233',
+        itemsSummary: '1× Relaxed Linen Formal Shirt (M Navy)',
+        totalPaise: 179088,
+        status: 'NEW',
+        billed: false,
+        createdAt: now - 3600000,
+      },
+    ],
+  };
+}

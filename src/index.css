@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand & Action */
+  --sng-primary: #0B4DB3;
+  --sng-deep-hero: #093C8C;
+  --sng-chip-blue-text: #1A5FD0;
+  --sng-soft-blue: #E3EDFC;
+
+  /* Highlight Card Gradient ("Today's sales") */
+  --sng-highlight-start: #DCE8FB;
+  --sng-highlight-end: #EEF4FF;
+  --sng-highlight-border: #C9DAF5;
+
+  /* Surfaces & Canvas */
+  --sng-bg: #F6F8FC;
+  --sng-surface: #FFFFFF;
+  --sng-surface-muted: #F2F4F8;
+  --sng-border: #E6EAF2;
+  --sng-card-shadow: rgba(16, 24, 40, 0.08);
+
+  /* Typography Ink */
+  --sng-text-primary: #111827;
+  --sng-text-secondary: #5F6B7A;
+
+  /* Semantic Accents */
+  --sng-growth-green: #16A34A;
+  --sng-growth-green-soft: #DCFCE7;
+  --sng-success: #15803D;
+  --sng-success-soft: #DCFCE7;
+  --sng-flame: #F04B2D;
+  --sng-flame-soft: rgba(240, 75, 45, 0.12);
+  --sng-danger: #DC2626;
+  --sng-danger-soft: #FEE2E2;
+  --sng-warning: #B45309;
+  --sng-warning-soft: #FEF3C7;
+
+  /* Floating Frosted Glass Navigation Bar */
+  --sng-glass-top: rgba(255, 255, 255, 0.96);
+  --sng-glass-bottom: rgba(241, 245, 251, 0.92);
+  --sng-glass-border: #D4DEEE;
+  --sng-glass-pill-bg: #FFFFFF;
+  --sng-glass-pill-border: #DCE5F4;
+  --sng-glass-shadow: 0 12px 32px rgba(10, 31, 68, 0.16);
+
+  /* Motion */
+  --sng-ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --sng-primary: #4F8FF7;
+  --sng-deep-hero: #0B4DB3;
+  --sng-chip-blue-text: #93C5FD;
+  --sng-soft-blue: #1A335C;
+  --sng-highlight-start: #162B52;
+  --sng-highlight-end: #1B3463;
+  --sng-highlight-border: #2B4B82;
+  --sng-bg: #0F172A;
+  --sng-surface: #162033;
+  --sng-surface-muted: #1E2B42;
+  --sng-border: #2B3A54;
+  --sng-card-shadow: rgba(0, 0, 0, 0.35);
+  --sng-text-primary: #F8FAFC;
+  --sng-text-secondary: #94A3B8;
+  --sng-growth-green: #4ADE80;
+  --sng-growth-green-soft: #14532D;
+  --sng-success: #4ADE80;
+  --sng-success-soft: #14532D;
+  --sng-flame: #FF6E4E;
+  --sng-flame-soft: rgba(255, 110, 78, 0.16);
+  --sng-danger: #F87171;
+  --sng-danger-soft: #7F1D1D;
+  --sng-warning: #FBBF24;
+  --sng-warning-soft: #451A03;
+  --sng-glass-top: rgba(22, 32, 51, 0.96);
+  --sng-glass-bottom: rgba(15, 23, 42, 0.92);
+  --sng-glass-border: #2B3A54;
+  --sng-glass-pill-bg: #1E2B42;
+  --sng-glass-pill-border: #2B4B82;
+  --sng-glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--sng-bg);
+  color: var(--sng-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Signature SNG Card Styles */
+.sng-card {
+  background: var(--sng-surface);
+  border: 1px solid var(--sng-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 16px var(--sng-card-shadow);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-wordmark {
+  font-family: 'Archivo Black', sans-serif;
+  font-weight: 900;
+  letter-spacing: -1.2px;
+  transform: skewX(-12deg);
+  display: inline-block;
+}
+
+.font-receipt {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.sng-highlight-card {
+  background: linear-gradient(135deg, var(--sng-highlight-start), var(--sng-highlight-end));
+  border: 1px solid var(--sng-highlight-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 16px var(--sng-card-shadow);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sng-pill-service-card {
+  background: linear-gradient(90deg, var(--sng-surface), color-mix(in srgb, var(--sng-highlight-end) 42%, transparent));
+  border: 1px solid var(--sng-border);
+  box-shadow: 0 3px 12px var(--sng-card-shadow);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sng-glass-nav {
+  background: linear-gradient(180deg, var(--sng-glass-top), var(--sng-glass-bottom));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--sng-glass-border);
+  box-shadow: var(--sng-glass-shadow);
+}
+
+.sng-primary-btn {
+  background-color: var(--sng-primary);
+  color: #FFFFFF;
+  border-radius: 999px;
+  min-height: 52px;
+  font-weight: 700;
+  transition: transform 140ms var(--sng-ease-glide), opacity 140ms ease, filter 140ms ease;
+  box-shadow: 0 6px 18px rgba(11, 77, 179, 0.25);
+}
+
+.sng-primary-btn:hover {
+  filter: brightness(1.06);
+}
+
+.sng-primary-btn:active {
+  transform: scale(0.985);
+}
+
+/* Chrome Glide GPU-only transitions */
+.sng-chrome-glide {
+  will-change: transform, opacity;
+  transition: transform 280ms var(--sng-ease-glide), opacity 220ms ease;
+}
+
+.sng-chrome-glide-hidden {
+  transform: translate3d(-50%, 116px, 0) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sng-fab-glide {
+  will-change: transform, opacity;
+  transition: transform 280ms var(--sng-ease-glide), opacity 220ms ease;
+}
+
+.sng-fab-glide-down {
+  transform: translate3d(-50%, 74px, 0);
+}
+
+.sng-fade-in {
+  animation: sngFadeIn 150ms ease-out both;
+}
+
+@keyframes sngFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sng-chrome-glide,
+  .sng-fab-glide,
+  .sng-primary-btn,
+  .sng-fade-in {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* Exact Thermal Receipt Print Rules — auto height (ZERO 210mm blank tail!) */
+@page {
+  size: 58mm auto;
+  margin: 0mm;
+}
+
+@media print {
+  html, body {
+    width: 48mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide every non-receipt UI element completely so it consumes 0px */
+  .no-print {
+    display: none !important;
+  }
+
+  /* When ReceiptModal portal is open, hide #root completely */
+  body.sng-printing-receipt > #root {
+    display: none !important;
+  }
+
+  /* Reset modal overlay, card, and scroll wrappers so receipt starts flush at (0, 0) */
+  .sng-print-host,
+  .sng-print-dialog,
+  .sng-print-scroll,
+  .sng-bill-page-wrap {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  /* Also strip AppShell padding/flex spacing when pressing Ctrl+P on /bills/:billId */
+  body.sng-printing-bill-page #root,
+  body.sng-printing-bill-page #root main {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  #thermal-receipt-print-area {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 1mm !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #thermal-receipt-print-area[data-paper="58"] {
+    width: 48mm !important;
+    max-width: 48mm !important;
+    font-size: 9.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  #thermal-receipt-print-area[data-paper="80"] {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  #thermal-receipt-print-area[data-paper="A4"] {
+    width: 190mm !important;
+    max-width: 190mm !important;
+    font-size: 13px !important;
+    padding: 10mm !important;
+  }
+
+  #thermal-receipt-print-area * {
+    color: #000000 !important;
+  }
+}

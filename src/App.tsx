@@ -1,0 +1,234 @@
+import React, { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { QrCode, X } from 'lucide-react';
+import { SngProvider, useSng } from './store/SngContext';
+import { AppShell } from './components/AppShell';
+import { LandingPage } from './pages/public/LandingPage';
+import { LoginPage } from './pages/public/LoginPage';
+import { HomePage } from './pages/merchant/HomePage';
+import { BillingPage } from './pages/merchant/BillingPage';
+import { ItemsPage } from './pages/merchant/ItemsPage';
+import { CustomersPage } from './pages/merchant/CustomersPage';
+import { TablesPage } from './pages/merchant/TablesPage';
+import { KitchenPage } from './pages/merchant/KitchenPage';
+import { TransactionsPage } from './pages/merchant/TransactionsPage';
+import { ReportsPage } from './pages/merchant/ReportsPage';
+import { MorePage } from './pages/merchant/MorePage';
+import { BillViewPage } from './components/ReceiptModal';
+import { IndustryHubPage } from './pages/industry/IndustryHubPage';
+import { IndustryConfigPage } from './pages/industry/IndustryConfigPage';
+import { OnboardingPage } from './pages/onboarding/OnboardingPage';
+import { FashionSuitePage } from './pages/fashion/FashionSuitePage';
+import {
+  AdminBillingPage,
+  AdminDataPage,
+  AdminDevicesPage,
+  AdminPlanPage,
+  AdminPrintersPage,
+  AdminShopPage,
+  AdminStaffPage,
+} from './pages/admin/AdminPages';
+import { formatPaise } from './utils/money';
+
+const BarcodeScannerModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { state } = useSng();
+  const navigate = useNavigate();
+  const [code, setCode] = useState('');
+  const match = code.trim()
+    ? state.items.find(
+        (i) =>
+          i.barcode.toLowerCase() === code.trim().toLowerCase() ||
+          i.itemCode.toLowerCase() === code.trim().toLowerCase()
+      )
+    : undefined;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-[420px] rounded-[24px] bg-[var(--sng-surface)] border border-[var(--sng-border)] p-5 space-y-4 shadow-2xl sng-fade-in"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <QrCode size={20} className="text-[var(--sng-primary)]" />
+            <h3 className="text-[18px] font-bold">Scan Barcode / QR</h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <div className="rounded-[18px] bg-[var(--sng-surface-muted)] border border-dashed border-[var(--sng-highlight-border)] p-6 text-center space-y-2">
+          <QrCode size={40} className="mx-auto text-[var(--sng-primary)]" />
+          <div className="text-[13.5px] font-semibold">USB / Bluetooth scanner ready</div>
+          <div className="text-[12px] text-[var(--sng-text-secondary)]">
+            Point a hardware scanner or type a barcode below (e.g. <code>8901001</code>).
+          </div>
+        </div>
+        <input
+          autoFocus
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="Barcode or item code (e.g. 8901001)"
+          className="w-full rounded-xl border border-[var(--sng-border)] px-3.5 py-2.5 text-[14.5px] bg-[var(--sng-surface)] outline-none focus:border-[var(--sng-primary)]"
+        />
+        {match ? (
+          <div className="rounded-xl bg-[var(--sng-success-soft)] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold text-[var(--sng-success)] truncate">{match.name}</div>
+              <div className="text-[12px] text-[var(--sng-text-secondary)]">
+                {formatPaise(match.pricePaise)} · Stock: {match.stockQuantity} {match.unit}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate(`/billing/new?add=${encodeURIComponent(match.id)}`);
+              }}
+              className="px-3 py-1.5 rounded-full bg-[var(--sng-primary)] text-white text-[12.5px] font-bold cursor-pointer shrink-0"
+            >
+              Bill Now
+            </button>
+          </div>
+        ) : (
+          code.trim() && (
+            <div className="text-[12.5px] text-[var(--sng-danger)] font-semibold">
+              No item matched &ldquo;{code.trim()}&rdquo;
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  );
+};
+
+const ProtectedPage: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { state } = useSng();
+  if (!state.isMerchantAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+};
+
+const ProtectedShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { state } = useSng();
+  const [scannerOpen, setScannerOpen] = useState(false);
+
+  if (!state.isMerchantAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return (
+    <AppShell onOpenScanner={() => setScannerOpen(true)}>
+      {children}
+      {scannerOpen && <BarcodeScannerModal onClose={() => setScannerOpen(false)} />}
+    </AppShell>
+  );
+};
+
+const DemoAutoLogin: React.FC = () => {
+  const { loginDemoShop } = useSng();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    loginDemoShop();
+    navigate('/dashboard', { replace: true });
+  }, [loginDemoShop, navigate]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[var(--sng-bg)] text-[var(--sng-text-primary)]">
+      <div className="sng-card p-6 text-center space-y-2">
+        <div className="text-[16px] font-bold">Opening sample shop…</div>
+        <div className="text-[13px] text-[var(--sng-text-secondary)]">Signing you in as Owner</div>
+      </div>
+    </div>
+  );
+};
+
+const AppRoutes: React.FC = () => (
+  <Routes>
+    {/* Public Website Pages (No Founder login shown anywhere!) */}
+    <Route path="/" element={<LandingPage />} />
+    <Route path="/login" element={<LoginPage />} />
+    <Route path="/demo" element={<DemoAutoLogin />} />
+
+    {/* Protected 4-Step Onboarding Wizard */}
+    <Route path="/onboarding" element={<ProtectedPage><OnboardingPage /></ProtectedPage>} />
+
+    {/* Protected Merchant Web App + Shop Admin */}
+    <Route path="/dashboard" element={<ProtectedShell><HomePage /></ProtectedShell>} />
+    <Route path="/billing/new" element={<ProtectedShell><BillingPage /></ProtectedShell>} />
+    <Route path="/billing/order/:id" element={<ProtectedShell><BillingPage /></ProtectedShell>} />
+    <Route path="/bills/:billId" element={<ProtectedShell><BillViewPage /></ProtectedShell>} />
+    <Route path="/items" element={<ProtectedShell><ItemsPage /></ProtectedShell>} />
+    <Route path="/items/import" element={<ProtectedShell><ItemsPage initialImportOpen /></ProtectedShell>} />
+    <Route path="/customers" element={<ProtectedShell><CustomersPage /></ProtectedShell>} />
+    <Route path="/tables" element={<ProtectedShell><TablesPage /></ProtectedShell>} />
+    <Route path="/kitchen" element={<ProtectedShell><KitchenPage /></ProtectedShell>} />
+    <Route path="/transactions/:kind" element={<ProtectedShell><TransactionsPage /></ProtectedShell>} />
+    <Route path="/transactions" element={<Navigate to="/transactions/SALE" replace />} />
+    <Route path="/reports" element={<ProtectedShell><ReportsPage /></ProtectedShell>} />
+    <Route path="/more" element={<ProtectedShell><MorePage /></ProtectedShell>} />
+
+    {/* Shared Industry Config & 8 Custom Industry Hubs (?tab=0..4) */}
+    <Route path="/industry-config" element={<ProtectedShell><IndustryConfigPage /></ProtectedShell>} />
+    <Route path="/general-store" element={<ProtectedShell><IndustryHubPage businessType="GENERAL_STORE" /></ProtectedShell>} />
+    <Route path="/bakery" element={<ProtectedShell><IndustryHubPage businessType="BAKERY_SWEETS" /></ProtectedShell>} />
+    <Route path="/salon" element={<ProtectedShell><IndustryHubPage businessType="SALON_SPA" /></ProtectedShell>} />
+    <Route path="/electronics" element={<ProtectedShell><IndustryHubPage businessType="ELECTRONICS_MOBILE" /></ProtectedShell>} />
+    <Route path="/gym" element={<ProtectedShell><IndustryHubPage businessType="GYM_FITNESS" /></ProtectedShell>} />
+    <Route path="/jewellery" element={<ProtectedShell><IndustryHubPage businessType="JEWELLERY" /></ProtectedShell>} />
+    <Route path="/books" element={<ProtectedShell><IndustryHubPage businessType="BOOKS_STATIONERY" /></ProtectedShell>} />
+    <Route path="/footwear" element={<ProtectedShell><IndustryHubPage businessType="FOOTWEAR" /></ProtectedShell>} />
+
+    {/* Fashion Retail Suite */}
+    <Route path="/fashion" element={<Navigate to="/fashion/catalogue" replace />} />
+    <Route path="/fashion/catalogue" element={<ProtectedShell><FashionSuitePage section="catalogue" /></ProtectedShell>} />
+    <Route path="/fashion/billing" element={<ProtectedShell><FashionSuitePage section="billing" /></ProtectedShell>} />
+    <Route path="/fashion/settings" element={<ProtectedShell><FashionSuitePage section="settings" /></ProtectedShell>} />
+    <Route path="/fashion/tax-slabs" element={<ProtectedShell><FashionSuitePage section="tax-slabs" /></ProtectedShell>} />
+    <Route path="/fashion/returns" element={<ProtectedShell><FashionSuitePage section="returns" /></ProtectedShell>} />
+    <Route path="/fashion/stock-count" element={<ProtectedShell><FashionSuitePage section="stock-count" /></ProtectedShell>} />
+    <Route path="/fashion/schemes" element={<ProtectedShell><FashionSuitePage section="schemes" /></ProtectedShell>} />
+    <Route path="/fashion/loyalty" element={<ProtectedShell><FashionSuitePage section="loyalty" /></ProtectedShell>} />
+    <Route path="/fashion/credit" element={<ProtectedShell><FashionSuitePage section="credit" /></ProtectedShell>} />
+    <Route path="/fashion/alterations" element={<ProtectedShell><FashionSuitePage section="alterations" /></ProtectedShell>} />
+    <Route path="/fashion/online-store" element={<ProtectedShell><FashionSuitePage section="online-store" /></ProtectedShell>} />
+    <Route path="/fashion/reports" element={<ProtectedShell><FashionSuitePage section="reports" /></ProtectedShell>} />
+    <Route path="/fashion/analytics" element={<ProtectedShell><FashionSuitePage section="analytics" /></ProtectedShell>} />
+
+    {/* Shop Admin Panel */}
+    <Route path="/admin" element={<Navigate to="/admin/shop" replace />} />
+    <Route path="/admin/shop" element={<ProtectedShell><AdminShopPage /></ProtectedShell>} />
+    <Route path="/admin/staff" element={<ProtectedShell><AdminStaffPage /></ProtectedShell>} />
+    <Route path="/admin/devices" element={<ProtectedShell><AdminDevicesPage /></ProtectedShell>} />
+    <Route path="/admin/billing" element={<ProtectedShell><AdminBillingPage /></ProtectedShell>} />
+    <Route path="/admin/receipt" element={<ProtectedShell><AdminBillingPage /></ProtectedShell>} />
+    <Route path="/admin/printers" element={<ProtectedShell><AdminPrintersPage /></ProtectedShell>} />
+    <Route path="/admin/plan" element={<ProtectedShell><AdminPlanPage /></ProtectedShell>} />
+    <Route path="/admin/data" element={<ProtectedShell><AdminDataPage /></ProtectedShell>} />
+    <Route path="/admin/audit" element={<ProtectedShell><AdminDataPage /></ProtectedShell>} />
+
+    {/* Fallback */}
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
+);
+
+export function App() {
+  return (
+    <SngProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <AppRoutes />
+      </BrowserRouter>
+    </SngProvider>
+  );
+}
+
+export default App;
