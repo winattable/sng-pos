@@ -22724,7 +22724,7 @@ const createLucideIcon = (iconName, iconNode) => {
  */
 
 
-const __iconNode$1l = [
+const __iconNode$1n = [
   [
     "path",
     {
@@ -22733,7 +22733,35 @@ const __iconNode$1l = [
     }
   ]
 ];
-const Activity = createLucideIcon("Activity", __iconNode$1l);
+const Activity = createLucideIcon("Activity", __iconNode$1n);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$1m = [
+  ["path", { d: "M17 7 7 17", key: "15tmo1" }],
+  ["path", { d: "M17 17H7V7", key: "1org7z" }]
+];
+const ArrowDownLeft = createLucideIcon("ArrowDownLeft", __iconNode$1m);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$1l = [
+  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
+  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+];
+const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$1l);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22744,10 +22772,10 @@ const Activity = createLucideIcon("Activity", __iconNode$1l);
 
 
 const __iconNode$1k = [
-  ["path", { d: "M17 7 7 17", key: "15tmo1" }],
-  ["path", { d: "M17 17H7V7", key: "1org7z" }]
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
 ];
-const ArrowDownLeft = createLucideIcon("ArrowDownLeft", __iconNode$1k);
+const ArrowRight = createLucideIcon("ArrowRight", __iconNode$1k);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22758,10 +22786,10 @@ const ArrowDownLeft = createLucideIcon("ArrowDownLeft", __iconNode$1k);
 
 
 const __iconNode$1j = [
-  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
-  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
+  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
 ];
-const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$1j);
+const ArrowUpRight = createLucideIcon("ArrowUpRight", __iconNode$1j);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22772,10 +22800,16 @@ const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$1j);
 
 
 const __iconNode$1i = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
+  [
+    "path",
+    {
+      d: "m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526",
+      key: "1yiouv"
+    }
+  ],
+  ["circle", { cx: "12", cy: "8", r: "6", key: "1vp47v" }]
 ];
-const ArrowRight = createLucideIcon("ArrowRight", __iconNode$1i);
+const Award = createLucideIcon("Award", __iconNode$1i);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22786,10 +22820,10 @@ const ArrowRight = createLucideIcon("ArrowRight", __iconNode$1i);
 
 
 const __iconNode$1h = [
-  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
-  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m4.9 4.9 14.2 14.2", key: "1m5liu" }]
 ];
-const ArrowUpRight = createLucideIcon("ArrowUpRight", __iconNode$1h);
+const Ban = createLucideIcon("Ban", __iconNode$1h);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22799,17 +22833,8 @@ const ArrowUpRight = createLucideIcon("ArrowUpRight", __iconNode$1h);
  */
 
 
-const __iconNode$1g = [
-  [
-    "path",
-    {
-      d: "m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526",
-      key: "1yiouv"
-    }
-  ],
-  ["circle", { cx: "12", cy: "8", r: "6", key: "1vp47v" }]
-];
-const Award = createLucideIcon("Award", __iconNode$1g);
+const __iconNode$1g = [["path", { d: "m7 7 10 10-5 5V2l5 5L7 17", key: "1q5490" }]];
+const Bluetooth = createLucideIcon("Bluetooth", __iconNode$1g);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22820,31 +22845,6 @@ const Award = createLucideIcon("Award", __iconNode$1g);
 
 
 const __iconNode$1f = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m4.9 4.9 14.2 14.2", key: "1m5liu" }]
-];
-const Ban = createLucideIcon("Ban", __iconNode$1f);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$1e = [["path", { d: "m7 7 10 10-5 5V2l5 5L7 17", key: "1q5490" }]];
-const Bluetooth = createLucideIcon("Bluetooth", __iconNode$1e);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$1d = [
   ["path", { d: "M12 7v14", key: "1akyts" }],
   [
     "path",
@@ -22854,7 +22854,7 @@ const __iconNode$1d = [
     }
   ]
 ];
-const BookOpen = createLucideIcon("BookOpen", __iconNode$1d);
+const BookOpen = createLucideIcon("BookOpen", __iconNode$1f);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22864,7 +22864,7 @@ const BookOpen = createLucideIcon("BookOpen", __iconNode$1d);
  */
 
 
-const __iconNode$1c = [
+const __iconNode$1e = [
   [
     "path",
     {
@@ -22896,7 +22896,46 @@ const __iconNode$1c = [
   ["path", { d: "m12 8 4.74-2.85", key: "3rx089" }],
   ["path", { d: "M12 13.5V8", key: "1io7kd" }]
 ];
-const Boxes = createLucideIcon("Boxes", __iconNode$1c);
+const Boxes = createLucideIcon("Boxes", __iconNode$1e);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$1d = [
+  ["circle", { cx: "9", cy: "7", r: "2", key: "1305pl" }],
+  [
+    "path",
+    { d: "M7.2 7.9 3 11v9c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-9c0-2-3-6-7-8l-3.6 2.6", key: "xle13f" }
+  ],
+  ["path", { d: "M16 13H3", key: "1wpj08" }],
+  ["path", { d: "M16 17H3", key: "3lvfcd" }]
+];
+const CakeSlice = createLucideIcon("CakeSlice", __iconNode$1d);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$1c = [
+  [
+    "path",
+    {
+      d: "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z",
+      key: "1tc9qg"
+    }
+  ],
+  ["circle", { cx: "12", cy: "13", r: "3", key: "1vg3eu" }]
+];
+const Camera = createLucideIcon("Camera", __iconNode$1c);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22907,15 +22946,12 @@ const Boxes = createLucideIcon("Boxes", __iconNode$1c);
 
 
 const __iconNode$1b = [
-  ["circle", { cx: "9", cy: "7", r: "2", key: "1305pl" }],
-  [
-    "path",
-    { d: "M7.2 7.9 3 11v9c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-9c0-2-3-6-7-8l-3.6 2.6", key: "xle13f" }
-  ],
-  ["path", { d: "M16 13H3", key: "1wpj08" }],
-  ["path", { d: "M16 17H3", key: "3lvfcd" }]
+  ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
+  ["path", { d: "M18 17V9", key: "2bz60n" }],
+  ["path", { d: "M13 17V5", key: "1frdt8" }],
+  ["path", { d: "M8 17v-3", key: "17ska0" }]
 ];
-const CakeSlice = createLucideIcon("CakeSlice", __iconNode$1b);
+const ChartColumn = createLucideIcon("ChartColumn", __iconNode$1b);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22926,22 +22962,6 @@ const CakeSlice = createLucideIcon("CakeSlice", __iconNode$1b);
 
 
 const __iconNode$1a = [
-  ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
-  ["path", { d: "M18 17V9", key: "2bz60n" }],
-  ["path", { d: "M13 17V5", key: "1frdt8" }],
-  ["path", { d: "M8 17v-3", key: "17ska0" }]
-];
-const ChartColumn = createLucideIcon("ChartColumn", __iconNode$1a);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$19 = [
   [
     "path",
     {
@@ -22951,7 +22971,7 @@ const __iconNode$19 = [
   ],
   ["path", { d: "M21.21 15.89A10 10 0 1 1 8 2.83", key: "k2fpak" }]
 ];
-const ChartPie = createLucideIcon("ChartPie", __iconNode$19);
+const ChartPie = createLucideIcon("ChartPie", __iconNode$1a);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22961,8 +22981,8 @@ const ChartPie = createLucideIcon("ChartPie", __iconNode$19);
  */
 
 
-const __iconNode$18 = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("Check", __iconNode$18);
+const __iconNode$19 = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("Check", __iconNode$19);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22972,7 +22992,7 @@ const Check = createLucideIcon("Check", __iconNode$18);
  */
 
 
-const __iconNode$17 = [
+const __iconNode$18 = [
   [
     "path",
     {
@@ -22982,7 +23002,7 @@ const __iconNode$17 = [
   ],
   ["path", { d: "M6 17h12", key: "1jwigz" }]
 ];
-const ChefHat = createLucideIcon("ChefHat", __iconNode$17);
+const ChefHat = createLucideIcon("ChefHat", __iconNode$18);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -22992,8 +23012,8 @@ const ChefHat = createLucideIcon("ChefHat", __iconNode$17);
  */
 
 
-const __iconNode$16 = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("ChevronDown", __iconNode$16);
+const __iconNode$17 = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("ChevronDown", __iconNode$17);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23003,8 +23023,22 @@ const ChevronDown = createLucideIcon("ChevronDown", __iconNode$16);
  */
 
 
-const __iconNode$15 = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("ChevronRight", __iconNode$15);
+const __iconNode$16 = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("ChevronRight", __iconNode$16);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$15 = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+];
+const CircleCheck = createLucideIcon("CircleCheck", __iconNode$15);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23016,9 +23050,10 @@ const ChevronRight = createLucideIcon("ChevronRight", __iconNode$15);
 
 const __iconNode$14 = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+  ["line", { x1: "10", x2: "10", y1: "15", y2: "9", key: "c1nkhi" }],
+  ["line", { x1: "14", x2: "14", y1: "15", y2: "9", key: "h65svq" }]
 ];
-const CircleCheck = createLucideIcon("CircleCheck", __iconNode$14);
+const CirclePause = createLucideIcon("CirclePause", __iconNode$14);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23030,10 +23065,9 @@ const CircleCheck = createLucideIcon("CircleCheck", __iconNode$14);
 
 const __iconNode$13 = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "10", x2: "10", y1: "15", y2: "9", key: "c1nkhi" }],
-  ["line", { x1: "14", x2: "14", y1: "15", y2: "9", key: "h65svq" }]
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
 ];
-const CirclePause = createLucideIcon("CirclePause", __iconNode$13);
+const Clock = createLucideIcon("Clock", __iconNode$13);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23044,20 +23078,6 @@ const CirclePause = createLucideIcon("CirclePause", __iconNode$13);
 
 
 const __iconNode$12 = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
-];
-const Clock = createLucideIcon("Clock", __iconNode$12);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$11 = [
   ["circle", { cx: "12", cy: "17", r: "3", key: "1spfwm" }],
   ["path", { d: "M4.2 15.1A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.2", key: "zaobp" }],
   ["path", { d: "m15.7 18.4-.9-.3", key: "4qxpbn" }],
@@ -23069,7 +23089,25 @@ const __iconNode$11 = [
   ["path", { d: "m8.3 18.6 1-.4", key: "s42vdx" }],
   ["path", { d: "m14.7 15.8 1-.4", key: "2wizun" }]
 ];
-const CloudCog = createLucideIcon("CloudCog", __iconNode$11);
+const CloudCog = createLucideIcon("CloudCog", __iconNode$12);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$11 = [
+  ["path", { d: "m2 2 20 20", key: "1ooewy" }],
+  ["path", { d: "M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193", key: "yfwify" }],
+  [
+    "path",
+    { d: "M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07", key: "jlfiyv" }
+  ]
+];
+const CloudOff = createLucideIcon("CloudOff", __iconNode$11);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23080,14 +23118,10 @@ const CloudCog = createLucideIcon("CloudCog", __iconNode$11);
 
 
 const __iconNode$10 = [
-  ["path", { d: "m2 2 20 20", key: "1ooewy" }],
-  ["path", { d: "M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193", key: "yfwify" }],
-  [
-    "path",
-    { d: "M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07", key: "jlfiyv" }
-  ]
+  ["rect", { width: "20", height: "14", x: "2", y: "5", rx: "2", key: "ynyp8z" }],
+  ["line", { x1: "2", x2: "22", y1: "10", y2: "10", key: "1b3vmo" }]
 ];
-const CloudOff = createLucideIcon("CloudOff", __iconNode$10);
+const CreditCard = createLucideIcon("CreditCard", __iconNode$10);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23098,10 +23132,11 @@ const CloudOff = createLucideIcon("CloudOff", __iconNode$10);
 
 
 const __iconNode$$ = [
-  ["rect", { width: "20", height: "14", x: "2", y: "5", rx: "2", key: "ynyp8z" }],
-  ["line", { x1: "2", x2: "22", y1: "10", y2: "10", key: "1b3vmo" }]
+  ["ellipse", { cx: "12", cy: "5", rx: "9", ry: "3", key: "msslwz" }],
+  ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "1wlel7" }],
+  ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "mv7ke4" }]
 ];
-const CreditCard = createLucideIcon("CreditCard", __iconNode$$);
+const Database = createLucideIcon("Database", __iconNode$$);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23112,11 +23147,11 @@ const CreditCard = createLucideIcon("CreditCard", __iconNode$$);
 
 
 const __iconNode$_ = [
-  ["ellipse", { cx: "12", cy: "5", rx: "9", ry: "3", key: "msslwz" }],
-  ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "1wlel7" }],
-  ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "mv7ke4" }]
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
+  ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
+  ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
 ];
-const Database = createLucideIcon("Database", __iconNode$_);
+const Download = createLucideIcon("Download", __iconNode$_);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23127,21 +23162,6 @@ const Database = createLucideIcon("Database", __iconNode$_);
 
 
 const __iconNode$Z = [
-  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
-  ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
-  ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
-];
-const Download = createLucideIcon("Download", __iconNode$Z);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$Y = [
   ["path", { d: "M14.4 14.4 9.6 9.6", key: "ic80wn" }],
   [
     "path",
@@ -23160,7 +23180,22 @@ const __iconNode$Y = [
     }
   ]
 ];
-const Dumbbell = createLucideIcon("Dumbbell", __iconNode$Y);
+const Dumbbell = createLucideIcon("Dumbbell", __iconNode$Z);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$Y = [
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+];
+const ExternalLink = createLucideIcon("ExternalLink", __iconNode$Y);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23171,21 +23206,6 @@ const Dumbbell = createLucideIcon("Dumbbell", __iconNode$Y);
 
 
 const __iconNode$X = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("ExternalLink", __iconNode$X);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$W = [
   [
     "path",
     {
@@ -23203,7 +23223,27 @@ const __iconNode$W = [
   ],
   ["path", { d: "m2 2 20 20", key: "1ooewy" }]
 ];
-const EyeOff = createLucideIcon("EyeOff", __iconNode$W);
+const EyeOff = createLucideIcon("EyeOff", __iconNode$X);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$W = [
+  [
+    "path",
+    {
+      d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+      key: "1nclc0"
+    }
+  ],
+  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+];
+const Eye = createLucideIcon("Eye", __iconNode$W);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23214,16 +23254,14 @@ const EyeOff = createLucideIcon("EyeOff", __iconNode$W);
 
 
 const __iconNode$V = [
-  [
-    "path",
-    {
-      d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
-      key: "1nclc0"
-    }
-  ],
-  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+  ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
+  ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
+  ["path", { d: "M8 13h2", key: "yr2amv" }],
+  ["path", { d: "M14 13h2", key: "un5t4a" }],
+  ["path", { d: "M8 17h2", key: "2yhykz" }],
+  ["path", { d: "M14 17h2", key: "10kma7" }]
 ];
-const Eye = createLucideIcon("Eye", __iconNode$V);
+const FileSpreadsheet = createLucideIcon("FileSpreadsheet", __iconNode$V);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23236,12 +23274,11 @@ const Eye = createLucideIcon("Eye", __iconNode$V);
 const __iconNode$U = [
   ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
   ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
-  ["path", { d: "M8 13h2", key: "yr2amv" }],
-  ["path", { d: "M14 13h2", key: "un5t4a" }],
-  ["path", { d: "M8 17h2", key: "2yhykz" }],
-  ["path", { d: "M14 17h2", key: "10kma7" }]
+  ["path", { d: "M10 9H8", key: "b1mrlr" }],
+  ["path", { d: "M16 13H8", key: "t4e002" }],
+  ["path", { d: "M16 17H8", key: "z1uh3a" }]
 ];
-const FileSpreadsheet = createLucideIcon("FileSpreadsheet", __iconNode$U);
+const FileText = createLucideIcon("FileText", __iconNode$U);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23252,23 +23289,6 @@ const FileSpreadsheet = createLucideIcon("FileSpreadsheet", __iconNode$U);
 
 
 const __iconNode$T = [
-  ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
-  ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
-  ["path", { d: "M10 9H8", key: "b1mrlr" }],
-  ["path", { d: "M16 13H8", key: "t4e002" }],
-  ["path", { d: "M16 17H8", key: "z1uh3a" }]
-];
-const FileText = createLucideIcon("FileText", __iconNode$T);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$S = [
   [
     "path",
     {
@@ -23286,7 +23306,22 @@ const __iconNode$S = [
   ["path", { d: "M16 17h4", key: "1dejxt" }],
   ["path", { d: "M4 13h4", key: "1bwh8b" }]
 ];
-const Footprints = createLucideIcon("Footprints", __iconNode$S);
+const Footprints = createLucideIcon("Footprints", __iconNode$T);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$S = [
+  ["path", { d: "M6 3h12l4 6-10 13L2 9Z", key: "1pcd5k" }],
+  ["path", { d: "M11 3 8 9l4 13 4-13-3-6", key: "1fcu3u" }],
+  ["path", { d: "M2 9h20", key: "16fsjt" }]
+];
+const Gem = createLucideIcon("Gem", __iconNode$S);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23297,21 +23332,6 @@ const Footprints = createLucideIcon("Footprints", __iconNode$S);
 
 
 const __iconNode$R = [
-  ["path", { d: "M6 3h12l4 6-10 13L2 9Z", key: "1pcd5k" }],
-  ["path", { d: "M11 3 8 9l4 13 4-13-3-6", key: "1fcu3u" }],
-  ["path", { d: "M2 9h20", key: "16fsjt" }]
-];
-const Gem = createLucideIcon("Gem", __iconNode$R);
-
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-
-
-const __iconNode$Q = [
   ["rect", { x: "3", y: "8", width: "18", height: "4", rx: "1", key: "bkv52" }],
   ["path", { d: "M12 8v13", key: "1c76mn" }],
   ["path", { d: "M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7", key: "6wjy6b" }],
@@ -23323,7 +23343,26 @@ const __iconNode$Q = [
     }
   ]
 ];
-const Gift = createLucideIcon("Gift", __iconNode$Q);
+const Gift = createLucideIcon("Gift", __iconNode$R);
+
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+
+
+const __iconNode$Q = [
+  [
+    "path",
+    {
+      d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
+      key: "c3ymky"
+    }
+  ]
+];
+const Heart = createLucideIcon("Heart", __iconNode$Q);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23334,15 +23373,16 @@ const Gift = createLucideIcon("Gift", __iconNode$Q);
 
 
 const __iconNode$P = [
+  ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", key: "5wwlr5" }],
   [
     "path",
     {
-      d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
-      key: "c3ymky"
+      d: "M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+      key: "1d0kgt"
     }
   ]
 ];
-const Heart = createLucideIcon("Heart", __iconNode$P);
+const House = createLucideIcon("House", __iconNode$P);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -23353,16 +23393,11 @@ const Heart = createLucideIcon("Heart", __iconNode$P);
 
 
 const __iconNode$O = [
-  ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", key: "5wwlr5" }],
-  [
-    "path",
-    {
-      d: "M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
-      key: "1d0kgt"
-    }
-  ]
+  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", ry: "2", key: "1m3agn" }],
+  ["circle", { cx: "9", cy: "9", r: "2", key: "af1f0g" }],
+  ["path", { d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21", key: "1xmnt7" }]
 ];
-const House = createLucideIcon("House", __iconNode$O);
+const Image$1 = createLucideIcon("Image", __iconNode$O);
 
 /**
  * @license lucide-react v0.475.0 - ISC
@@ -24781,6 +24816,104 @@ function emptyIndustryData() {
   };
 }
 
+const CLOTHING_IMAGE_CATEGORIES = [
+  "All",
+  "Ethnic Wear",
+  "T-Shirts",
+  "Shirts",
+  "Jeans & Bottoms",
+  "Winter & Jackets",
+  "Dresses",
+  "Footwear",
+  "Kids",
+  "Accessories"
+];
+const CLOTHING_PRESET_IMAGES = [
+  // Ethnic Wear
+  { id: "saree", label: "Silk Saree (Banarasi / Festive)", category: "Ethnic Wear", keywords: ["saree", "sari", "silk", "banarasi", "ethnic", "traditional", "wedding"], file: "saree.jpg" },
+  { id: "kurti", label: "Chikankari Kurti / Suit", category: "Ethnic Wear", keywords: ["kurti", "kurta", "salwar", "ethnic", "chikankari", "anarkali", "festive", "dupatta"], file: "kurti.jpg" },
+  { id: "lehenga", label: "Embroidered Lehenga", category: "Ethnic Wear", keywords: ["lehenga", "choli", "bridal", "festive", "ghagra", "skirt", "ethnic"], file: "lehenga.jpg" },
+  // T-Shirts
+  { id: "tshirt-white", label: "Plain Cotton T-Shirt (Half Sleeve)", category: "T-Shirts", keywords: ["t-shirt", "tshirt", "tee", "half", "crew", "white", "plain", "cotton"], file: "tshirt-white.jpg" },
+  { id: "printed-tshirt", label: "Graphic Printed T-Shirt", category: "T-Shirts", keywords: ["t-shirt", "tshirt", "printed", "graphic", "casual", "streetwear"], file: "printed-tshirt.jpg" },
+  { id: "polo", label: "Polo Collar T-Shirt", category: "T-Shirts", keywords: ["polo", "collar", "t-shirt", "tshirt", "golf", "cotton", "smart"], file: "polo.jpg" },
+  // Shirts
+  { id: "shirt-formal", label: "Formal Shirts (Folded Pack)", category: "Shirts", keywords: ["formal", "shirt", "office", "full", "cotton", "linen", "button", "dress"], file: "shirt-formal.jpg" },
+  { id: "shirt-plaid", label: "Casual Printed / Denim Shirt", category: "Shirts", keywords: ["casual", "shirt", "check", "plaid", "printed", "denim", "blue", "full"], file: "shirt-plaid.jpg" },
+  // Jeans & Bottoms
+  { id: "jeans-blue", label: "Slim Fit Denim Jeans", category: "Jeans & Bottoms", keywords: ["jeans", "denim", "slim", "indigo", "black", "blue", "pants"], file: "jeans-blue.jpg" },
+  { id: "jeans-patched", label: "Distressed / Patched Jeans", category: "Jeans & Bottoms", keywords: ["jeans", "ripped", "distressed", "patched", "denim", "relaxed"], file: "jeans-patched.jpg" },
+  { id: "denim-rack", label: "Assorted Denim Collection", category: "Jeans & Bottoms", keywords: ["jeans", "denim", "rack", "wash", "pant"], file: "denim-rack.jpg" },
+  { id: "trousers", label: "Formal Trousers / Chinos", category: "Jeans & Bottoms", keywords: ["trouser", "trousers", "formal", "chino", "pant", "pants", "slacks"], file: "trousers.jpg" },
+  { id: "women-trousers", label: "Pleated Casual Trousers", category: "Jeans & Bottoms", keywords: ["trouser", "women", "palazzo", "beige", "cargo", "pleated", "formal"], file: "women-trousers.jpg" },
+  { id: "shorts", label: "Denim Shorts / Half Pant", category: "Jeans & Bottoms", keywords: ["shorts", "short", "half pant", "summer", "denim"], file: "shorts.jpg" },
+  // Winter & Jackets
+  { id: "sweatshirt", label: "Fleece Sweatshirt / Pullover", category: "Winter & Jackets", keywords: ["sweatshirt", "hoodie", "pullover", "fleece", "full tshirt", "winter", "white"], file: "sweatshirt.jpg" },
+  { id: "jacket-leather", label: "Leather Biker Jacket", category: "Winter & Jackets", keywords: ["jacket", "leather", "biker", "black", "winter", "zipper"], file: "jacket-leather.jpg" },
+  { id: "blazer", label: "Tailored Navy Suit Blazer", category: "Winter & Jackets", keywords: ["blazer", "suit", "coat", "formal", "wedding", "tuxedo", "sherwani"], file: "blazer.jpg" },
+  { id: "overcoat", label: "Long Trench / Overcoat", category: "Winter & Jackets", keywords: ["coat", "overcoat", "trench", "winter", "jacket", "camel"], file: "overcoat.jpg" },
+  { id: "tracksuit", label: "Sports Tracksuit / Co-ord Set", category: "Winter & Jackets", keywords: ["tracksuit", "track suit", "jogger", "hoodie", "gym", "sportswear", "activewear", "coord"], file: "tracksuit.jpg" },
+  { id: "winter-knit-set", label: "Winter Sweater & Jeans Set", category: "Winter & Jackets", keywords: ["sweater", "knit", "winter", "combo", "set", "cardigan"], file: "winter-knit-set.jpg" },
+  { id: "mens-combo", label: "Casual Men’s Outfit Combo", category: "Winter & Jackets", keywords: ["combo", "set", "outfit", "tee", "pant", "men", "gift"], file: "mens-combo.jpg" },
+  // Dresses
+  { id: "dress-floral", label: "Floral Summer Dress", category: "Dresses", keywords: ["dress", "floral", "one piece", "frock", "midi", "summer", "women"], file: "dress-floral.jpg" },
+  { id: "dress-evening", label: "Party Gown / Evening Dress", category: "Dresses", keywords: ["gown", "party", "dress", "evening", "red", "maxi", "western"], file: "dress-evening.jpg" },
+  // Footwear
+  { id: "sneakers-red", label: "Sports Running Sneakers", category: "Footwear", keywords: ["shoe", "shoes", "sneaker", "sneakers", "sports", "running", "trainer"], file: "sneakers-red.jpg" },
+  { id: "shoes-casual", label: "Casual Canvas Shoes", category: "Footwear", keywords: ["shoe", "shoes", "canvas", "casual", "loafer", "footwear"], file: "shoes-casual.jpg" },
+  { id: "sandals", label: "Leather Sandals / Slides", category: "Footwear", keywords: ["sandal", "sandals", "slipper", "slippers", "chappal", "slides", "footwear"], file: "sandals.jpg" },
+  // Kids
+  { id: "kids-wear", label: "Kids Cotton Tee & Gift Set", category: "Kids", keywords: ["kid", "kids", "baby", "child", "infant", "boys", "girls", "romper"], file: "kids-wear.jpg" },
+  // Accessories
+  { id: "cap-acc", label: "Classic Cap / Accessory", category: "Accessories", keywords: ["cap", "hat", "accessory", "accessories", "belt", "scarf", "stole"], file: "cap-acc.jpg" }
+];
+function clothingImageUrl(fileOrUrl) {
+  if (!fileOrUrl) return "";
+  if (/^(https?:|data:|blob:)/.test(fileOrUrl)) return fileOrUrl;
+  const base = "/sng-pos/";
+  const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+  return `${normalizedBase}images/clothes/${fileOrUrl.replace(/^\/+/, "")}`;
+}
+function autoMatchClothingImage(nameOrCategory) {
+  const q = (nameOrCategory || "").toLowerCase();
+  if (!q) return clothingImageUrl("tshirt-white.jpg");
+  for (const preset of CLOTHING_PRESET_IMAGES) {
+    if (preset.keywords.some((kw) => q.includes(kw))) {
+      return clothingImageUrl(preset.file);
+    }
+  }
+  return clothingImageUrl("shirt-formal.jpg");
+}
+function compressImageFile(file, maxSize = 480, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        const ratio = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * ratio));
+        const h = Math.max(1, Math.round(img.height * ratio));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function resolveGarmentGstBps(unitPricePaise, rules) {
   const active = rules.find((r) => r.isActive) ?? rules[0];
   if (!active) return unitPricePaise <= 1e5 ? 500 : 1200;
@@ -24824,17 +24957,18 @@ function makeDefaultFashionData(shopId = "shop-demo-001") {
       {
         id: "sty-1",
         shopId,
-        sku: "TEE-OXF-01",
-        name: "Classic Cotton Crew T-Shirt",
+        sku: "TEE-PLN-01",
+        name: "Cotton Crew T-Shirt",
         brand: "UrbanWeave",
         category: "T-Shirts",
         gender: "Men",
         fabric: "Cotton",
         season: "All Season",
         hsnCode: "6109",
-        purchasePaise: 32e3,
-        mrpPaise: 79900,
-        salePaise: 69900,
+        purchasePaise: 24e3,
+        mrpPaise: 69900,
+        salePaise: 49900,
+        imageUrl: clothingImageUrl("tshirt-white.jpg"),
         isActive: true,
         createdAt: now - 10 * day,
         updatedAt: now - 2 * day
@@ -24842,17 +24976,18 @@ function makeDefaultFashionData(shopId = "shop-demo-001") {
       {
         id: "sty-2",
         shopId,
-        sku: "SHRT-LIN-02",
-        name: "Relaxed Linen Formal Shirt",
+        sku: "SHRT-FRM-02",
+        name: "Formal Cotton Shirt",
         brand: "Vastra Studio",
         category: "Shirts",
         gender: "Men",
-        fabric: "Linen",
-        season: "Summer 26",
+        fabric: "Cotton",
+        season: "All Season",
         hsnCode: "6205",
-        purchasePaise: 78e3,
-        mrpPaise: 189900,
-        salePaise: 159900,
+        purchasePaise: 54e3,
+        mrpPaise: 149900,
+        salePaise: 109900,
+        imageUrl: clothingImageUrl("shirt-formal.jpg"),
         isActive: true,
         createdAt: now - 8 * day,
         updatedAt: now - 1 * day
@@ -24860,17 +24995,18 @@ function makeDefaultFashionData(shopId = "shop-demo-001") {
       {
         id: "sty-3",
         shopId,
-        sku: "KUR-FST-03",
-        name: "Embroidered Festive Kurti",
+        sku: "KUR-CHK-03",
+        name: "Chikankari Festive Kurti",
         brand: "Aaradhya",
         category: "Ethnic Wear",
         gender: "Women",
-        fabric: "Rayon",
+        fabric: "Cotton",
         season: "Festive 26",
         hsnCode: "6204",
         purchasePaise: 54e3,
         mrpPaise: 149900,
         salePaise: 119900,
+        imageUrl: clothingImageUrl("kurti.jpg"),
         isActive: true,
         createdAt: now - 6 * day,
         updatedAt: now - 1 * day
@@ -24879,31 +25015,192 @@ function makeDefaultFashionData(shopId = "shop-demo-001") {
         id: "sty-4",
         shopId,
         sku: "DNM-SLM-04",
-        name: "Slim Fit Stretch Denim",
+        name: "Slim Fit Denim Jeans",
         brand: "RoadCraft",
         category: "Jeans",
         gender: "Unisex",
         fabric: "Denim",
         season: "All Season",
         hsnCode: "6203",
-        purchasePaise: 92e3,
-        mrpPaise: 249900,
-        salePaise: 199900,
+        purchasePaise: 78e3,
+        mrpPaise: 199900,
+        salePaise: 149900,
+        imageUrl: clothingImageUrl("jeans-blue.jpg"),
         isActive: true,
         createdAt: now - 5 * day,
+        updatedAt: now - 1 * day
+      },
+      {
+        id: "sty-5",
+        shopId,
+        sku: "SAR-BNR-05",
+        name: "Banarasi Silk Saree",
+        brand: "KalaSangam",
+        category: "Ethnic Wear",
+        gender: "Women",
+        fabric: "Silk",
+        season: "Festive 26",
+        hsnCode: "5007",
+        purchasePaise: 12e4,
+        mrpPaise: 329900,
+        salePaise: 249900,
+        imageUrl: clothingImageUrl("saree.jpg"),
+        isActive: true,
+        createdAt: now - 5 * day,
+        updatedAt: now - 1 * day
+      },
+      {
+        id: "sty-6",
+        shopId,
+        sku: "LEH-BRD-06",
+        name: "Embroidered Lehenga Set",
+        brand: "Rajwada Couture",
+        category: "Ethnic Wear",
+        gender: "Women",
+        fabric: "Silk",
+        season: "Festive 26",
+        hsnCode: "6204",
+        purchasePaise: 24e4,
+        mrpPaise: 599900,
+        salePaise: 449900,
+        imageUrl: clothingImageUrl("lehenga.jpg"),
+        isActive: true,
+        createdAt: now - 4 * day,
+        updatedAt: now - 1 * day
+      },
+      {
+        id: "sty-7",
+        shopId,
+        sku: "SHRT-CAS-07",
+        name: "Casual Printed Shirt",
+        brand: "UrbanWeave",
+        category: "Shirts",
+        gender: "Men",
+        fabric: "Cotton",
+        season: "Summer 26",
+        hsnCode: "6205",
+        purchasePaise: 41e3,
+        mrpPaise: 119900,
+        salePaise: 79900,
+        imageUrl: clothingImageUrl("shirt-plaid.jpg"),
+        isActive: true,
+        createdAt: now - 4 * day,
+        updatedAt: now - 1 * day
+      },
+      {
+        id: "sty-8",
+        shopId,
+        sku: "PLO-CLB-08",
+        name: "Classic Polo T-Shirt",
+        brand: "PeakFit",
+        category: "T-Shirts",
+        gender: "Men",
+        fabric: "Cotton",
+        season: "All Season",
+        hsnCode: "6105",
+        purchasePaise: 45e3,
+        mrpPaise: 129900,
+        salePaise: 89900,
+        imageUrl: clothingImageUrl("polo.jpg"),
+        isActive: true,
+        createdAt: now - 4 * day,
+        updatedAt: now - 1 * day
+      },
+      {
+        id: "sty-9",
+        shopId,
+        sku: "SWT-FLC-09",
+        name: "Fleece Sweatshirt",
+        brand: "NorthTrail",
+        category: "Winter",
+        gender: "Unisex",
+        fabric: "Cotton",
+        season: "Winter 26",
+        hsnCode: "6110",
+        purchasePaise: 62e3,
+        mrpPaise: 169900,
+        salePaise: 119900,
+        imageUrl: clothingImageUrl("sweatshirt.jpg"),
+        isActive: true,
+        createdAt: now - 3 * day,
+        updatedAt: now - 1 * day
+      },
+      {
+        id: "sty-10",
+        shopId,
+        sku: "BLZ-NVY-10",
+        name: "Tailored Navy Blazer",
+        brand: "Vastra Studio",
+        category: "Winter",
+        gender: "Men",
+        fabric: "Polyester",
+        season: "All Season",
+        hsnCode: "6203",
+        purchasePaise: 15e4,
+        mrpPaise: 399900,
+        salePaise: 279900,
+        imageUrl: clothingImageUrl("blazer.jpg"),
+        isActive: true,
+        createdAt: now - 3 * day,
+        updatedAt: now - 1 * day
+      },
+      {
+        id: "sty-11",
+        shopId,
+        sku: "JKT-BKR-11",
+        name: "Leather Biker Jacket",
+        brand: "RoadCraft",
+        category: "Winter",
+        gender: "Unisex",
+        fabric: "Faux Leather",
+        season: "Winter 26",
+        hsnCode: "6201",
+        purchasePaise: 11e4,
+        mrpPaise: 299900,
+        salePaise: 199900,
+        imageUrl: clothingImageUrl("jacket-leather.jpg"),
+        isActive: true,
+        createdAt: now - 3 * day,
+        updatedAt: now - 1 * day
+      },
+      {
+        id: "sty-12",
+        shopId,
+        sku: "FTW-SNK-12",
+        name: "Sports Running Sneakers",
+        brand: "StridePro",
+        category: "Footwear",
+        gender: "Unisex",
+        fabric: "Mesh",
+        season: "All Season",
+        hsnCode: "6404",
+        purchasePaise: 13e4,
+        mrpPaise: 349900,
+        salePaise: 249900,
+        imageUrl: clothingImageUrl("sneakers-red.jpg"),
+        isActive: true,
+        createdAt: now - 2 * day,
         updatedAt: now - 1 * day
       }
     ],
     variants: [
-      { id: "var-1", shopId, styleId: "sty-1", size: "M", colour: "Black", barcode: "890500101", stockQty: 14, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
-      { id: "var-2", shopId, styleId: "sty-1", size: "L", colour: "Black", barcode: "890500102", stockQty: 9, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
-      { id: "var-3", shopId, styleId: "sty-1", size: "L", colour: "White", barcode: "890500103", stockQty: 3, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
-      { id: "var-4", shopId, styleId: "sty-2", size: "M", colour: "Navy", barcode: "890500201", stockQty: 7, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
-      { id: "var-5", shopId, styleId: "sty-2", size: "XL", colour: "Beige", barcode: "890500202", stockQty: 2, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
-      { id: "var-6", shopId, styleId: "sty-3", size: "S", colour: "Maroon", barcode: "890500301", stockQty: 11, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
-      { id: "var-7", shopId, styleId: "sty-3", size: "M", colour: "Olive", barcode: "890500302", stockQty: 6, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
-      { id: "var-8", shopId, styleId: "sty-4", size: "L", colour: "Indigo", barcode: "890500401", stockQty: 8, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
-      { id: "var-9", shopId, styleId: "sty-4", size: "XL", colour: "Black", barcode: "890500402", stockQty: 1, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now }
+      { id: "var-1", shopId, styleId: "sty-1", size: "M", colour: "White", barcode: "890500101", stockQty: 14, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-2", shopId, styleId: "sty-1", size: "L", colour: "White", barcode: "890500102", stockQty: 9, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-3", shopId, styleId: "sty-1", size: "XL", colour: "White", barcode: "890500103", stockQty: 3, lowStockAlert: 4, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-4", shopId, styleId: "sty-2", size: "M", colour: "Assorted", barcode: "890500201", stockQty: 7, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-5", shopId, styleId: "sty-2", size: "XL", colour: "Maroon", barcode: "890500202", stockQty: 2, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-6", shopId, styleId: "sty-3", size: "S", colour: "Aqua", barcode: "890500301", stockQty: 11, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-7", shopId, styleId: "sty-3", size: "M", colour: "Aqua", barcode: "890500302", stockQty: 6, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-8", shopId, styleId: "sty-4", size: "32", colour: "Indigo", barcode: "890500401", stockQty: 8, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-9", shopId, styleId: "sty-4", size: "34", colour: "Black", barcode: "890500402", stockQty: 1, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-10", shopId, styleId: "sty-5", size: "Free", colour: "Purple Gold", barcode: "890500501", stockQty: 6, lowStockAlert: 2, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-11", shopId, styleId: "sty-6", size: "M", colour: "Rani Pink", barcode: "890500601", stockQty: 4, lowStockAlert: 2, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-12", shopId, styleId: "sty-7", size: "L", colour: "Denim Blue", barcode: "890500701", stockQty: 10, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-13", shopId, styleId: "sty-8", size: "M", colour: "Multi", barcode: "890500801", stockQty: 12, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-14", shopId, styleId: "sty-9", size: "L", colour: "White", barcode: "890500901", stockQty: 8, lowStockAlert: 3, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-15", shopId, styleId: "sty-10", size: "40", colour: "Navy", barcode: "890501001", stockQty: 5, lowStockAlert: 2, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-16", shopId, styleId: "sty-11", size: "L", colour: "Black", barcode: "890501101", stockQty: 6, lowStockAlert: 2, isActive: true, createdAt: now, updatedAt: now },
+      { id: "var-17", shopId, styleId: "sty-12", size: "UK 8", colour: "Red", barcode: "890501201", stockQty: 7, lowStockAlert: 2, isActive: true, createdAt: now, updatedAt: now }
     ],
     draftBills: [],
     invoiceTemplates: [
@@ -26252,10 +26549,20 @@ function loadState() {
       ...t,
       businessType: normalizeBusinessType(t.businessType)
     }));
+    const defaultFashion = makeDefaultFashionData(merged.shop.id);
+    const savedFashion = parsed.industryData?.fashion;
     merged.industryData = {
       ...emptyIndustryData(),
       ...parsed.industryData || {},
-      fashion: parsed.industryData?.fashion ?? makeDefaultFashionData(merged.shop.id)
+      // Upgrade older saved fashion copies so seeded Indian clothing photos always appear.
+      fashion: savedFashion ? {
+        ...savedFashion,
+        styles: savedFashion.styles.map((st) => {
+          if (st.imageUrl) return st;
+          const match = defaultFashion.styles.find((d) => d.id === st.id);
+          return match?.imageUrl ? { ...st, imageUrl: match.imageUrl } : st;
+        })
+      } : defaultFashion
     };
     const settingsMap = { ...parsed.industrySettings || {} };
     const currentType = merged.shop.businessType;
@@ -34721,7 +35028,14 @@ const BillingPage = () => {
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-1.5", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 rounded-[10px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold text-[12px] flex items-center justify-center", children: item.name.slice(0, 2).toUpperCase() }),
+                    item.photoUri ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "img",
+                      {
+                        src: item.photoUri,
+                        alt: item.name,
+                        className: "w-10 h-10 rounded-[12px] object-cover border border-[var(--sng-border)] bg-white shrink-0"
+                      }
+                    ) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 rounded-[10px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold text-[12px] flex items-center justify-center", children: item.name.slice(0, 2).toUpperCase() }),
                     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5", children: [
                       showDietary && /* @__PURE__ */ jsxRuntimeExports.jsx(DietaryDot, { type: item.dietaryType }),
                       isLow && /* @__PURE__ */ jsxRuntimeExports.jsx(SngStatusPill, { text: `Low (${item.stockQuantity})`, variant: "amber" })
@@ -34802,6 +35116,190 @@ const BillingPage = () => {
   ] });
 };
 
+const ClothingImagePicker = ({
+  open,
+  value,
+  title = "Choose Clothing Photo",
+  onSelect,
+  onClose
+}) => {
+  const [cat, setCat] = reactExports.useState("All");
+  const [search, setSearch] = reactExports.useState("");
+  const [customUrl, setCustomUrl] = reactExports.useState("");
+  const [error, setError] = reactExports.useState(null);
+  const [uploading, setUploading] = reactExports.useState(false);
+  const fileRef = reactExports.useRef(null);
+  const filtered = reactExports.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return CLOTHING_PRESET_IMAGES.filter((img) => {
+      if (cat !== "All" && img.category !== cat) return false;
+      if (!q) return true;
+      return img.label.toLowerCase().includes(q) || img.category.toLowerCase().includes(q) || img.keywords.some((k) => k.includes(q));
+    });
+  }, [cat, search]);
+  if (!open) return null;
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    if (!file.type.startsWith("image/")) {
+      setError("Please pick a PNG, JPG, or WebP image.");
+      return;
+    }
+    try {
+      setUploading(true);
+      const dataUrl = await compressImageFile(file, 480, 0.8);
+      onSelect(dataUrl);
+      onClose();
+    } catch {
+      setError("Could not process that image. Please try another file.");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "div",
+    {
+      className: "fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4",
+      onClick: onClose,
+      children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          className: "w-full max-w-[780px] max-h-[90vh] flex flex-col rounded-t-[24px] sm:rounded-[24px] bg-[var(--sng-surface)] border border-[var(--sng-border)] shadow-2xl overflow-hidden",
+          onClick: (e) => e.stopPropagation(),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-5 py-4 border-b border-[var(--sng-border)] flex items-center justify-between gap-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-[17px] font-bold flex items-center gap-2", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Image$1, { size: 18, className: "text-[var(--sng-primary)]" }),
+                  title
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[12px] text-[var(--sng-text-secondary)]", children: "28 pre-downloaded Indian clothing photos (works offline) — or upload your own" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: onClose,
+                  "aria-label": "Close",
+                  className: "w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center cursor-pointer",
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 })
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-5 py-3 bg-[var(--sng-bg)] border-b border-[var(--sng-border)] flex flex-wrap items-center gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  ref: fileRef,
+                  type: "file",
+                  accept: "image/*",
+                  className: "hidden",
+                  onChange: handleFileChange
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  disabled: uploading,
+                  onClick: () => fileRef.current?.click(),
+                  className: "min-h-[42px] px-4 rounded-full bg-[var(--sng-primary)] text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(Upload, { size: 15 }),
+                    " ",
+                    uploading ? "Uploading…" : "Upload My Photo"
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  value: customUrl,
+                  onChange: (e) => setCustomUrl(e.target.value),
+                  placeholder: "Or paste image URL (https://…)",
+                  className: "flex-1 min-w-[180px] min-h-[42px] rounded-full border border-[var(--sng-border)] bg-[var(--sng-surface)] px-3.5 text-[13px] outline-none focus:border-[var(--sng-primary)]"
+                }
+              ),
+              customUrl.trim() && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => {
+                    onSelect(customUrl.trim());
+                    setCustomUrl("");
+                    onClose();
+                  },
+                  className: "min-h-[42px] px-4 rounded-full border border-[var(--sng-primary)] text-[var(--sng-primary)] text-[13px] font-bold cursor-pointer",
+                  children: "Use URL"
+                }
+              )
+            ] }),
+            error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mx-5 mt-3 rounded-xl bg-[var(--sng-danger-soft)] text-[var(--sng-danger)] px-3.5 py-2 text-[12.5px] font-semibold", children: error }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-5 pt-3 space-y-2.5", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 15, className: "absolute left-3 top-1/2 -translate-y-1/2 text-[var(--sng-text-secondary)]" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "input",
+                  {
+                    value: search,
+                    onChange: (e) => setSearch(e.target.value),
+                    placeholder: "Search saree, kurti, lehenga, shirt, jeans, blazer, shoes…",
+                    className: "w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-[var(--sng-border)] bg-[var(--sng-surface)] text-[13px] outline-none focus:border-[var(--sng-primary)]"
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-1.5 overflow-x-auto pb-1 sng-no-scrollbar", children: CLOTHING_IMAGE_CATEGORIES.map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => setCat(c),
+                  className: `shrink-0 min-h-[34px] px-3 rounded-full text-[12px] font-semibold border cursor-pointer ${cat === c ? "bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]" : "bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-secondary)]"}`,
+                  children: c
+                },
+                c
+              )) })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 overflow-y-auto p-5 pt-3", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3", children: filtered.map((img) => {
+              const url = clothingImageUrl(img.file);
+              const selected = value === url || value?.endsWith(`/${img.file}`);
+              return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => {
+                    onSelect(url);
+                    onClose();
+                  },
+                  className: `group relative rounded-2xl border-2 overflow-hidden text-left bg-white transition-all cursor-pointer ${selected ? "border-[var(--sng-primary)] ring-2 ring-[var(--sng-primary)]/20" : "border-[var(--sng-border)] hover:border-[var(--sng-primary)]/60"}`,
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "aspect-square w-full bg-[#F8FAFC] overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "img",
+                      {
+                        src: url,
+                        alt: img.label,
+                        loading: "lazy",
+                        className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      }
+                    ) }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-2 bg-[var(--sng-surface)]", children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[12px] font-bold leading-snug line-clamp-2 text-[var(--sng-text-primary)]", children: img.label }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[10.5px] text-[var(--sng-text-secondary)] mt-0.5", children: img.category })
+                    ] }),
+                    selected && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute top-2 right-2 w-6 h-6 rounded-full bg-[var(--sng-primary)] text-white flex items-center justify-center shadow", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 14 }) })
+                  ]
+                },
+                img.id
+              );
+            }) }) })
+          ]
+        }
+      )
+    }
+  );
+};
+
 const ItemsPage = ({ initialImportOpen = false }) => {
   const {
     state,
@@ -34851,6 +35349,8 @@ const ItemsPage = ({ initialImportOpen = false }) => {
   const [formBarcode, setFormBarcode] = reactExports.useState("");
   const [formHsn, setFormHsn] = reactExports.useState("");
   const [formDietary, setFormDietary] = reactExports.useState("VEG");
+  const [formPhotoUri, setFormPhotoUri] = reactExports.useState("");
+  const [photoPickerOpen, setPhotoPickerOpen] = reactExports.useState(false);
   const openItemModal = (item) => {
     if (item) {
       setEditingItem(item);
@@ -34864,6 +35364,7 @@ const ItemsPage = ({ initialImportOpen = false }) => {
       setFormBarcode(item.barcode);
       setFormHsn(item.hsnCode);
       setFormDietary(item.dietaryType);
+      setFormPhotoUri(item.photoUri || "");
     } else {
       setEditingItem({});
       setFormName("");
@@ -34876,6 +35377,7 @@ const ItemsPage = ({ initialImportOpen = false }) => {
       setFormBarcode("");
       setFormHsn("");
       setFormDietary(showDietary ? "VEG" : "NONE");
+      setFormPhotoUri("");
     }
   };
   const saveItem = (e) => {
@@ -34892,7 +35394,8 @@ const ItemsPage = ({ initialImportOpen = false }) => {
       lowStockAlert: parseFloat(formLowStock || "5"),
       barcode: formBarcode.trim(),
       hsnCode: formHsn.trim(),
-      dietaryType: formDietary
+      dietaryType: formDietary,
+      photoUri: formPhotoUri
     });
     setEditingItem(null);
   };
@@ -34998,7 +35501,14 @@ const ItemsPage = ({ initialImportOpen = false }) => {
         const isLow = item.stockQuantity <= item.lowStockAlert;
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(SngCard, { className: "!p-3.5 flex flex-col gap-2.5", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-11 h-11 rounded-[14px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold text-[13px] flex items-center justify-center shrink-0", children: item.name.slice(0, 2).toUpperCase() }),
+            item.photoUri ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "img",
+              {
+                src: item.photoUri,
+                alt: item.name,
+                className: "w-12 h-12 rounded-[14px] object-cover border border-[var(--sng-border)] bg-white shrink-0"
+              }
+            ) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-11 h-11 rounded-[14px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold text-[13px] flex items-center justify-center shrink-0", children: item.name.slice(0, 2).toUpperCase() }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5", children: [
                 showDietary && /* @__PURE__ */ jsxRuntimeExports.jsx(DietaryDot, { type: item.dietaryType }),
@@ -35153,6 +35663,35 @@ const ItemsPage = ({ initialImportOpen = false }) => {
                 /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setEditingItem(null), className: "w-9 h-9 rounded-full hover:bg-[var(--sng-surface-muted)] flex items-center justify-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) })
               ] }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--sng-bg)] border border-[var(--sng-border)]", children: [
+                  formPhotoUri ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: formPhotoUri, alt: "Item", className: "w-14 h-14 rounded-xl object-cover border border-[var(--sng-border)] bg-white shrink-0" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-14 h-14 rounded-xl border border-dashed border-[var(--sng-border)] bg-[var(--sng-surface)] flex items-center justify-center text-[var(--sng-text-secondary)] shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Camera, { size: 18 }) }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[12.5px] font-bold", children: "Product Image (Optional)" }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap gap-1.5 mt-1", children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                        "button",
+                        {
+                          type: "button",
+                          onClick: () => setPhotoPickerOpen(true),
+                          className: "min-h-[32px] px-3 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer",
+                          children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsx(Camera, { size: 12 }),
+                            " Browse Preloaded / Upload"
+                          ]
+                        }
+                      ),
+                      formPhotoUri && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                        "button",
+                        {
+                          type: "button",
+                          onClick: () => setFormPhotoUri(""),
+                          className: "min-h-[32px] px-2.5 rounded-full border border-[var(--sng-border)] text-[11.5px] font-semibold cursor-pointer",
+                          children: "Remove"
+                        }
+                      )
+                    ] })
+                  ] })
+                ] }),
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-[12.5px] font-semibold text-[var(--sng-text-secondary)]", children: "Item Name *" }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx("input", { required: true, value: formName, onChange: (e) => setFormName(e.target.value), className: "mt-1 w-full rounded-xl border border-[var(--sng-border)] px-3.5 py-2.5 text-[14.5px] bg-[var(--sng-surface)]" })
@@ -35377,7 +35916,16 @@ const ItemsPage = ({ initialImportOpen = false }) => {
           ]
         }
       )
-    ] }) })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      ClothingImagePicker,
+      {
+        open: photoPickerOpen,
+        value: formPhotoUri,
+        onClose: () => setPhotoPickerOpen(false),
+        onSelect: (url) => setFormPhotoUri(url)
+      }
+    )
   ] });
 };
 
@@ -41715,6 +42263,7 @@ const FashionSuitePage = ({ section }) => {
   const [styleModal, setStyleModal] = reactExports.useState(false);
   const [variantStyleId, setVariantStyleId] = reactExports.useState(null);
   const [tagVariant, setTagVariant] = reactExports.useState(null);
+  const [photoPickerTarget, setPhotoPickerTarget] = reactExports.useState(null);
   const [styleForm, setStyleForm] = reactExports.useState({
     name: "",
     brand: "",
@@ -41725,10 +42274,12 @@ const FashionSuitePage = ({ section }) => {
     hsnCode: "6109",
     purchase: "",
     mrp: "",
-    sale: ""
+    sale: "",
+    imageUrl: ""
   });
   const [varForm, setVarForm] = reactExports.useState({ size: "M", colour: "Black", barcode: "", stockQty: "10", lowStockAlert: "3" });
   const [billSearch, setBillSearch] = reactExports.useState("");
+  const [billCat, setBillCat] = reactExports.useState("All");
   const [cart, setCart] = reactExports.useState([]);
   const [customerName, setCustomerName] = reactExports.useState("");
   const [customerPhone, setCustomerPhone] = reactExports.useState("");
@@ -41749,14 +42300,18 @@ const FashionSuitePage = ({ section }) => {
       );
     });
   }, [fd.styles, fd.variants, search]);
+  const billCategories = reactExports.useMemo(
+    () => ["All", ...Array.from(new Set(fd.styles.map((s) => s.category).filter(Boolean)))],
+    [fd.styles]
+  );
   const billMatches = reactExports.useMemo(() => {
     const q = billSearch.trim().toLowerCase();
-    const list = fd.variants.map((v) => ({ v, st: fd.styles.find((s) => s.id === v.styleId) })).filter((x) => !!x.st && x.v.isActive);
+    const list = fd.variants.map((v) => ({ v, st: fd.styles.find((s) => s.id === v.styleId) })).filter((x) => !!x.st && x.v.isActive).filter(({ st }) => billCat === "All" || st.category === billCat);
     if (!q) return list;
     return list.filter(
       ({ v, st }) => st.name.toLowerCase().includes(q) || st.brand.toLowerCase().includes(q) || st.sku.toLowerCase().includes(q) || v.barcode.toLowerCase().includes(q) || v.size.toLowerCase().includes(q) || v.colour.toLowerCase().includes(q)
     );
-  }, [fd.variants, fd.styles, billSearch]);
+  }, [fd.variants, fd.styles, billSearch, billCat]);
   const addToCart = (st, v) => {
     const gstBps = resolveGarmentGstBps(st.salePaise, fd.taxRules);
     const existing = cart.find((l) => l.variantId === v.id);
@@ -41993,13 +42548,14 @@ const FashionSuitePage = ({ section }) => {
       purchasePaise: rupeesToPaise(styleForm.purchase),
       mrpPaise: rupeesToPaise(styleForm.mrp || styleForm.sale),
       salePaise: rupeesToPaise(styleForm.sale || styleForm.mrp),
+      imageUrl: styleForm.imageUrl || autoMatchClothingImage(`${styleForm.name} ${styleForm.category}`),
       isActive: true,
       createdAt: now,
       updatedAt: now
     };
     updateFashion((f) => ({ ...f, styles: [created, ...f.styles] }));
     setStyleModal(false);
-    setStyleForm({ ...styleForm, name: "", sku: "", purchase: "", mrp: "", sale: "" });
+    setStyleForm({ ...styleForm, name: "", sku: "", purchase: "", mrp: "", sale: "", imageUrl: "" });
     showToast(`Added style "${created.name}"`);
   };
   const submitVariant = () => {
@@ -42101,24 +42657,58 @@ const FashionSuitePage = ({ section }) => {
         const vars = fd.variants.filter((v) => v.styleId === st.id);
         const gstPct = resolveGarmentGstBps(st.salePaise, fd.taxRules) / 100;
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(Row, { className: "space-y-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-start justify-between gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[15.5px] font-bold", children: st.name }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[12px] text-[var(--sng-text-secondary)]", children: [
-                st.brand,
-                " · ",
-                st.category,
-                " · ",
-                st.gender,
-                " · ",
-                st.fabric,
-                " · SKU ",
-                st.sku,
-                " · HSN ",
-                st.hsnCode,
-                " · GST ",
-                gstPct,
-                "%"
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-start justify-between gap-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3 min-w-0 flex-1", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => setPhotoPickerTarget({ mode: "STYLE", styleId: st.id, current: st.imageUrl }),
+                  title: "Change or upload clothing photo",
+                  className: "group relative w-[72px] h-[72px] rounded-2xl overflow-hidden border border-[var(--sng-border)] bg-white shrink-0 cursor-pointer",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "img",
+                      {
+                        src: st.imageUrl || autoMatchClothingImage(`${st.name} ${st.category}`),
+                        alt: st.name,
+                        className: "w-full h-full object-cover"
+                      }
+                    ),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Camera, { size: 18 }) })
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[15.5px] font-bold", children: st.name }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[12px] text-[var(--sng-text-secondary)]", children: [
+                  st.brand,
+                  " · ",
+                  st.category,
+                  " · ",
+                  st.gender,
+                  " · ",
+                  st.fabric,
+                  " · SKU ",
+                  st.sku,
+                  " · HSN ",
+                  st.hsnCode,
+                  " · GST ",
+                  gstPct,
+                  "%"
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => setPhotoPickerTarget({ mode: "STYLE", styleId: st.id, current: st.imageUrl }),
+                    className: "mt-1 text-[11.5px] font-semibold text-[var(--sng-primary)] hover:underline inline-flex items-center gap-1 cursor-pointer",
+                    children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(Camera, { size: 12 }),
+                      " Change / Upload Photo"
+                    ]
+                  }
+                )
               ] })
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
@@ -42182,29 +42772,54 @@ const FashionSuitePage = ({ section }) => {
             }
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[520px] overflow-y-auto pr-1", children: billMatches.map(({ st, v }) => {
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-1.5 overflow-x-auto pb-1 sng-no-scrollbar", children: billCategories.map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => setBillCat(c),
+            className: `shrink-0 min-h-[38px] px-3.5 rounded-full text-[12.5px] font-semibold border cursor-pointer ${billCat === c ? "bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]" : "bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-secondary)]"}`,
+            children: c
+          },
+          c
+        )) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[600px] overflow-y-auto pr-1", children: billMatches.map(({ st, v }) => {
           const gstPct = resolveGarmentGstBps(st.salePaise, fd.taxRules) / 100;
+          const imgSrc = st.imageUrl || autoMatchClothingImage(`${st.name} ${st.category}`);
+          const inCart = cart.find((c) => c.variantId === v.id)?.qty ?? 0;
           return /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "button",
             {
               type: "button",
               onClick: () => addToCart(st, v),
-              className: "rounded-2xl border border-[var(--sng-border)] bg-[var(--sng-surface)] p-3 text-left hover:border-[var(--sng-primary)] transition-colors cursor-pointer",
+              className: `group relative rounded-2xl border bg-[var(--sng-surface)] overflow-hidden text-left hover:border-[var(--sng-primary)] hover:shadow-md transition-all cursor-pointer flex flex-col ${inCart > 0 ? "border-[var(--sng-primary)] ring-2 ring-[var(--sng-primary)]/15" : "border-[var(--sng-border)]"}`,
               children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[13.5px] font-bold truncate", children: st.name }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[12px] text-[var(--sng-text-secondary)]", children: [
-                  v.size,
-                  " · ",
-                  v.colour,
-                  " · Stock ",
-                  v.stockQty,
-                  " · GST ",
-                  gstPct,
-                  "%"
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "aspect-square w-full bg-[#F8FAFC] overflow-hidden relative", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "img",
+                    {
+                      src: imgSrc,
+                      alt: st.name,
+                      loading: "lazy",
+                      className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    }
+                  ),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-white/92 text-[#111827] text-[10.5px] font-bold shadow-xs", children: [
+                    v.size,
+                    " · ",
+                    v.colour
+                  ] }),
+                  inCart > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute top-1.5 right-1.5 min-w-[24px] h-[24px] px-1.5 rounded-full bg-[var(--sng-primary)] text-white text-[11.5px] font-extrabold flex items-center justify-center shadow", children: inCart })
                 ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-1 flex items-center justify-between", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[14.5px] font-bold text-[var(--sng-primary)] tabular-nums", children: formatPaise(st.salePaise) }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] text-[var(--sng-text-secondary)]", children: v.barcode })
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-2.5 flex-1 flex flex-col justify-between gap-1", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[12.5px] font-bold leading-snug line-clamp-2", children: st.name }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-1 pt-0.5", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[14px] font-extrabold text-[var(--sng-primary)] tabular-nums", children: formatPaise(st.salePaise) }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-[10.5px] text-[var(--sng-text-secondary)]", children: [
+                      "GST ",
+                      gstPct,
+                      "%"
+                    ] })
+                  ] })
                 ] })
               ]
             },
@@ -42240,41 +42855,52 @@ const FashionSuitePage = ({ section }) => {
           /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: inputCls$1, placeholder: "Customer name", value: customerName, onChange: (e) => setCustomerName(e.target.value) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: inputCls$1, placeholder: "Phone (for points)", value: customerPhone, onChange: (e) => setCustomerPhone(e.target.value) })
         ] }),
-        cart.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(EmptyNote, { text: "Tap any garment on the left or scan a barcode to add to bill." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-2 max-h-[240px] overflow-y-auto", children: cart.map((l) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-2 py-2 border-b border-[var(--sng-border)]", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[13px] font-bold truncate", children: l.styleName }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[11.5px] text-[var(--sng-text-secondary)]", children: [
-              l.size,
-              " · ",
-              l.colour,
-              " · GST ",
-              l.gstRateBps / 100,
-              "%"
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 shrink-0", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setCart((p) => p.map((x) => x.variantId === l.variantId ? { ...x, qty: x.qty - 1 } : x).filter((x) => x.qty > 0)), className: "w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Minus, { size: 12 }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 text-center text-[13px] font-bold", children: l.qty }),
+        cart.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(EmptyNote, { text: "Tap any garment on the left or scan a barcode to add to bill." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-2 max-h-[240px] overflow-y-auto", children: cart.map((l) => {
+          const stObj = fd.styles.find((s) => s.id === l.styleId);
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-2 py-2 border-b border-[var(--sng-border)]", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
+              "img",
               {
-                type: "button",
-                onClick: () => {
-                  const vObj = fd.variants.find((v) => v.id === l.variantId);
-                  if (!fd.settings.allowNegativeStock && vObj && l.qty + 1 > vObj.stockQty) {
-                    showToast(`Only ${vObj.stockQty} pcs in stock.`, "error");
-                    return;
-                  }
-                  setCart((p) => p.map((x) => x.variantId === l.variantId ? { ...x, qty: x.qty + 1 } : x));
-                },
-                className: "w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer",
-                children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 12 })
+                src: stObj?.imageUrl || autoMatchClothingImage(l.styleName),
+                alt: l.styleName,
+                className: "w-10 h-10 rounded-lg object-cover border border-[var(--sng-border)] bg-white shrink-0"
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-16 text-right text-[13px] font-bold tabular-nums", children: formatPaise(l.unitPricePaise * l.qty) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setCart((p) => p.filter((x) => x.variantId !== l.variantId)), className: "text-[var(--sng-danger)] cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }) })
-          ] })
-        ] }, l.variantId)) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[13px] font-bold truncate", children: l.styleName }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-[11.5px] text-[var(--sng-text-secondary)]", children: [
+                l.size,
+                " · ",
+                l.colour,
+                " · GST ",
+                l.gstRateBps / 100,
+                "%"
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 shrink-0", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setCart((p) => p.map((x) => x.variantId === l.variantId ? { ...x, qty: x.qty - 1 } : x).filter((x) => x.qty > 0)), className: "w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Minus, { size: 12 }) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 text-center text-[13px] font-bold", children: l.qty }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => {
+                    const vObj = fd.variants.find((v) => v.id === l.variantId);
+                    if (!fd.settings.allowNegativeStock && vObj && l.qty + 1 > vObj.stockQty) {
+                      showToast(`Only ${vObj.stockQty} pcs in stock.`, "error");
+                      return;
+                    }
+                    setCart((p) => p.map((x) => x.variantId === l.variantId ? { ...x, qty: x.qty + 1 } : x));
+                  },
+                  className: "w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer",
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 12 })
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-16 text-right text-[13px] font-bold tabular-nums", children: formatPaise(l.unitPricePaise * l.qty) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setCart((p) => p.filter((x) => x.variantId !== l.variantId)), className: "text-[var(--sng-danger)] cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }) })
+            ] })
+          ] }, l.variantId);
+        }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: "Apply Scheme / Offer", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { className: inputCls$1, value: selectedSchemeId, onChange: (e) => setSelectedSchemeId(e.target.value), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "— No scheme —" }),
           fd.schemes.filter((sc) => sc.isActive).map((sc) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: sc.id, children: [
@@ -42418,6 +43044,32 @@ const FashionSuitePage = ({ section }) => {
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(Modal, { open: styleModal, title: "Add Fashion Style", onClose: () => setStyleModal(false), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 mb-3 p-2.5 rounded-2xl bg-[var(--sng-bg)] border border-[var(--sng-border)]", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "img",
+          {
+            src: styleForm.imageUrl || autoMatchClothingImage(`${styleForm.name} ${styleForm.category}`),
+            alt: "Preview",
+            className: "w-16 h-16 rounded-xl object-cover border border-[var(--sng-border)] bg-white shrink-0"
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[13px] font-bold", children: "Product Photo" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11.5px] text-[var(--sng-text-secondary)]", children: "Auto-matched from 28 Indian clothing photos — or pick/upload your own." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => setPhotoPickerTarget({ mode: "NEW_STYLE" }),
+              className: "mt-1.5 min-h-[32px] px-3 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Camera, { size: 13 }),
+                " Choose / Upload Photo"
+              ]
+            }
+          )
+        ] })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: "Style Name *", className: "sm:col-span-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: inputCls$1, value: styleForm.name, onChange: (e) => setStyleForm({ ...styleForm, name: e.target.value }) }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: "Brand", children: /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: inputCls$1, value: styleForm.brand, onChange: (e) => setStyleForm({ ...styleForm, brand: e.target.value }) }) }),
@@ -42505,7 +43157,26 @@ const FashionSuitePage = ({ section }) => {
         }
       )
     ] }) }),
-    receiptBillId && /* @__PURE__ */ jsxRuntimeExports.jsx(ReceiptModal, { billId: receiptBillId, onClose: () => setReceiptBillId(null) })
+    receiptBillId && /* @__PURE__ */ jsxRuntimeExports.jsx(ReceiptModal, { billId: receiptBillId, onClose: () => setReceiptBillId(null) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      ClothingImagePicker,
+      {
+        open: !!photoPickerTarget,
+        value: photoPickerTarget?.mode === "NEW_STYLE" ? styleForm.imageUrl : photoPickerTarget?.mode === "STYLE" ? photoPickerTarget.current : "",
+        onClose: () => setPhotoPickerTarget(null),
+        onSelect: (url) => {
+          if (photoPickerTarget?.mode === "NEW_STYLE") {
+            setStyleForm((f) => ({ ...f, imageUrl: url }));
+          } else if (photoPickerTarget?.mode === "STYLE") {
+            updateFashion((f) => ({
+              ...f,
+              styles: f.styles.map((s) => s.id === photoPickerTarget.styleId ? { ...s, imageUrl: url, updatedAt: Date.now() } : s)
+            }));
+            showToast("Updated clothing photo");
+          }
+        }
+      }
+    )
   ] });
 };
 
