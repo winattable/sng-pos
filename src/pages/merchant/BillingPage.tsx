@@ -613,9 +613,17 @@ export const BillingPage: React.FC = () => {
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-1.5">
-                      <div className="w-8 h-8 rounded-[10px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold text-[12px] flex items-center justify-center">
-                        {item.name.slice(0, 2).toUpperCase()}
-                      </div>
+                      {item.photoUri ? (
+                        <img
+                          src={item.photoUri}
+                          alt={item.name}
+                          className="w-10 h-10 rounded-[12px] object-cover border border-[var(--sng-border)] bg-white shrink-0"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 rounded-[10px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold text-[12px] flex items-center justify-center">
+                          {item.name.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
                       <div className="flex items-center gap-1.5">
                         {showDietary && <DietaryDot type={item.dietaryType} />}
                         {isLow && <SngStatusPill text={`Low (${item.stockQuantity})`} variant="amber" />}

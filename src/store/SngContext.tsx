@@ -210,10 +210,22 @@ function loadState(): SngPersistedState {
     }));
 
     // Fill missing hub tables and settings so older saved data still works.
+    const defaultFashion = makeDefaultFashionData(merged.shop.id);
+    const savedFashion = parsed.industryData?.fashion;
     merged.industryData = {
       ...emptyIndustryData(),
       ...(parsed.industryData || {}),
-      fashion: parsed.industryData?.fashion ?? makeDefaultFashionData(merged.shop.id),
+      // Upgrade older saved fashion copies so seeded Indian clothing photos always appear.
+      fashion: savedFashion
+        ? {
+            ...savedFashion,
+            styles: savedFashion.styles.map((st) => {
+              if (st.imageUrl) return st;
+              const match = defaultFashion.styles.find((d) => d.id === st.id);
+              return match?.imageUrl ? { ...st, imageUrl: match.imageUrl } : st;
+            }),
+          }
+        : defaultFashion,
     };
     const settingsMap: IndustrySettingsMap = { ...(parsed.industrySettings || {}) };
     const currentType = merged.shop.businessType;

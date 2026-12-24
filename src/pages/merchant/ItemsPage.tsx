@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Camera,
   Edit3,
   Heart,
   Layers,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useSng } from '../../store/SngContext';
 import { useChromeVisible } from '../../components/AppShell';
+import { ClothingImagePicker } from '../../components/ClothingImagePicker';
 import { BUSINESS_TYPES, type ItemEntity } from '../../types/sng';
 import { formatPaise, paiseToRupeesInput, rupeesToPaise } from '../../utils/money';
 import {
@@ -85,6 +87,8 @@ export const ItemsPage: React.FC<{ initialImportOpen?: boolean }> = ({ initialIm
   const [formBarcode, setFormBarcode] = useState('');
   const [formHsn, setFormHsn] = useState('');
   const [formDietary, setFormDietary] = useState<'VEG' | 'NON_VEG' | 'EGG' | 'NONE'>('VEG');
+  const [formPhotoUri, setFormPhotoUri] = useState('');
+  const [photoPickerOpen, setPhotoPickerOpen] = useState(false);
 
   const openItemModal = (item?: ItemEntity) => {
     if (item) {
@@ -99,6 +103,7 @@ export const ItemsPage: React.FC<{ initialImportOpen?: boolean }> = ({ initialIm
       setFormBarcode(item.barcode);
       setFormHsn(item.hsnCode);
       setFormDietary(item.dietaryType);
+      setFormPhotoUri(item.photoUri || '');
     } else {
       setEditingItem({});
       setFormName('');
@@ -111,6 +116,7 @@ export const ItemsPage: React.FC<{ initialImportOpen?: boolean }> = ({ initialIm
       setFormBarcode('');
       setFormHsn('');
       setFormDietary(showDietary ? 'VEG' : 'NONE');
+      setFormPhotoUri('');
     }
   };
 
@@ -129,6 +135,7 @@ export const ItemsPage: React.FC<{ initialImportOpen?: boolean }> = ({ initialIm
       barcode: formBarcode.trim(),
       hsnCode: formHsn.trim(),
       dietaryType: formDietary,
+      photoUri: formPhotoUri,
     });
     setEditingItem(null);
   };
@@ -240,9 +247,17 @@ export const ItemsPage: React.FC<{ initialImportOpen?: boolean }> = ({ initialIm
                 return (
                   <SngCard key={item.id} className="!p-3.5 flex flex-col gap-2.5">
                     <div className="flex items-start gap-3">
-                      <div className="w-11 h-11 rounded-[14px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold text-[13px] flex items-center justify-center shrink-0">
-                        {item.name.slice(0, 2).toUpperCase()}
-                      </div>
+                      {item.photoUri ? (
+                        <img
+                          src={item.photoUri}
+                          alt={item.name}
+                          className="w-12 h-12 rounded-[14px] object-cover border border-[var(--sng-border)] bg-white shrink-0"
+                        />
+                      ) : (
+                        <div className="w-11 h-11 rounded-[14px] bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] font-bold text-[13px] flex items-center justify-center shrink-0">
+                          {item.name.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
                           {showDietary && <DietaryDot type={item.dietaryType} />}
@@ -384,6 +399,36 @@ export const ItemsPage: React.FC<{ initialImportOpen?: boolean }> = ({ initialIm
               </button>
             </div>
             <div className="space-y-3">
+              <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--sng-bg)] border border-[var(--sng-border)]">
+                {formPhotoUri ? (
+                  <img src={formPhotoUri} alt="Item" className="w-14 h-14 rounded-xl object-cover border border-[var(--sng-border)] bg-white shrink-0" />
+                ) : (
+                  <div className="w-14 h-14 rounded-xl border border-dashed border-[var(--sng-border)] bg-[var(--sng-surface)] flex items-center justify-center text-[var(--sng-text-secondary)] shrink-0">
+                    <Camera size={18} />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="text-[12.5px] font-bold">Product Image (Optional)</div>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    <button
+                      type="button"
+                      onClick={() => setPhotoPickerOpen(true)}
+                      className="min-h-[32px] px-3 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Camera size={12} /> Browse Preloaded / Upload
+                    </button>
+                    {formPhotoUri && (
+                      <button
+                        type="button"
+                        onClick={() => setFormPhotoUri('')}
+                        className="min-h-[32px] px-2.5 rounded-full border border-[var(--sng-border)] text-[11.5px] font-semibold cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
               <div>
                 <label className="text-[12.5px] font-semibold text-[var(--sng-text-secondary)]">Item Name *</label>
                 <input required value={formName} onChange={(e) => setFormName(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--sng-border)] px-3.5 py-2.5 text-[14.5px] bg-[var(--sng-surface)]" />
@@ -612,6 +657,12 @@ export const ItemsPage: React.FC<{ initialImportOpen?: boolean }> = ({ initialIm
           </div>
         </div>
       )}
+      <ClothingImagePicker
+        open={photoPickerOpen}
+        value={formPhotoUri}
+        onClose={() => setPhotoPickerOpen(false)}
+        onSelect={(url) => setFormPhotoUri(url)}
+      />
     </div>
   );
 };

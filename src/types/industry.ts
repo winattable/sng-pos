@@ -601,6 +601,7 @@ export interface FashionStyleEntity extends HubBase {
   purchasePaise: number;
   mrpPaise: number;
   salePaise: number;
+  imageUrl?: string;
   isActive: boolean;
 }
 

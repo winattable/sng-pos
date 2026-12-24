@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Minus, PauseCircle, Plus, Printer, Search, Tag, Trash2 } from 'lucide-react';
+import { Camera, Minus, PauseCircle, Plus, Printer, Search, Tag, Trash2 } from 'lucide-react';
 import { useSng } from '../../store/SngContext';
 import type {
   FashionCartLine,
@@ -9,6 +9,8 @@ import type {
   FashionVariantEntity,
 } from '../../types/industry';
 import { makeDefaultFashionData, resolveGarmentGstBps } from '../../types/fashionSeed';
+import { autoMatchClothingImage } from '../../data/clothingLibrary';
+import { ClothingImagePicker } from '../../components/ClothingImagePicker';
 import { computeGrossTax, formatPaise, newUuid, rupeesToPaise } from '../../utils/money';
 import { ReceiptModal } from '../../components/ReceiptModal';
 import {
@@ -66,6 +68,7 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
   const [styleModal, setStyleModal] = useState(false);
   const [variantStyleId, setVariantStyleId] = useState<string | null>(null);
   const [tagVariant, setTagVariant] = useState<{ style: FashionStyleEntity; v: FashionVariantEntity } | null>(null);
+  const [photoPickerTarget, setPhotoPickerTarget] = useState<{ mode: 'NEW_STYLE' } | { mode: 'STYLE'; styleId: string; current?: string } | null>(null);
   const [styleForm, setStyleForm] = useState({
     name: '',
     brand: '',
@@ -77,11 +80,13 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
     purchase: '',
     mrp: '',
     sale: '',
+    imageUrl: '',
   });
   const [varForm, setVarForm] = useState({ size: 'M', colour: 'Black', barcode: '', stockQty: '10', lowStockAlert: '3' });
 
   // Fashion POS Billing state
   const [billSearch, setBillSearch] = useState('');
+  const [billCat, setBillCat] = useState('All');
   const [cart, setCart] = useState<FashionCartLine[]>([]);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -115,11 +120,17 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
     });
   }, [fd.styles, fd.variants, search]);
 
+  const billCategories = useMemo(
+    () => ['All', ...Array.from(new Set(fd.styles.map((s) => s.category).filter(Boolean)))],
+    [fd.styles]
+  );
+
   const billMatches = useMemo(() => {
     const q = billSearch.trim().toLowerCase();
     const list = fd.variants
       .map((v) => ({ v, st: fd.styles.find((s) => s.id === v.styleId) }))
-      .filter((x): x is { v: FashionVariantEntity; st: FashionStyleEntity } => !!x.st && x.v.isActive);
+      .filter((x): x is { v: FashionVariantEntity; st: FashionStyleEntity } => !!x.st && x.v.isActive)
+      .filter(({ st }) => billCat === 'All' || st.category === billCat);
     if (!q) return list;
     return list.filter(
       ({ v, st }) =>
@@ -130,7 +141,7 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
         v.size.toLowerCase().includes(q) ||
         v.colour.toLowerCase().includes(q)
     );
-  }, [fd.variants, fd.styles, billSearch]);
+  }, [fd.variants, fd.styles, billSearch, billCat]);
 
   const addToCart = (st: FashionStyleEntity, v: FashionVariantEntity) => {
     const gstBps = resolveGarmentGstBps(st.salePaise, fd.taxRules);
@@ -396,13 +407,14 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
       purchasePaise: rupeesToPaise(styleForm.purchase),
       mrpPaise: rupeesToPaise(styleForm.mrp || styleForm.sale),
       salePaise: rupeesToPaise(styleForm.sale || styleForm.mrp),
+      imageUrl: styleForm.imageUrl || autoMatchClothingImage(`${styleForm.name} ${styleForm.category}`),
       isActive: true,
       createdAt: now,
       updatedAt: now,
     };
     updateFashion((f) => ({ ...f, styles: [created, ...f.styles] }));
     setStyleModal(false);
-    setStyleForm({ ...styleForm, name: '', sku: '', purchase: '', mrp: '', sale: '' });
+    setStyleForm({ ...styleForm, name: '', sku: '', purchase: '', mrp: '', sale: '', imageUrl: '' });
     showToast(`Added style "${created.name}"`);
   };
 
@@ -521,11 +533,35 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
                 const gstPct = resolveGarmentGstBps(st.salePaise, fd.taxRules) / 100;
                 return (
                   <Row key={st.id} className="space-y-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <div className="text-[15.5px] font-bold">{st.name}</div>
-                        <div className="text-[12px] text-[var(--sng-text-secondary)]">
-                          {st.brand} · {st.category} · {st.gender} · {st.fabric} · SKU {st.sku} · HSN {st.hsnCode} · GST {gstPct}%
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <button
+                          type="button"
+                          onClick={() => setPhotoPickerTarget({ mode: 'STYLE', styleId: st.id, current: st.imageUrl })}
+                          title="Change or upload clothing photo"
+                          className="group relative w-[72px] h-[72px] rounded-2xl overflow-hidden border border-[var(--sng-border)] bg-white shrink-0 cursor-pointer"
+                        >
+                          <img
+                            src={st.imageUrl || autoMatchClothingImage(`${st.name} ${st.category}`)}
+                            alt={st.name}
+                            className="w-full h-full object-cover"
+                          />
+                          <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                            <Camera size={18} />
+                          </span>
+                        </button>
+                        <div className="min-w-0">
+                          <div className="text-[15.5px] font-bold">{st.name}</div>
+                          <div className="text-[12px] text-[var(--sng-text-secondary)]">
+                            {st.brand} · {st.category} · {st.gender} · {st.fabric} · SKU {st.sku} · HSN {st.hsnCode} · GST {gstPct}%
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setPhotoPickerTarget({ mode: 'STYLE', styleId: st.id, current: st.imageUrl })}
+                            className="mt-1 text-[11.5px] font-semibold text-[var(--sng-primary)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Camera size={12} /> Change / Upload Photo
+                          </button>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -591,23 +627,59 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
                 }
               }}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[520px] overflow-y-auto pr-1">
+            {/* Category Filter Pills (clean visual POS style) */}
+            <div className="flex gap-1.5 overflow-x-auto pb-1 sng-no-scrollbar">
+              {billCategories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setBillCat(c)}
+                  className={`shrink-0 min-h-[38px] px-3.5 rounded-full text-[12.5px] font-semibold border cursor-pointer ${
+                    billCat === c
+                      ? 'bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]'
+                      : 'bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-secondary)]'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[600px] overflow-y-auto pr-1">
               {billMatches.map(({ st, v }) => {
                 const gstPct = resolveGarmentGstBps(st.salePaise, fd.taxRules) / 100;
+                const imgSrc = st.imageUrl || autoMatchClothingImage(`${st.name} ${st.category}`);
+                const inCart = cart.find((c) => c.variantId === v.id)?.qty ?? 0;
                 return (
                   <button
                     key={v.id}
                     type="button"
                     onClick={() => addToCart(st, v)}
-                    className="rounded-2xl border border-[var(--sng-border)] bg-[var(--sng-surface)] p-3 text-left hover:border-[var(--sng-primary)] transition-colors cursor-pointer"
+                    className={`group relative rounded-2xl border bg-[var(--sng-surface)] overflow-hidden text-left hover:border-[var(--sng-primary)] hover:shadow-md transition-all cursor-pointer flex flex-col ${
+                      inCart > 0 ? 'border-[var(--sng-primary)] ring-2 ring-[var(--sng-primary)]/15' : 'border-[var(--sng-border)]'
+                    }`}
                   >
-                    <div className="text-[13.5px] font-bold truncate">{st.name}</div>
-                    <div className="text-[12px] text-[var(--sng-text-secondary)]">
-                      {v.size} · {v.colour} · Stock {v.stockQty} · GST {gstPct}%
+                    <div className="aspect-square w-full bg-[#F8FAFC] overflow-hidden relative">
+                      <img
+                        src={imgSrc}
+                        alt={st.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-white/92 text-[#111827] text-[10.5px] font-bold shadow-xs">
+                        {v.size} · {v.colour}
+                      </span>
+                      {inCart > 0 && (
+                        <span className="absolute top-1.5 right-1.5 min-w-[24px] h-[24px] px-1.5 rounded-full bg-[var(--sng-primary)] text-white text-[11.5px] font-extrabold flex items-center justify-center shadow">
+                          {inCart}
+                        </span>
+                      )}
                     </div>
-                    <div className="mt-1 flex items-center justify-between">
-                      <span className="text-[14.5px] font-bold text-[var(--sng-primary)] tabular-nums">{formatPaise(st.salePaise)}</span>
-                      <span className="text-[11px] text-[var(--sng-text-secondary)]">{v.barcode}</span>
+                    <div className="p-2.5 flex-1 flex flex-col justify-between gap-1">
+                      <div className="text-[12.5px] font-bold leading-snug line-clamp-2">{st.name}</div>
+                      <div className="flex items-center justify-between gap-1 pt-0.5">
+                        <span className="text-[14px] font-extrabold text-[var(--sng-primary)] tabular-nums">{formatPaise(st.salePaise)}</span>
+                        <span className="text-[10.5px] text-[var(--sng-text-secondary)]">GST {gstPct}%</span>
+                      </div>
                     </div>
                   </button>
                 );
@@ -650,9 +722,16 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
                 <EmptyNote text="Tap any garment on the left or scan a barcode to add to bill." />
               ) : (
                 <div className="space-y-2 max-h-[240px] overflow-y-auto">
-                  {cart.map((l) => (
+                  {cart.map((l) => {
+                    const stObj = fd.styles.find((s) => s.id === l.styleId);
+                    return (
                     <div key={l.variantId} className="flex items-center justify-between gap-2 py-2 border-b border-[var(--sng-border)]">
-                      <div className="min-w-0">
+                      <img
+                        src={stObj?.imageUrl || autoMatchClothingImage(l.styleName)}
+                        alt={l.styleName}
+                        className="w-10 h-10 rounded-lg object-cover border border-[var(--sng-border)] bg-white shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
                         <div className="text-[13px] font-bold truncate">{l.styleName}</div>
                         <div className="text-[11.5px] text-[var(--sng-text-secondary)]">{l.size} · {l.colour} · GST {l.gstRateBps / 100}%</div>
                       </div>
@@ -675,7 +754,8 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
                         <button type="button" onClick={() => setCart((p) => p.filter((x) => x.variantId !== l.variantId))} className="text-[var(--sng-danger)] cursor-pointer"><Trash2 size={14} /></button>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
@@ -809,6 +889,24 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
 
       {/* Modals */}
       <Modal open={styleModal} title="Add Fashion Style" onClose={() => setStyleModal(false)}>
+        <div className="flex items-center gap-3 mb-3 p-2.5 rounded-2xl bg-[var(--sng-bg)] border border-[var(--sng-border)]">
+          <img
+            src={styleForm.imageUrl || autoMatchClothingImage(`${styleForm.name} ${styleForm.category}`)}
+            alt="Preview"
+            className="w-16 h-16 rounded-xl object-cover border border-[var(--sng-border)] bg-white shrink-0"
+          />
+          <div className="flex-1 min-w-0">
+            <div className="text-[13px] font-bold">Product Photo</div>
+            <div className="text-[11.5px] text-[var(--sng-text-secondary)]">Auto-matched from 28 Indian clothing photos — or pick/upload your own.</div>
+            <button
+              type="button"
+              onClick={() => setPhotoPickerTarget({ mode: 'NEW_STYLE' })}
+              className="mt-1.5 min-h-[32px] px-3 rounded-full bg-[var(--sng-soft-blue)] text-[var(--sng-primary)] text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Camera size={13} /> Choose / Upload Photo
+            </button>
+          </div>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Style Name *" className="sm:col-span-2"><input className={inputCls} value={styleForm.name} onChange={(e) => setStyleForm({ ...styleForm, name: e.target.value })} /></Field>
           <Field label="Brand"><input className={inputCls} value={styleForm.brand} onChange={(e) => setStyleForm({ ...styleForm, brand: e.target.value })} /></Field>
@@ -893,6 +991,29 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
       </Modal>
 
       {receiptBillId && <ReceiptModal billId={receiptBillId} onClose={() => setReceiptBillId(null)} />}
+
+      <ClothingImagePicker
+        open={!!photoPickerTarget}
+        value={
+          photoPickerTarget?.mode === 'NEW_STYLE'
+            ? styleForm.imageUrl
+            : photoPickerTarget?.mode === 'STYLE'
+            ? photoPickerTarget.current
+            : ''
+        }
+        onClose={() => setPhotoPickerTarget(null)}
+        onSelect={(url) => {
+          if (photoPickerTarget?.mode === 'NEW_STYLE') {
+            setStyleForm((f) => ({ ...f, imageUrl: url }));
+          } else if (photoPickerTarget?.mode === 'STYLE') {
+            updateFashion((f) => ({
+              ...f,
+              styles: f.styles.map((s) => (s.id === photoPickerTarget.styleId ? { ...s, imageUrl: url, updatedAt: Date.now() } : s)),
+            }));
+            showToast('Updated clothing photo');
+          }
+        }}
+      />
     </div>
   );
 };
