@@ -34526,7 +34526,10 @@ const BillingPage = () => {
             min: "0",
             disabled: !canDiscount,
             value: discountRupees,
-            onChange: (e) => setDiscountRupees(e.target.value),
+            onChange: (e) => {
+              const v = e.target.value;
+              setDiscountRupees(v === "" ? "" : String(Math.max(0, Number(v) || 0)));
+            },
             placeholder: canDiscount ? "0" : "Hidden",
             className: "w-24 text-right rounded-lg border border-[var(--sng-border)] px-2 py-1 text-[13px] tabular-nums bg-[var(--sng-surface)] disabled:opacity-50"
           }
@@ -37546,7 +37549,7 @@ const JewelleryHub = ({ tab }) => {
       stoneDeductionMg: deduction,
       netWeightMg: net,
       exchangeRatePerGramPaise: rate,
-      valuationPaise: Math.floor(net * rate / 1e3),
+      valuationPaise: Number(BigInt(net) * BigInt(rate) / 1000n),
       linkedInvoiceNo: exchangeForm.linkedInvoiceNo.trim(),
       note: exchangeForm.note.trim(),
       createdAt: Date.now()
@@ -37620,6 +37623,10 @@ const JewelleryHub = ({ tab }) => {
   const submitBillPiece = () => {
     const item = data.jewelItems.find((i) => i.id === billItemId);
     if (!item) return;
+    if (latestRate(item.metalType, item.purity) <= 0) {
+      showToast(`Set a manual rate for ${item.metalType} ${item.purity} in Rates & Calc first.`, "error");
+      return;
+    }
     const est = itemEstimate(item);
     const deduction = Math.min(est.total, Math.max(0, rupeesToPaise(billForm.exchangeDeduction)));
     const total = Math.max(0, est.total - deduction);
@@ -38122,6 +38129,10 @@ const BooksHub = ({ tab }) => {
   const confirmSellProduct = () => {
     if (!sellProductTarget) return;
     const qty = Math.max(1, Math.round(Number(sellForm.qty) || 1));
+    if (qty > sellProductTarget.stockQty) {
+      showToast(`Only ${sellProductTarget.stockQty} in stock.`, "error");
+      return;
+    }
     const unitPricePaise = activePrice(sellProductTarget);
     quickBill({
       itemId: sellProductTarget.id,
@@ -38173,6 +38184,10 @@ const BooksHub = ({ tab }) => {
   const confirmSellBundle = () => {
     if (!sellBundleTarget) return;
     const qty = Math.max(1, Math.round(Number(sellForm.qty) || 1));
+    if (qty > sellBundleTarget.stockSets) {
+      showToast(`Only ${sellBundleTarget.stockSets} set(s) in stock.`, "error");
+      return;
+    }
     quickBill({
       itemId: sellBundleTarget.id,
       itemName: `${sellBundleTarget.name} (Set)`,
@@ -38718,6 +38733,10 @@ const FootwearHub = ({ tab }) => {
   const confirmSellPair = () => {
     if (!sellVariant || !sellProduct) return;
     const qty = Math.max(1, Math.round(Number(sellForm.qty) || 1));
+    if (qty > sellVariant.stockQty) {
+      showToast(`Only ${sellVariant.stockQty} pair(s) in stock.`, "error");
+      return;
+    }
     const discountPaise = rupeesToPaise(sellForm.discount);
     quickBill({
       itemId: sellVariant.id,
@@ -38743,6 +38762,10 @@ const FootwearHub = ({ tab }) => {
   const submitExchange = () => {
     if (!exchangeForm.customerName.trim()) {
       showToast("Enter customer name.", "error");
+      return;
+    }
+    if (exchangeForm.exchangeType !== "RETURN" && exchangeForm.restockVariantId && exchangeForm.restockVariantId === exchangeForm.deductVariantId) {
+      showToast("Returned and replacement variant cannot be the same.", "error");
       return;
     }
     const now = Date.now();
@@ -40822,6 +40845,10 @@ const FashionSuiteOps = ({ section, fd, updateFashion, showToast, onQuickBill })
       showToast("Enter customer name and select returned variant.", "error");
       return;
     }
+    if (retForm.kind !== "RETURN" && retForm.replacementVariantId && retForm.returnedVariantId === retForm.replacementVariantId) {
+      showToast("Returned and replacement variant cannot be the same.", "error");
+      return;
+    }
     const now = Date.now();
     const qty = Math.max(1, Math.round(Number(retForm.qty) || 1));
     const priceDiffPaise = rupeesToPaise(retForm.priceDiff);
@@ -41669,7 +41696,7 @@ const FASHION_SECTIONS = [
   { key: "settings", label: "Settings", path: "/fashion/settings" }
 ];
 const FashionSuitePage = ({ section }) => {
-  const { state, updateIndustryData, createBill } = useSng();
+  const { state, updateIndustryData, createBill, addLoyaltyPoints, getCustomerLoyaltyPoints } = useSng();
   const navigate = useNavigate();
   const [toastNode, showToast] = useToast();
   const fd = reactExports.useMemo(
@@ -41732,9 +41759,18 @@ const FashionSuitePage = ({ section }) => {
   }, [fd.variants, fd.styles, billSearch]);
   const addToCart = (st, v) => {
     const gstBps = resolveGarmentGstBps(st.salePaise, fd.taxRules);
+    const existing = cart.find((l) => l.variantId === v.id);
+    const nextQty = existing ? existing.qty + 1 : 1;
+    if (!fd.settings.allowNegativeStock && nextQty > v.stockQty) {
+      showToast(
+        v.stockQty <= 0 ? `${st.name} (${v.size} / ${v.colour}) is out of stock.` : `Only ${v.stockQty} pcs in stock.`,
+        "error"
+      );
+      return;
+    }
     setCart((prev) => {
-      const existing = prev.find((l) => l.variantId === v.id);
-      if (existing) {
+      const ex = prev.find((l) => l.variantId === v.id);
+      if (ex) {
         return prev.map((l) => l.variantId === v.id ? { ...l, qty: l.qty + 1 } : l);
       }
       return [
@@ -41760,8 +41796,10 @@ const FashionSuitePage = ({ section }) => {
   }, [fd.storeCredit, custKey, customerPhone, customerName]);
   const availPoints = reactExports.useMemo(() => {
     if (!custKey) return 0;
-    return fd.loyaltyLedger.filter((e) => e.customerPhone && e.customerPhone === customerPhone.trim() || customerName.trim() && e.customerName.toLowerCase() === customerName.trim().toLowerCase()).reduce((s, e) => s + e.pointsDelta, 0);
-  }, [fd.loyaltyLedger, custKey, customerPhone, customerName]);
+    const fashionPts = fd.loyaltyLedger.filter((e) => e.customerPhone && e.customerPhone === customerPhone.trim() || customerName.trim() && e.customerName.toLowerCase() === customerName.trim().toLowerCase()).reduce((s, e) => s + e.pointsDelta, 0);
+    const universalPts = getCustomerLoyaltyPoints(null, customerPhone.trim(), customerName.trim());
+    return Math.max(fashionPts, universalPts);
+  }, [fd.loyaltyLedger, custKey, customerPhone, customerName, getCustomerLoyaltyPoints]);
   const totals = reactExports.useMemo(() => {
     const grossPaise = cart.reduce((s, l) => s + l.unitPricePaise * l.qty, 0);
     const activeScheme = fd.schemes.find((sc) => sc.id === selectedSchemeId && sc.isActive);
@@ -41776,9 +41814,15 @@ const FashionSuitePage = ({ section }) => {
         schemeDiscountPaise = Math.round(minUnit * activeScheme.value / 100);
       }
     }
+    let cumGross = 0;
+    let prevAlloc = 0;
     const taxCalcLines = cart.map((l) => {
-      const share = grossPaise > 0 ? Math.round(l.unitPricePaise * l.qty / grossPaise * schemeDiscountPaise) : 0;
-      const net = Math.max(0, l.unitPricePaise * l.qty - share);
+      const lineGross = l.unitPricePaise * l.qty;
+      cumGross += lineGross;
+      const allocated = grossPaise > 0 ? Math.round(schemeDiscountPaise * cumGross / grossPaise) : 0;
+      const lineDisc = Math.max(0, Math.min(lineGross, allocated - prevAlloc));
+      prevAlloc = allocated;
+      const net = Math.max(0, lineGross - lineDisc);
       return computeGrossTax(net, l.gstRateBps, fd.settings.taxInclusive);
     });
     const subtotalPaise = taxCalcLines.reduce((s, x) => s + x.basePaise, 0);
@@ -41793,6 +41837,7 @@ const FashionSuitePage = ({ section }) => {
     return {
       grossPaise,
       schemeDiscountPaise,
+      taxCalcLines,
       subtotalPaise,
       taxPaise,
       loyaltyRedeemedPts,
@@ -41815,8 +41860,8 @@ const FashionSuitePage = ({ section }) => {
       customerId: null,
       customerName: customerName.trim() || "Walk-in Customer",
       orderType: "COUNTER",
-      lines: cart.map((l) => {
-        const calc = computeGrossTax(l.unitPricePaise * l.qty, l.gstRateBps, fd.settings.taxInclusive);
+      lines: cart.map((l, idx) => {
+        const calc = totals.taxCalcLines[idx];
         return {
           itemId: l.variantId,
           itemName: `${l.styleName} (${l.size} / ${l.colour})`,
@@ -41883,6 +41928,24 @@ const FashionSuitePage = ({ section }) => {
         ...f.loyaltyLedger
       ]
     }));
+    if (totals.loyaltyRedeemedPts > 0) {
+      addLoyaltyPoints({
+        customerName: customerName.trim() || "Customer",
+        customerPhone: customerPhone.trim(),
+        billId: bill.id,
+        pointsDelta: -totals.loyaltyRedeemedPts,
+        note: `Redeemed on ${bill.billNumber}`
+      });
+    }
+    if (totals.earnedPoints > 0 && customerName.trim()) {
+      addLoyaltyPoints({
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        billId: bill.id,
+        pointsDelta: totals.earnedPoints,
+        note: `Earned on ${bill.billNumber}`
+      });
+    }
     setCart([]);
     setSelectedSchemeId("");
     setUseStoreCredit(false);
@@ -42192,7 +42255,22 @@ const FashionSuitePage = ({ section }) => {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 shrink-0", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setCart((p) => p.map((x) => x.variantId === l.variantId ? { ...x, qty: x.qty - 1 } : x).filter((x) => x.qty > 0)), className: "w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Minus, { size: 12 }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 text-center text-[13px] font-bold", children: l.qty }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setCart((p) => p.map((x) => x.variantId === l.variantId ? { ...x, qty: x.qty + 1 } : x)), className: "w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 12 }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => {
+                  const vObj = fd.variants.find((v) => v.id === l.variantId);
+                  if (!fd.settings.allowNegativeStock && vObj && l.qty + 1 > vObj.stockQty) {
+                    showToast(`Only ${vObj.stockQty} pcs in stock.`, "error");
+                    return;
+                  }
+                  setCart((p) => p.map((x) => x.variantId === l.variantId ? { ...x, qty: x.qty + 1 } : x));
+                },
+                className: "w-7 h-7 rounded-full border border-[var(--sng-border)] flex items-center justify-center cursor-pointer",
+                children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 12 })
+              }
+            ),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-16 text-right text-[13px] font-bold tabular-nums", children: formatPaise(l.unitPricePaise * l.qty) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => setCart((p) => p.filter((x) => x.variantId !== l.variantId)), className: "text-[var(--sng-danger)] cursor-pointer", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }) })
           ] })
@@ -42545,13 +42623,38 @@ const AdminShopPage = () => {
   ] });
 };
 const AdminStaffPage = () => {
-  const { state, upsertStaff } = useSng();
+  const { state, currentUser, upsertStaff } = useSng();
   const [editing, setEditing] = reactExports.useState(null);
+  const [formError, setFormError] = reactExports.useState(null);
   const save = (e) => {
     e.preventDefault();
+    setFormError(null);
     if (!editing?.name || !editing.phone || !editing.role) return;
-    const perms = editing.role === "OWNER" ? makeDefaultPermissionsForRole("OWNER") : { ...makeDefaultPermissionsForRole(editing.role), ...editing.permissions || {} };
-    upsertStaff({ ...editing, permissions: perms });
+    const cleanPhone = editing.phone.replace(/\D/g, "").slice(-10);
+    if (cleanPhone.length < 10) {
+      setFormError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+    if (!editing.pin || editing.pin.length !== 4) {
+      setFormError("Please enter a 4-digit PIN.");
+      return;
+    }
+    const duplicate = state.staff.find(
+      (u) => u.id !== editing.id && u.phone.replace(/\D/g, "").slice(-10) === cleanPhone
+    );
+    if (duplicate) {
+      setFormError(`Mobile number is already assigned to ${duplicate.name}.`);
+      return;
+    }
+    const isSelfOwner = editing.id === currentUser.id && currentUser.role === "OWNER";
+    const nextRole = isSelfOwner ? "OWNER" : editing.role;
+    const perms = nextRole === "OWNER" ? makeDefaultPermissionsForRole("OWNER") : { ...makeDefaultPermissionsForRole(nextRole), ...editing.permissions || {} };
+    upsertStaff({
+      ...editing,
+      role: nextRole,
+      isActive: isSelfOwner ? true : editing.isActive ?? true,
+      permissions: perms
+    });
     setEditing(null);
   };
   const editPerms = editing?.role ? editing.role === "OWNER" ? makeDefaultPermissionsForRole("OWNER") : { ...makeDefaultPermissionsForRole(editing.role), ...editing.permissions || {} } : makeDefaultPermissionsForRole("CASHIER");
@@ -42702,6 +42805,7 @@ const AdminStaffPage = () => {
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[14px] font-semibold", children: "Login Active" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(SngCompactSwitch, { checked: editing.isActive ?? true, onChange: (v) => setEditing({ ...editing, isActive: v }) })
           ] }),
+          formError && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-xl bg-[var(--sng-danger-soft)] text-[var(--sng-danger)] px-3.5 py-2 text-[13px] font-semibold", children: formError }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", className: "sng-primary-btn w-full cursor-pointer", children: "Save Staff & Permissions" })
         ]
       }
@@ -43170,7 +43274,7 @@ const DemoAutoLogin = () => {
   const { loginDemoShop } = useSng();
   const navigate = useNavigate();
   reactExports.useEffect(() => {
-    loginDemoShop();
+    loginDemoShop("OWNER");
     navigate("/dashboard", { replace: true });
   }, [loginDemoShop, navigate]);
   return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "min-h-screen flex items-center justify-center bg-[var(--sng-bg)] text-[var(--sng-text-primary)]", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sng-card p-6 text-center space-y-2", children: [
