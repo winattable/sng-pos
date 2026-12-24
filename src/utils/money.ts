@@ -33,7 +33,17 @@ export function rupeesToPaise(rupeesInput: string | number): number {
 }
 
 export function paiseToRupeesInput(paise: number): string {
-  return (Math.round(paise) / 100).toFixed(paise % 100 === 0 ? 0 : 2);
+  return formatEnUsDecimal(Math.round(paise) / 100, paise % 100 === 0 ? 0 : 2);
+}
+
+/** Explicit en-US decimal serialization (always '.' decimal separator, no grouping) for API/QR/CSV. */
+export function formatEnUsDecimal(value: number, fractionDigits = 2): string {
+  if (!Number.isFinite(value)) return (0).toFixed(fractionDigits);
+  return new Intl.NumberFormat('en-US', {
+    useGrouping: false,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(value);
 }
 
 export function formatDateTime(ms: number): string {

@@ -87,7 +87,7 @@ export const HubTabs: React.FC<{
         key={t.key}
         type="button"
         onClick={() => onChange(t.key)}
-        className={`shrink-0 min-h-[40px] px-4 rounded-full text-[13px] font-semibold cursor-pointer border ${
+        className={`shrink-0 min-h-[48px] px-4 rounded-full text-[13px] font-semibold cursor-pointer border ${
           active === t.key
             ? 'bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]'
             : 'bg-[var(--sng-surface)] text-[var(--sng-text-primary)] border-[var(--sng-border)]'
@@ -130,7 +130,7 @@ export const HubCard: React.FC<{ title?: string; children: React.ReactNode; clas
 );
 
 export const inputCls =
-  'w-full min-h-[42px] rounded-xl border border-[var(--sng-border)] bg-[var(--sng-surface)] px-3 text-[13.5px] outline-none focus:border-[var(--sng-primary)]';
+  'w-full min-h-[48px] rounded-xl border border-[var(--sng-border)] bg-[var(--sng-surface)] px-3 text-[13.5px] outline-none focus:border-[var(--sng-primary)]';
 
 export const Field: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({
   label,
@@ -152,7 +152,7 @@ export const Toggle: React.FC<{ checked: boolean; onChange: (next: boolean) => v
     type="button"
     onClick={() => onChange(!checked)}
     aria-pressed={checked}
-    className={`min-h-[42px] px-3.5 rounded-full border text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-2 ${
+    className={`min-h-[48px] px-4 rounded-full border text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-2 ${
       checked
         ? 'bg-[var(--sng-soft-blue)] border-[var(--sng-primary)] text-[var(--sng-primary)]'
         : 'bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-secondary)]'
@@ -197,7 +197,7 @@ export const AddButton: React.FC<{ label: string; onClick: () => void }> = ({ la
   <button
     type="button"
     onClick={onClick}
-    className="min-h-[42px] px-4 rounded-full bg-[var(--sng-primary)] text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+    className="min-h-[48px] px-4 rounded-full bg-[var(--sng-primary)] text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
   >
     <Plus size={16} /> {label}
   </button>

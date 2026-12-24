@@ -449,7 +449,7 @@ export const FashionSuitePage: React.FC<{ section: string }> = ({ section }) => 
             key={s.key}
             type="button"
             onClick={() => navigate(s.path)}
-            className={`shrink-0 min-h-[38px] px-3.5 rounded-full text-[12.5px] font-semibold border cursor-pointer ${
+            className={`shrink-0 min-h-[48px] px-4 rounded-full text-[12.5px] font-semibold border cursor-pointer ${
               s.key === meta.key
                 ? 'bg-[var(--sng-primary)] text-white border-[var(--sng-primary)]'
                 : 'bg-[var(--sng-surface)] border-[var(--sng-border)] text-[var(--sng-text-primary)]'
