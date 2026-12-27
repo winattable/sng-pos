@@ -50,8 +50,9 @@ function RequireOnboarding({ children }: { children: React.ReactNode }) {
 }
 
 export function AppRouter() {
+  const base = import.meta.env.BASE_URL || '/';
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={base === '/' ? undefined : base.replace(/\/$/, '')}>
       <BootGate>
         <Routes>
           <Route path="/onboarding" element={<OnboardingPage />} />
