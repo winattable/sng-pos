@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Star,
   User as UserIcon,
+  Coins,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill } from '../../db/repositories';
@@ -71,8 +72,10 @@ export function BillingPage() {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [selectedLineKey, setSelectedLineKey] = useState<string | null>(null);
   const [customerId, setCustomerId] = useState<string>('customer_cash_sale');
+  const [customerQuery, setCustomerQuery] = useState('');
   const [billDiscountStr, setBillDiscountStr] = useState('');
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
+  const [customRedeemPts, setCustomRedeemPts] = useState('');
   const [isInterState, setIsInterState] = useState(false);
   const [billNotes, setBillNotes] = useState('');
   const [heldCarts, setHeldCarts] = useState<HeldCart[]>([]);
@@ -246,15 +249,22 @@ export function BillingPage() {
         ? Math.floor((linesGross * (shop.autoDiscountPercent ?? 0)) / 100)
         : 0;
 
-    const minPts = shop?.loyaltyMinPointsToRedeem ?? 10;
+    const minPts = shop?.loyaltyMinPointsToRedeem ?? 1;
+    const redeemValPaise = shop?.loyaltyRedeemPaisePerPoint || 100;
+    const availablePts = selectedCustomer?.loyaltyPoints ?? 0;
+    const afterAutoDisc = Math.max(0, linesGross - autoDiscountPaise - parseRupeesToPaise(billDiscountStr));
+    const maxUsablePts = Math.min(availablePts, Math.floor(afterAutoDisc / redeemValPaise));
+    const requestedPts = customRedeemPts.trim()
+      ? Math.max(0, Math.min(maxUsablePts, Math.floor(Number(customRedeemPts) || 0)))
+      : maxUsablePts;
     const redeemPointsCount =
       isNamedCustomer &&
       shop?.loyaltyEnabled &&
       redeemLoyalty &&
-      (selectedCustomer?.loyaltyPoints ?? 0) >= minPts
-        ? selectedCustomer!.loyaltyPoints
+      availablePts >= minPts
+        ? requestedPts
         : 0;
-    const loyaltyRedeemPaise = redeemPointsCount * (shop?.loyaltyRedeemPaisePerPoint || 100);
+    const loyaltyRedeemPaise = redeemPointsCount * redeemValPaise;
 
     const rawDiscount = parseRupeesToPaise(billDiscountStr) + autoDiscountPaise + loyaltyRedeemPaise;
     const maxDiscPct = activeUser?.maxDiscountPercent ?? 100;
@@ -270,13 +280,23 @@ export function BillingPage() {
       preRound,
       shop?.roundOffEnabled ?? true
     );
+    const earnPaisePerPt = shop?.loyaltyEarnPaisePerPoint || 10000;
+    const willEarnPts =
+      isNamedCustomer &&
+      shop?.loyaltyEnabled &&
+      earnPaisePerPt > 0 &&
+      roundedPaise >= (shop?.loyaltyMinBillPaise ?? 0)
+        ? Math.floor(roundedPaise / earnPaisePerPt)
+        : 0;
 
     return {
       subtotal,
       discountPaise,
       autoDiscountPaise,
       redeemPointsCount,
+      maxUsablePts,
       loyaltyRedeemPaise,
+      willEarnPts,
       serviceCharge,
       taxable,
       cgst,
@@ -286,7 +306,7 @@ export function BillingPage() {
       roundOffPaise,
       grandTotal: roundedPaise,
     };
-  }, [cart, billDiscountStr, isInterState, shop, activeUser, customers, customerId, redeemLoyalty]);
+  }, [cart, billDiscountStr, isInterState, shop, activeUser, customers, customerId, redeemLoyalty, customRedeemPts]);
 
   const openPaymentModal = () => {
     setPayMode('CASH');
@@ -534,54 +554,123 @@ export function BillingPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <UserIcon size={15} className="text-[var(--text-muted)] shrink-0" />
-            <select
-              aria-label="Select customer"
-              value={customerId}
-              onChange={(e) => {
-                setCustomerId(e.target.value);
-                setRedeemLoyalty(false);
-              }}
-              className="flex-1 h-8 px-2.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[13px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-            >
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} {c.phone ? `(${c.phone})` : ''}
-                </option>
-              ))}
-            </select>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <UserIcon size={15} className="text-[var(--text-muted)] shrink-0" />
+              <input
+                type="text"
+                placeholder="Type customer name or phone…"
+                value={customerQuery}
+                onChange={(e) => {
+                  const q = e.target.value;
+                  setCustomerQuery(q);
+                  const clean = q.trim().toLowerCase();
+                  if (clean.length >= 2) {
+                    const hit = customers.find(
+                      (c) =>
+                        c.id !== 'customer_cash_sale' &&
+                        (c.name.toLowerCase().includes(clean) || c.phone.includes(clean))
+                    );
+                    if (hit) {
+                      setCustomerId(hit.id);
+                      setRedeemLoyalty(false);
+                      setCustomRedeemPts('');
+                    }
+                  }
+                }}
+                className="w-36 sm:w-44 h-8 px-2.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+              />
+              <select
+                aria-label="Select customer"
+                value={customerId}
+                onChange={(e) => {
+                  setCustomerId(e.target.value);
+                  setRedeemLoyalty(false);
+                  setCustomRedeemPts('');
+                }}
+                className="flex-1 min-w-0 h-8 px-2.5 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[13px] font-medium text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+              >
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                    {c.id !== 'customer_cash_sale' && c.loyaltyPoints > 0 ? ` · ${c.loyaltyPoints} pts` : ''}
+                    {c.phone ? ` (${c.phone})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {(() => {
+              const sel = customers.find((c) => c.id === customerId);
+              if (!sel || sel.id === 'customer_cash_sale') return null;
+              const minPts = shop?.loyaltyMinPointsToRedeem ?? 1;
+              const ptVal = shop?.loyaltyRedeemPaisePerPoint || 100;
+              const walletValue = sel.loyaltyPoints * ptVal;
+              return (
+                <div className="space-y-1.5 pt-1">
+                  {shop?.loyaltyEnabled && (
+                    <div
+                      data-testid="billing_loyalty_card"
+                      className={`p-2.5 rounded-[12px] border text-[12px] sng-transition ${
+                        redeemLoyalty
+                          ? 'bg-[var(--growth-green-soft)]/55 border-[var(--growth-green)]/40'
+                          : 'bg-[var(--primary-soft)]/50 border-[var(--highlight-border)]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="inline-flex items-center gap-2 font-bold text-[var(--text-primary)] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            data-testid="billing_use_loyalty_checkbox"
+                            disabled={sel.loyaltyPoints < minPts || totals.maxUsablePts <= 0}
+                            checked={redeemLoyalty}
+                            onChange={(e) => {
+                              setRedeemLoyalty(e.target.checked);
+                              setCustomRedeemPts('');
+                            }}
+                            className="w-4 h-4 accent-[var(--growth-green)] cursor-pointer"
+                          />
+                          <Coins size={14} className="text-[var(--primary)] shrink-0" />
+                          <span>
+                            Use Loyalty Points ({sel.loyaltyPoints} pts = {formatInr(walletValue)})
+                          </span>
+                        </label>
+                        {totals.willEarnPts > 0 && (
+                          <span className="text-[11px] font-semibold text-[var(--primary)] tabular-nums shrink-0">
+                            +{totals.willEarnPts} pts earned
+                          </span>
+                        )}
+                      </div>
+                      {redeemLoyalty && totals.maxUsablePts > 0 && (
+                        <div className="mt-2 flex items-center justify-between gap-2 text-[12px]">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[var(--text-secondary)]">Spend pts:</span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={totals.maxUsablePts}
+                              value={customRedeemPts || String(totals.redeemPointsCount)}
+                              onChange={(e) => setCustomRedeemPts(e.target.value)}
+                              className="w-16 h-7 px-2 text-center font-mono-code font-bold rounded-[8px] border border-[var(--growth-green)]/50 bg-white text-[var(--text-primary)] tabular-nums"
+                            />
+                            <span className="text-[var(--text-secondary)]">/ {totals.maxUsablePts} max</span>
+                          </div>
+                          <span className="font-mono-code font-bold text-[var(--growth-green)] tabular-nums">
+                            −{formatInr(totals.loyaltyRedeemPaise)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {totals.autoDiscountPaise > 0 && (
+                    <Badge tone="positive">
+                      Auto -{shop?.autoDiscountPercent}% ({formatInr(totals.autoDiscountPaise)})
+                    </Badge>
+                  )}
+                </div>
+              );
+            })()}
           </div>
-          {(() => {
-            const sel = customers.find((c) => c.id === customerId);
-            if (!sel || sel.id === 'customer_cash_sale') return null;
-            const minPts = shop?.loyaltyMinPointsToRedeem ?? 10;
-            return (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] pt-1">
-                {shop?.loyaltyEnabled && (
-                  <label className="inline-flex items-center gap-1.5 font-semibold text-[var(--primary)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      disabled={sel.loyaltyPoints < minPts}
-                      checked={redeemLoyalty}
-                      onChange={(e) => setRedeemLoyalty(e.target.checked)}
-                    />
-                    <span>
-                      Redeem {sel.loyaltyPoints} pts
-                      {sel.loyaltyPoints >= minPts
-                        ? ` (-${formatInr(sel.loyaltyPoints * (shop.loyaltyRedeemPaisePerPoint || 100))})`
-                        : ` (min ${minPts})`}
-                    </span>
-                  </label>
-                )}
-                {totals.autoDiscountPaise > 0 && (
-                  <Badge tone="positive">
-                    Auto -{shop?.autoDiscountPercent}% ({formatInr(totals.autoDiscountPaise)})
-                  </Badge>
-                )}
-              </div>
-            );
-          })()}
         </div>
 
         {/* Cart Lines */}

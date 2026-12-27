@@ -1178,6 +1178,10 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
         address: currentShop?.address || 'MG Road, Pune 411001',
         upiId: pack.upiId,
         gstin: currentShop?.gstin || '27AABCS1429B1ZB',
+        loyaltyEnabled: currentShop?.loyaltyEnabled ?? true,
+        loyaltyEarnPaisePerPoint: currentShop?.loyaltyEarnPaisePerPoint || 10000,
+        loyaltyRedeemPaisePerPoint: currentShop?.loyaltyRedeemPaisePerPoint || 100,
+        loyaltyMinPointsToRedeem: currentShop?.loyaltyMinPointsToRedeem ?? 1,
         onboardingCompleted: true,
         updatedAt: ts,
       });
@@ -1316,7 +1320,7 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
             isRegularTableCustomer: targetBiz === 'RESTAURANT',
             creditBalancePaise: 125000,
             payableBalancePaise: 0,
-            loyaltyPoints: 45,
+            loyaltyPoints: 150,
             lastBillAt: ts - 86400000,
           },
           {
@@ -1334,7 +1338,7 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
             isRegularTableCustomer: false,
             creditBalancePaise: 42000,
             payableBalancePaise: 0,
-            loyaltyPoints: 18,
+            loyaltyPoints: 80,
             lastBillAt: ts - 172800000,
           },
           {

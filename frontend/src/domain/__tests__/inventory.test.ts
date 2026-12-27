@@ -267,4 +267,60 @@ describe('SNG POS Inventory & Auto Stock Deduction', () => {
     expect(isStockableBarcodePurpose('SHELF_BIN_LABEL')).toBe(false);
     expect(isStockableBarcodePurpose('CUSTOM')).toBe(false);
   });
+
+  it('9. Loyalty Points: redeeming coins deducts bill amount and earns new points on net paid total', async () => {
+    await db.shops.update('shop_default', {
+      loyaltyEnabled: true,
+      loyaltyEarnPaisePerPoint: 10000, // ₹100 = 1 pt
+      loyaltyRedeemPaisePerPoint: 100, // 1 pt = ₹1
+      loyaltyMinBillPaise: 10000,
+    });
+
+    const cust = {
+      ...baseMeta(),
+      name: 'Aarav Kulkarni',
+      phone: '9820112233',
+      partyType: 'CUSTOMER' as const,
+      gstin: '',
+      groupName: 'Regular',
+      address: '',
+      deliveryAddress: '',
+      birthday: '',
+      notes: '',
+      isStarred: false,
+      isRegularTableCustomer: false,
+      creditBalancePaise: 0,
+      payableBalancePaise: 0,
+      loyaltyPoints: 150,
+    };
+    await db.customers.add(cust);
+    const item = await seedTestItem({ name: 'Blue Shirt', salePricePaise: 79900, stockQuantity: 10 });
+
+    // Redeem 50 pts (-₹50) on ₹799 bill -> net ₹749 -> earns floor(749/100) = 7 pts -> 150 - 50 + 7 = 107 pts
+    const bill = await completeBill({
+      customerId: cust.id,
+      staffId: 'user_owner',
+      lines: [
+        {
+          itemId: item.id,
+          itemName: item.name,
+          quantity: 1,
+          unit: 'pcs',
+          unitPricePaise: 79900,
+          mrpPaise: 99900,
+          discountPaise: 0,
+          gstRateBps: 500,
+          priceIncludesGst: true,
+        },
+      ],
+      billDiscountPaise: 5000, // 50 pts × ₹1
+      redeemPoints: 50,
+      isInterState: false,
+      payments: [{ mode: 'UPI', amountPaise: 74900 }],
+    });
+
+    expect(bill.grandTotalPaise).toBe(74900);
+    const updatedCust = await db.customers.get(cust.id);
+    expect(updatedCust?.loyaltyPoints).toBe(107);
+  });
 });

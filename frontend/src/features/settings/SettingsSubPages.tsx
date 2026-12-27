@@ -378,7 +378,7 @@ export function LoyaltyDiscountsSettingsPage() {
       <Panel className="p-6 space-y-4">
         <ToggleRow
           label="Enable Loyalty Points"
-          hint="Named customers earn points on every eligible bill and can redeem them at /new-bill."
+          hint="Named customers earn points on every eligible bill and can spend them like UPI cashback coins at POS checkout."
           checked={loyaltyEnabled}
           onChange={setLoyaltyEnabled}
         />

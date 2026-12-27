@@ -20,6 +20,7 @@ import {
   User as UserIcon,
   Scissors,
   Trash2,
+  Coins,
 } from 'lucide-react';
 import { db, baseMeta, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill } from '../../db/repositories';
@@ -116,6 +117,9 @@ export function FashionHub() {
   const [selectedCat, setSelectedCat] = useState<string>('ALL');
   const [cart, setCart] = useState<FashionCartLine[]>([]);
   const [customerId, setCustomerId] = useState<string>('customer_cash_sale');
+  const [customerQuery, setCustomerQuery] = useState('');
+  const [redeemLoyalty, setRedeemLoyalty] = useState(false);
+  const [customRedeemPts, setCustomRedeemPts] = useState('');
   const [payMode, setPayMode] = useState<PaymentMode>('CASH');
   const [paying, setPaying] = useState(false);
   const [receiptBillId, setReceiptBillId] = useState<string | null>(null);
@@ -222,12 +226,15 @@ export function FashionHub() {
     );
   };
 
-  // Indian Garment GST: 5% up to ₹1,000 per piece, 12% above ₹1,000
+  // Indian Garment GST: 5% up to ₹1,000 per piece, 12% above ₹1,000 + Loyalty Coin Redemption
   const priceIncludesGst = shop?.defaultTaxInclusive ?? true;
+  const selectedCustomer = customers.find((c) => c.id === customerId);
+  const isNamedCustomer = Boolean(selectedCustomer && selectedCustomer.id !== 'customer_cash_sale');
+
   const cartSummary = useMemo(() => {
     let subtotalPaise = 0;
     let gstPaise = 0;
-    let totalPaise = 0;
+    let grossPaise = 0;
     for (const c of cart) {
       const lineAmt = c.variant.salePaise * c.quantity;
       const bps = c.variant.salePaise <= 100000 ? 500 : 1200;
@@ -235,16 +242,48 @@ export function FashionHub() {
         const taxable = Math.round((lineAmt * 10000) / (10000 + bps));
         subtotalPaise += taxable;
         gstPaise += lineAmt - taxable;
-        totalPaise += lineAmt;
+        grossPaise += lineAmt;
       } else {
         const gst = Math.floor((lineAmt * bps) / 10000);
         subtotalPaise += lineAmt;
         gstPaise += gst;
-        totalPaise += lineAmt + gst;
+        grossPaise += lineAmt + gst;
       }
     }
-    return { subtotalPaise, gstPaise, totalPaise };
-  }, [cart, priceIncludesGst]);
+
+    const minPts = shop?.loyaltyMinPointsToRedeem ?? 1;
+    const redeemValPaise = shop?.loyaltyRedeemPaisePerPoint || 100;
+    const availablePts = selectedCustomer?.loyaltyPoints ?? 0;
+    const maxUsablePts = Math.min(availablePts, Math.floor(grossPaise / redeemValPaise));
+    const requestedPts = customRedeemPts.trim()
+      ? Math.max(0, Math.min(maxUsablePts, Math.floor(Number(customRedeemPts) || 0)))
+      : maxUsablePts;
+    const redeemPointsCount =
+      isNamedCustomer && shop?.loyaltyEnabled && redeemLoyalty && availablePts >= minPts
+        ? requestedPts
+        : 0;
+    const loyaltyRedeemPaise = redeemPointsCount * redeemValPaise;
+    const totalPaise = Math.max(0, grossPaise - loyaltyRedeemPaise);
+    const earnPaisePerPt = shop?.loyaltyEarnPaisePerPoint || 10000;
+    const willEarnPts =
+      isNamedCustomer &&
+      shop?.loyaltyEnabled &&
+      earnPaisePerPt > 0 &&
+      totalPaise >= (shop?.loyaltyMinBillPaise ?? 0)
+        ? Math.floor(totalPaise / earnPaisePerPt)
+        : 0;
+
+    return {
+      subtotalPaise,
+      gstPaise,
+      grossPaise,
+      redeemPointsCount,
+      maxUsablePts,
+      loyaltyRedeemPaise,
+      willEarnPts,
+      totalPaise,
+    };
+  }, [cart, priceIncludesGst, shop, selectedCustomer, isNamedCustomer, redeemLoyalty, customRedeemPts]);
 
   const handlePayNow = async () => {
     if (cart.length === 0) return;
@@ -276,10 +315,14 @@ export function FashionHub() {
             priceIncludesGst,
           };
         }),
-        billDiscountPaise: 0,
+        billDiscountPaise: cartSummary.loyaltyRedeemPaise,
+        redeemPoints: cartSummary.redeemPointsCount,
         isInterState: false,
         payments: [{ mode: payMode, amountPaise: cartSummary.totalPaise }],
-        notes: 'Fashion Retail Counter',
+        notes:
+          cartSummary.redeemPointsCount > 0
+            ? `Fashion Retail Counter · Redeemed ${cartSummary.redeemPointsCount} loyalty pts`
+            : 'Fashion Retail Counter',
       });
 
       // Decrement fashion variant stock atomically
@@ -297,9 +340,16 @@ export function FashionHub() {
       });
 
       setCart([]);
+      setRedeemLoyalty(false);
+      setCustomRedeemPts('');
       setLastBillId(bill.id);
       setReceiptBillId(bill.id);
-      pushToast({ message: `Paid ${formatInr(bill.grandTotalPaise)} via ${payMode} · ${bill.billNumber}` });
+      pushToast({
+        message:
+          cartSummary.redeemPointsCount > 0
+            ? `Paid ${formatInr(bill.grandTotalPaise)} (${cartSummary.redeemPointsCount} loyalty pts used) · ${bill.billNumber}`
+            : `Paid ${formatInr(bill.grandTotalPaise)} via ${payMode} · ${bill.billNumber}`,
+      });
     } catch (err) {
       pushToast({
         message: err instanceof Error ? err.message : 'Checkout failed.',
@@ -593,21 +643,113 @@ export function FashionHub() {
               )}
             </div>
 
-            {/* Customer Selector */}
-            <div className="mt-3 flex items-center gap-2">
-              <UserIcon size={15} className="text-[var(--text-secondary)] shrink-0" />
-              <select
-                aria-label="Select customer"
-                value={customerId}
-                onChange={(e) => setCustomerId(e.target.value)}
-                className="flex-1 h-9 px-3 rounded-[12px] bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[13px] font-semibold text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
-              >
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} {c.phone ? `(${c.phone})` : ''}
-                  </option>
-                ))}
-              </select>
+            {/* Customer Search & Selector + Loyalty Points Wallet */}
+            <div className="mt-3 space-y-2">
+              <div className="flex items-center gap-1.5">
+                <UserIcon size={15} className="text-[var(--text-secondary)] shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Name / phone…"
+                  value={customerQuery}
+                  onChange={(e) => {
+                    const q = e.target.value;
+                    setCustomerQuery(q);
+                    const clean = q.trim().toLowerCase();
+                    if (clean.length >= 2) {
+                      const hit = customers.find(
+                        (c) =>
+                          c.id !== 'customer_cash_sale' &&
+                          (c.name.toLowerCase().includes(clean) || c.phone.includes(clean))
+                      );
+                      if (hit) {
+                        setCustomerId(hit.id);
+                        setRedeemLoyalty(false);
+                        setCustomRedeemPts('');
+                      }
+                    }
+                  }}
+                  className="w-28 h-9 px-2.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                />
+                <select
+                  aria-label="Select customer"
+                  value={customerId}
+                  onChange={(e) => {
+                    setCustomerId(e.target.value);
+                    setRedeemLoyalty(false);
+                    setCustomRedeemPts('');
+                  }}
+                  className="flex-1 min-w-0 h-9 px-2.5 rounded-[10px] bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[13px] font-semibold text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                >
+                  {customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                      {c.id !== 'customer_cash_sale' && c.loyaltyPoints > 0 ? ` · ${c.loyaltyPoints} pts` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {isNamedCustomer && shop?.loyaltyEnabled && selectedCustomer && (
+                <div
+                  data-testid="fashion_loyalty_card"
+                  className={`p-2.5 rounded-[12px] border text-[12px] sng-transition ${
+                    redeemLoyalty
+                      ? 'bg-[var(--growth-green-soft)]/55 border-[var(--growth-green)]/40'
+                      : 'bg-[var(--primary-soft)]/50 border-[var(--highlight-border)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        data-testid="fashion_use_loyalty_checkbox"
+                        disabled={
+                          selectedCustomer.loyaltyPoints < (shop.loyaltyMinPointsToRedeem ?? 1) ||
+                          cartSummary.maxUsablePts <= 0
+                        }
+                        checked={redeemLoyalty}
+                        onChange={(e) => {
+                          setRedeemLoyalty(e.target.checked);
+                          setCustomRedeemPts('');
+                        }}
+                        className="w-4 h-4 accent-[var(--growth-green)] cursor-pointer"
+                      />
+                      <Coins size={14} className="text-[var(--primary)] shrink-0" />
+                      <span>
+                        {selectedCustomer.loyaltyPoints} pts (
+                        {formatInr(
+                          selectedCustomer.loyaltyPoints * (shop.loyaltyRedeemPaisePerPoint || 100)
+                        )}
+                        )
+                      </span>
+                    </label>
+                    {cartSummary.willEarnPts > 0 && (
+                      <span className="text-[11px] font-semibold text-[var(--primary)] tabular-nums">
+                        +{cartSummary.willEarnPts} pts
+                      </span>
+                    )}
+                  </div>
+                  {redeemLoyalty && cartSummary.maxUsablePts > 0 && (
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[var(--text-secondary)]">Use:</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={cartSummary.maxUsablePts}
+                          value={customRedeemPts || String(cartSummary.redeemPointsCount)}
+                          onChange={(e) => setCustomRedeemPts(e.target.value)}
+                          className="w-16 h-7 px-2 text-center font-mono-code font-bold rounded-[8px] border border-[var(--growth-green)]/50 bg-white text-[var(--text-primary)] tabular-nums"
+                        />
+                        <span className="text-[11px] text-[var(--text-secondary)]">pts</span>
+                      </div>
+                      <span className="font-mono-code font-bold text-[var(--growth-green)] tabular-nums">
+                        −{formatInr(cartSummary.loyaltyRedeemPaise)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Cart Items with Thumbnails */}
@@ -687,6 +829,16 @@ export function FashionHub() {
                   {formatInr(cartSummary.gstPaise)}
                 </span>
               </div>
+              {cartSummary.loyaltyRedeemPaise > 0 && (
+                <div className="flex justify-between text-[13.5px] text-[var(--growth-green)]">
+                  <span className="font-semibold">
+                    Loyalty Points ({cartSummary.redeemPointsCount} pts)
+                  </span>
+                  <span className="font-bold tabular-nums">
+                    −{formatInr(cartSummary.loyaltyRedeemPaise)}
+                  </span>
+                </div>
+              )}
 
               <HighlightCard className="px-4 py-3 flex items-center justify-between">
                 <span className="font-display text-[15px] font-bold text-[var(--text-primary)]">
