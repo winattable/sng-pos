@@ -32,7 +32,6 @@ import {
   VoiceGuidanceSettingsPage,
 } from '../features/settings/SettingsSubPages';
 import {
-  ActiveDevicesPage,
   FeedbackPage,
   GreetingsPage,
   HelpSupportPage,
@@ -142,7 +141,7 @@ export function AppRouter() {
             {/* More Tools & Help/Feedback Routes */}
             <Route path="/greetings" element={<GreetingsPage />} />
             <Route path="/premium" element={<PlanSubscriptionPage />} />
-            <Route path="/devices" element={<ActiveDevicesPage />} />
+            <Route path="/devices" element={<Navigate to="/" replace />} />
             <Route path="/referrals" element={<ReferralsPage />} />
             <Route path="/help" element={<HelpSupportPage />} />
             <Route path="/feedback" element={<FeedbackPage />} />
