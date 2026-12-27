@@ -12,9 +12,12 @@ import {
   ChevronDown,
   ChevronRight,
   Layers,
+  PackagePlus,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
+import { addStockFromBarcodePrint, ensureItemForBarcode } from '../../db/repositories';
 import type { SavedBarcode } from '../../db/types';
+import { isStockableBarcodePurpose } from '../../domain/inventory';
 import {
   BARCODE_PURPOSES,
   PAPER_LAYOUTS,
@@ -115,6 +118,27 @@ export function BarcodesPage() {
   const [printTarget, setPrintTarget] = useState<SavedBarcode | null>(null);
   const [printLayout, setPrintLayout] = useState<PaperLayout>('ROLL_50X25MM');
   const [copies, setCopies] = useState(1);
+  const [addToInventoryOnPrint, setAddToInventoryOnPrint] = useState(true);
+  const [printing, setPrinting] = useState(false);
+
+  const findMatchedItemForBarcode = (b: SavedBarcode | null) => {
+    if (!b) return undefined;
+    if (b.linkedItemId) {
+      const byId = items.find((it) => it.id === b.linkedItemId);
+      if (byId) return byId;
+    }
+    const trimmed = b.codeValue.trim();
+    if (!trimmed) return undefined;
+    return items.find((it) => it.isAvailable !== false && it.barcode.trim() === trimmed);
+  };
+
+  const openQuickPrint = (b: SavedBarcode) => {
+    const matched = findMatchedItemForBarcode(b);
+    setPrintTarget(b);
+    setPrintLayout(b.paperLayout);
+    setCopies(1);
+    setAddToInventoryOnPrint(isStockableBarcodePurpose(b.purpose) || Boolean(matched));
+  };
 
   // Batch Print Queue Drawer
   const [queueOpen, setQueueOpen] = useState(false);
@@ -222,6 +246,26 @@ export function BarcodesPage() {
     if (!codeValidation.valid) return;
 
     const finalCode = codeValidation.normalized;
+    const pricePaise = parseRupeesToPaise(priceStr);
+    const mrpPaise = parseRupeesToPaise(mrpStr);
+
+    let finalLinkedItemId: string | undefined = linkedItemId || undefined;
+    let createdInventoryItem = false;
+
+    if (isStockableBarcodePurpose(purpose) || Boolean(linkedItemId)) {
+      const ensured = await ensureItemForBarcode({
+        linkedItemId: linkedItemId || undefined,
+        name: title.trim(),
+        barcode: finalCode,
+        pricePaise,
+        mrpPaise,
+        skuOrTag: skuOrTag.trim(),
+        unit: 'pcs',
+      });
+      finalLinkedItemId = ensured.item.id;
+      createdInventoryItem = ensured.created;
+    }
+
     const payload = {
       purpose,
       symbology,
@@ -229,10 +273,10 @@ export function BarcodesPage() {
       title: title.trim(),
       skuOrTag: skuOrTag.trim(),
       extraLine: extraLine.trim(),
-      pricePaise: parseRupeesToPaise(priceStr),
-      mrpPaise: parseRupeesToPaise(mrpStr),
+      pricePaise,
+      mrpPaise,
       paperLayout,
-      linkedItemId: linkedItemId || undefined,
+      linkedItemId: finalLinkedItemId,
       showShopName,
       showPrice,
       showMrp,
@@ -241,7 +285,7 @@ export function BarcodesPage() {
       updatedAt: nowMs(),
     };
 
-    let savedRecord: SavedBarcode;
+    let savedRecord!: SavedBarcode;
     await db.transaction('rw', [db.saved_barcodes, db.items], async () => {
       if (editing) {
         await db.saved_barcodes.update(editing.id, payload);
@@ -251,17 +295,19 @@ export function BarcodesPage() {
         await db.saved_barcodes.add(savedRecord);
       }
 
-      if (linkedItemId && saveBackToItem) {
-        await db.items.update(linkedItemId, { barcode: finalCode, updatedAt: nowMs() });
+      if (finalLinkedItemId && saveBackToItem) {
+        await db.items.update(finalLinkedItemId, { barcode: finalCode, updatedAt: nowMs() });
       }
     });
 
     setDrawerOpen(false);
-    pushToast({ message: `Saved barcode "${payload.title}"` });
+    pushToast({
+      message: createdInventoryItem
+        ? `Saved barcode & added "${payload.title}" to inventory.`
+        : `Saved barcode "${payload.title}"`,
+    });
     if (andPrint) {
-      setPrintTarget(savedRecord!);
-      setPrintLayout(savedRecord!.paperLayout);
-      setCopies(1);
+      openQuickPrint(savedRecord);
     }
   };
 
@@ -280,75 +326,111 @@ export function BarcodesPage() {
   const executePrintLabels = async (
     entries: Array<{ barcode: SavedBarcode; copies: number }>,
     layout: PaperLayout
-  ) => {
-    const surface = document.getElementById('print-surface');
-    if (!surface) return;
+  ): Promise<boolean> => {
+    try {
+      const surface = document.getElementById('print-surface');
+      if (!surface) return false;
 
-    const layoutMeta = PAPER_LAYOUTS.find((l) => l.code === layout)!;
+      const layoutMeta = PAPER_LAYOUTS.find((l) => l.code === layout)!;
 
-    // Inject dynamic @page rule
-    let styleEl = document.getElementById('sng-dynamic-page-style');
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = 'sng-dynamic-page-style';
-      document.head.appendChild(styleEl);
-    }
-    styleEl.textContent = `@media print { ${layoutMeta.pageCss} }`;
-
-    const expanded: SavedBarcode[] = [];
-    for (const e of entries) {
-      for (let i = 0; i < Math.min(100, Math.max(1, e.copies)); i++) {
-        expanded.push(e.barcode);
+      // Inject dynamic @page rule
+      let styleEl = document.getElementById('sng-dynamic-page-style');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'sng-dynamic-page-style';
+        document.head.appendChild(styleEl);
       }
-    }
+      styleEl.textContent = `@media print { ${layoutMeta.pageCss} }`;
 
-    const labelHtmlPromises = expanded.map(async (b, idx) => {
-      const preset = getPurposePreset(b.purpose);
-      const graphic =
-        b.symbology === 'QR_CODE'
-          ? await QRCode.toString(b.codeValue, { type: 'svg', margin: 0, width: 64 })
-          : render1DBarcodeSvg(b.symbology, b.codeValue, 34);
+      const expanded: SavedBarcode[] = [];
+      for (const e of entries) {
+        for (let i = 0; i < Math.min(500, Math.max(1, e.copies)); i++) {
+          expanded.push(e.barcode);
+        }
+      }
 
-      const breakClass =
-        layout === 'A4_GRID_3X8' && (idx + 1) % 24 === 0 && idx + 1 < expanded.length
-          ? 'print-page-break'
-          : '';
+      const labelHtmlPromises = expanded.map(async (b, idx) => {
+        const preset = getPurposePreset(b.purpose);
+        const graphic =
+          b.symbology === 'QR_CODE'
+            ? await QRCode.toString(b.codeValue, { type: 'svg', margin: 0, width: 64 })
+            : render1DBarcodeSvg(b.symbology, b.codeValue, 34);
 
-      return `
-        <div class="print-label-cell ${breakClass}" style="font-family: Inter, sans-serif; color: #000;">
-          ${b.showShopName && shop?.name ? `<div style="font-size:8px;font-weight:600;">${shop.name}</div>` : ''}
-          <div style="font-size:9.5px;font-weight:600;line-height:1.2;margin-top:1px;">
-            ${b.showPurposeBadge ? `<span style="font-size:7px;border:1px solid #000;padding:0 2px;margin-right:3px;">${preset.badge}</span>` : ''}
-            ${b.title}
+        const breakClass =
+          layout === 'A4_GRID_3X8' && (idx + 1) % 24 === 0 && idx + 1 < expanded.length
+            ? 'print-page-break'
+            : '';
+
+        return `
+          <div class="print-label-cell ${breakClass}" style="font-family: Inter, sans-serif; color: #000;">
+            ${b.showShopName && shop?.name ? `<div style="font-size:8px;font-weight:600;">${shop.name}</div>` : ''}
+            <div style="font-size:9.5px;font-weight:600;line-height:1.2;margin-top:1px;">
+              ${b.showPurposeBadge ? `<span style="font-size:7px;border:1px solid #000;padding:0 2px;margin-right:3px;">${preset.badge}</span>` : ''}
+              ${b.title}
+            </div>
+            ${b.extraLine ? `<div style="font-size:7.5px;color:#333;">${b.extraLine}</div>` : ''}
+            <div style="margin:2px 0;max-width:100%;">${graphic}</div>
+            ${b.showCodeText ? `<div style="font-size:8px;font-family:'JetBrains Mono',monospace;">${b.codeValue}</div>` : ''}
+            <div style="font-size:9px;font-weight:700;margin-top:1px;">
+              ${b.showPrice && b.pricePaise > 0 ? formatInr(b.pricePaise) : ''}
+              ${b.showMrp && b.mrpPaise > 0 ? `<span style="font-size:7.5px;font-weight:400;margin-left:4px;">MRP ${formatInr(b.mrpPaise)}</span>` : ''}
+            </div>
           </div>
-          ${b.extraLine ? `<div style="font-size:7.5px;color:#333;">${b.extraLine}</div>` : ''}
-          <div style="margin:2px 0;max-width:100%;">${graphic}</div>
-          ${b.showCodeText ? `<div style="font-size:8px;font-family:'JetBrains Mono',monospace;">${b.codeValue}</div>` : ''}
-          <div style="font-size:9px;font-weight:700;margin-top:1px;">
-            ${b.showPrice && b.pricePaise > 0 ? formatInr(b.pricePaise) : ''}
-            ${b.showMrp && b.mrpPaise > 0 ? `<span style="font-size:7.5px;font-weight:400;margin-left:4px;">MRP ${formatInr(b.mrpPaise)}</span>` : ''}
-          </div>
-        </div>
-      `;
-    });
+        `;
+      });
 
-    const cells = await Promise.all(labelHtmlPromises);
-    if (layout === 'A4_GRID_3X8') {
-      surface.innerHTML = `<div class="print-grid-a4-3x8">${cells.join('')}</div>`;
-    } else {
-      surface.innerHTML = `<div style="display:flex;flex-direction:column;gap:2mm;">${cells.join('')}</div>`;
+      const cells = await Promise.all(labelHtmlPromises);
+      if (layout === 'A4_GRID_3X8') {
+        surface.innerHTML = `<div class="print-grid-a4-3x8">${cells.join('')}</div>`;
+      } else {
+        surface.innerHTML = `<div style="display:flex;flex-direction:column;gap:2mm;">${cells.join('')}</div>`;
+      }
+
+      await db.print_jobs.add({
+        ...baseMeta(),
+        printerName: layoutMeta.label,
+        jobType: 'BARCODE',
+        referenceNo: `${expanded.length} label(s)`,
+        status: 'PRINTED',
+        previewText: `${expanded[0]?.title || 'Labels'} × ${expanded.length}`,
+      });
+
+      window.print();
+      return true;
+    } catch {
+      return false;
     }
+  };
 
-    await db.print_jobs.add({
-      ...baseMeta(),
-      printerName: layoutMeta.label,
-      jobType: 'BARCODE',
-      referenceNo: `${expanded.length} label(s)`,
-      status: 'PRINTED',
-      previewText: `${expanded[0]?.title || 'Labels'} × ${expanded.length}`,
-    });
-
-    window.print();
+  const handleQuickPrintSubmit = async () => {
+    if (!printTarget || printing) return;
+    setPrinting(true);
+    try {
+      const safeCopies = Math.min(500, Math.max(1, Math.floor(copies) || 1));
+      const ok = await executePrintLabels([{ barcode: printTarget, copies: safeCopies }], printLayout);
+      if (!ok) {
+        pushToast({ message: 'Print failed. Inventory was not changed.', tone: 'danger' });
+        return;
+      }
+      if (addToInventoryOnPrint && safeCopies > 0) {
+        const res = await addStockFromBarcodePrint({
+          savedBarcodeId: printTarget.id,
+          linkedItemId: printTarget.linkedItemId,
+          name: printTarget.title,
+          barcode: printTarget.codeValue,
+          pricePaise: printTarget.pricePaise,
+          mrpPaise: printTarget.mrpPaise,
+          skuOrTag: printTarget.skuOrTag,
+          printedCopies: safeCopies,
+        });
+        setPrintTarget((prev) => (prev ? { ...prev, linkedItemId: res.item.id } : prev));
+        pushToast({
+          message: `Added +${safeCopies} to "${res.item.name}" (Stock: ${res.item.stockQuantity})`,
+        });
+      }
+    } finally {
+      setPrinting(false);
+    }
   };
 
   const handleScanTest = (val: string) => {
@@ -481,11 +563,7 @@ export function BarcodesPage() {
                           <Button
                             variant="primary"
                             size="sm"
-                            onClick={() => {
-                              setPrintTarget(b);
-                              setPrintLayout(b.paperLayout);
-                              setCopies(1);
-                            }}
+                            onClick={() => openQuickPrint(b)}
                           >
                             <Printer size={13} /> Print
                           </Button>
@@ -807,84 +885,162 @@ export function BarcodesPage() {
             </Button>
             <Button
               variant="secondary"
-              onClick={() =>
-                printTarget && executePrintLabels([{ barcode: printTarget, copies }], printLayout)
-              }
+              disabled={printing}
+              onClick={handleQuickPrintSubmit}
+              data-testid="quick_print_thermal_btn"
             >
               Thermal Print
             </Button>
             <Button
               variant="primary"
-              onClick={() =>
-                printTarget && executePrintLabels([{ barcode: printTarget, copies }], printLayout)
-              }
+              disabled={printing}
+              onClick={handleQuickPrintSubmit}
+              data-testid="quick_print_pdf_btn"
             >
               <Printer size={14} /> Print / Save PDF
             </Button>
           </>
         }
       >
-        {printTarget && (
-          <div className="space-y-4">
-            <div className="p-3 bg-white text-black border border-[var(--border-default)] rounded-[8px] flex flex-col items-center">
-              <div className="font-semibold text-[13px] mb-1">{printTarget.title}</div>
-              <BarcodeGraphic
-                symbology={printTarget.symbology}
-                value={printTarget.codeValue}
-                height={42}
-              />
-              <div className="font-mono-code text-[11px] mt-1">{printTarget.codeValue}</div>
-            </div>
-
-            <Select
-              label="Paper Layout"
-              value={printLayout}
-              onChange={(e) => setPrintLayout(e.target.value as PaperLayout)}
-            >
-              {PAPER_LAYOUTS.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </Select>
-
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium">Copies (1–100)</span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setCopies((c) => Math.max(1, c - 1))}
-                >
-                  −
-                </Button>
-                <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={copies}
-                  onChange={(e) =>
-                    setCopies(Math.min(100, Math.max(1, parseInt(e.target.value, 10) || 1)))
-                  }
-                  className="w-16 h-8 text-center rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] tabular-nums"
+        {printTarget && (() => {
+          const matchedItem = findMatchedItemForBarcode(printTarget);
+          const safeCopies = Math.min(500, Math.max(1, Math.floor(copies) || 1));
+          return (
+            <div className="space-y-4">
+              <div className="p-3.5 bg-white text-black border border-[var(--border-subtle)] rounded-[16px] flex flex-col items-center">
+                <div className="font-semibold text-[13.5px] mb-1">{printTarget.title}</div>
+                <BarcodeGraphic
+                  symbology={printTarget.symbology}
+                  value={printTarget.codeValue}
+                  height={42}
                 />
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setCopies((c) => Math.min(100, c + 1))}
-                >
-                  +
-                </Button>
+                <div className="font-mono-code text-[11.5px] mt-1">{printTarget.codeValue}</div>
               </div>
-            </div>
 
-            {printLayout === 'A4_GRID_3X8' && (
-              <div className="text-[12px] text-[var(--text-secondary)]">
-                {Math.ceil(copies / 24)} A4 page(s) · 24 labels per sheet
+              <Select
+                label="Paper Layout"
+                value={printLayout}
+                onChange={(e) => setPrintLayout(e.target.value as PaperLayout)}
+              >
+                {PAPER_LAYOUTS.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </Select>
+
+              {/* Direct Copies Input + Stepper + Preset Pills */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                    Copies (1–500)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label="Decrease copies"
+                      onClick={() => setCopies((c) => Math.max(1, c - 1))}
+                    >
+                      −
+                    </Button>
+                    <input
+                      type="number"
+                      min={1}
+                      max={500}
+                      data-testid="quick_print_copies_input"
+                      value={copies}
+                      onChange={(e) =>
+                        setCopies(Math.min(500, Math.max(1, parseInt(e.target.value, 10) || 1)))
+                      }
+                      className="w-20 h-9 text-center font-mono-code font-bold rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] tabular-nums focus:border-[var(--primary)] focus:outline-none"
+                    />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label="Increase copies"
+                      onClick={() => setCopies((c) => Math.min(500, c + 1))}
+                    >
+                      +
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[1, 10, 24, 50, 100].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      data-testid={`copies_preset_${preset}`}
+                      onClick={() => setCopies(preset)}
+                      className={`h-8 px-3 rounded-full text-[12.5px] font-mono-code font-semibold border sng-transition cursor-pointer ${
+                        copies === preset
+                          ? 'bg-[var(--primary-soft)] border-[var(--highlight-border)] text-[var(--primary)]'
+                          : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--highlight-border)]'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
               </div>
-            )}
-          </div>
-        )}
+
+              {/* Inventory Sync Toggle Card */}
+              <label
+                data-testid="inventory_sync_toggle_card"
+                className={`flex items-start justify-between gap-3 p-3.5 rounded-[16px] border cursor-pointer sng-transition ${
+                  addToInventoryOnPrint
+                    ? 'bg-[var(--growth-green-soft)]/50 border-[var(--growth-green)]/40'
+                    : 'bg-[var(--bg-muted)]/60 border-[var(--border-subtle)]'
+                }`}
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div
+                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                      addToInventoryOnPrint
+                        ? 'bg-[var(--growth-green-soft)] text-[var(--growth-green)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    <PackagePlus size={17} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[13.5px] font-bold text-[var(--text-primary)]">
+                      Add {safeCopies} to inventory
+                    </div>
+                    <div
+                      data-testid="inventory_sync_preview"
+                      className={`text-[12.5px] font-mono-code tabular-nums mt-0.5 ${
+                        addToInventoryOnPrint
+                          ? 'text-[var(--growth-green)] font-semibold'
+                          : 'text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {matchedItem
+                        ? `Stock: ${matchedItem.stockQuantity} → ${
+                            matchedItem.stockQuantity + safeCopies
+                          } ${matchedItem.unit || 'pcs'} (+${safeCopies})`
+                        : `Creates "${printTarget.title}" with +${safeCopies} pcs`}
+                    </div>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  data-testid="inventory_sync_checkbox"
+                  checked={addToInventoryOnPrint}
+                  onChange={(e) => setAddToInventoryOnPrint(e.target.checked)}
+                  className="w-5 h-5 mt-1 accent-[var(--growth-green)] cursor-pointer shrink-0"
+                />
+              </label>
+
+              {printLayout === 'A4_GRID_3X8' && (
+                <div className="text-[12px] text-[var(--text-secondary)]">
+                  {Math.ceil(safeCopies / 24)} A4 page(s) · 24 labels per sheet
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </Modal>
 
       {/* Batch Print Queue Drawer */}

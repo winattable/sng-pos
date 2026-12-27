@@ -1,8 +1,19 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, baseMeta, ensureInitialized } from '../../db/database';
-import { adjustItemStock, completeBill, loadDemoSample, voidBill } from '../../db/repositories';
-import { computeItemStockValuePaise, isLowStockItem } from '../inventory';
+import {
+  addStockFromBarcodePrint,
+  adjustItemStock,
+  completeBill,
+  ensureItemForBarcode,
+  loadDemoSample,
+  voidBill,
+} from '../../db/repositories';
+import {
+  computeItemStockValuePaise,
+  isLowStockItem,
+  isStockableBarcodePurpose,
+} from '../inventory';
 import type { Item } from '../../db/types';
 
 async function seedTestItem(overrides: Partial<Item> = {}): Promise<Item> {
@@ -155,5 +166,103 @@ describe('SNG POS Inventory & Auto Stock Deduction', () => {
     const restCatalog = await db.items.toArray();
     expect(restCatalog.some((i) => i.name.includes('Masala Dosa'))).toBe(true);
     expect(restCatalog.some((i) => i.name.includes('22K Gold'))).toBe(false);
+  });
+
+  it('6. Barcode-to-Inventory: creating a stockable "Blue Shirt" barcode creates 1 item with 0 stock & links it', async () => {
+    expect(isStockableBarcodePurpose('PRODUCT_ITEM')).toBe(true);
+    expect(isStockableBarcodePurpose('BATCH_EXPIRY')).toBe(true);
+    expect(isStockableBarcodePurpose('SIZE_COLOUR_TAG')).toBe(true);
+    expect(isStockableBarcodePurpose('JEWELLERY_PIECE')).toBe(true);
+
+    const ensured = await ensureItemForBarcode({
+      name: 'Blue Shirt',
+      barcode: 'PRD-BLUE-001',
+      pricePaise: 79900,
+      mrpPaise: 99900,
+      skuOrTag: 'SHIRT-BLU-L',
+    });
+
+    expect(ensured.created).toBe(true);
+    expect(ensured.item.name).toBe('Blue Shirt');
+    expect(ensured.item.categoryName).toBe('General');
+    expect(ensured.item.stockQuantity).toBe(0);
+    expect(ensured.item.barcode).toBe('PRD-BLUE-001');
+    expect(ensured.item.sku).toBe('SHIRT-BLU-L');
+
+    // Re-calling with same barcode links existing item without creating a duplicate
+    const second = await ensureItemForBarcode({
+      name: 'Blue Shirt',
+      barcode: 'PRD-BLUE-001',
+      pricePaise: 79900,
+    });
+    expect(second.created).toBe(false);
+    expect(second.item.id).toBe(ensured.item.id);
+    expect((await db.items.toArray()).filter((i) => i.barcode === 'PRD-BLUE-001')).toHaveLength(1);
+  });
+
+  it('7. Barcode-to-Inventory: printing 100 then 50 copies accumulates on the same item to 150 with BARCODE_PRINT movements', async () => {
+    const savedBc = {
+      ...baseMeta(),
+      purpose: 'PRODUCT_ITEM' as const,
+      symbology: 'CODE_128' as const,
+      codeValue: 'PRD-BLUE-100',
+      title: 'Blue Shirt',
+      skuOrTag: 'BLU-100',
+      extraLine: '',
+      pricePaise: 79900,
+      mrpPaise: 99900,
+      paperLayout: 'ROLL_50X25MM' as const,
+      showShopName: true,
+      showPrice: true,
+      showMrp: true,
+      showCodeText: true,
+      showPurposeBadge: true,
+    };
+    await db.saved_barcodes.add(savedBc);
+
+    // First print: 100 copies
+    const first = await addStockFromBarcodePrint({
+      savedBarcodeId: savedBc.id,
+      name: savedBc.title,
+      barcode: savedBc.codeValue,
+      pricePaise: savedBc.pricePaise,
+      mrpPaise: savedBc.mrpPaise,
+      skuOrTag: savedBc.skuOrTag,
+      printedCopies: 100,
+    });
+
+    expect(first.item.stockQuantity).toBe(100);
+    const updatedBc = await db.saved_barcodes.get(savedBc.id);
+    expect(updatedBc?.linkedItemId).toBe(first.item.id);
+
+    // Second print: 50 more copies
+    const second = await addStockFromBarcodePrint({
+      savedBarcodeId: savedBc.id,
+      linkedItemId: updatedBc?.linkedItemId,
+      name: savedBc.title,
+      barcode: savedBc.codeValue,
+      pricePaise: savedBc.pricePaise,
+      printedCopies: 50,
+    });
+
+    expect(second.item.id).toBe(first.item.id);
+    expect(second.item.stockQuantity).toBe(150);
+    expect((await db.items.toArray()).filter((i) => i.barcode === 'PRD-BLUE-100')).toHaveLength(1);
+
+    const moves = await db.stock_movements.where('itemId').equals(first.item.id).toArray();
+    expect(moves).toHaveLength(2);
+    expect(moves[0].movementType).toBe('BARCODE_PRINT');
+    expect(moves[0].quantityDelta).toBe(100);
+    expect(moves[0].reason).toBe('Printed 100 barcode labels');
+    expect(moves[1].movementType).toBe('BARCODE_PRINT');
+    expect(moves[1].quantityDelta).toBe(50);
+    expect(moves[1].reason).toBe('Printed 50 barcode labels');
+  });
+
+  it('8. Barcode-to-Inventory: non-stockable purposes default OFF and never auto-create', () => {
+    expect(isStockableBarcodePurpose('MEMBER_QR_ID')).toBe(false);
+    expect(isStockableBarcodePurpose('SHELF_BIN')).toBe(false);
+    expect(isStockableBarcodePurpose('SHELF_BIN_LABEL')).toBe(false);
+    expect(isStockableBarcodePurpose('CUSTOM')).toBe(false);
   });
 });

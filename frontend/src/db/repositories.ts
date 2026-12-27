@@ -561,6 +561,149 @@ export async function voidBill(billId: string, reason: string, restoreStock: boo
 }
 
 /**
+ * Ensure an Inventory item exists for a barcode.
+ * 1. If linkedItemId matches an existing item, updates its barcode if non-empty & changed.
+ * 2. Else if an active item already has the exact same trimmed barcode, links & returns it (no duplicates).
+ * 3. Else creates a new item in category "General" with stockQuantity = 0.
+ */
+export async function ensureItemForBarcode(params: {
+  linkedItemId?: string;
+  name: string;
+  barcode: string;
+  pricePaise: number;
+  mrpPaise?: number;
+  skuOrTag?: string;
+  unit?: string;
+}): Promise<{ item: T.Item; created: boolean }> {
+  const trimmedBarcode = params.barcode.trim();
+  const cleanName = params.name.trim() || 'Unnamed Item';
+  const unit = params.unit?.trim() || 'pcs';
+  const ts = nowMs();
+
+  return db.transaction('rw', [db.items, db.categories], async () => {
+    if (params.linkedItemId) {
+      const existingById = await db.items.get(params.linkedItemId);
+      if (existingById) {
+        if (trimmedBarcode && existingById.barcode !== trimmedBarcode) {
+          await db.items.update(existingById.id, { barcode: trimmedBarcode, updatedAt: ts });
+          return { item: { ...existingById, barcode: trimmedBarcode, updatedAt: ts }, created: false };
+        }
+        return { item: existingById, created: false };
+      }
+    }
+
+    if (trimmedBarcode) {
+      const activeItems = await db.items.filter((it) => it.isAvailable !== false).toArray();
+      const matched = activeItems.find((it) => it.barcode.trim() === trimmedBarcode);
+      if (matched) {
+        return { item: matched, created: false };
+      }
+    }
+
+    // Ensure "General" category exists
+    const allCats = await db.categories.toArray();
+    let generalCat = allCats.find((c) => c.name.trim().toLowerCase() === 'general');
+    if (!generalCat) {
+      generalCat = {
+        ...baseMeta(),
+        name: 'General',
+        sortOrder: allCats.length,
+        isActive: true,
+      };
+      await db.categories.add(generalCat);
+    }
+
+    const newItem: T.Item = {
+      ...baseMeta(),
+      name: cleanName,
+      categoryId: generalCat.id,
+      categoryName: generalCat.name,
+      salePricePaise: Math.max(0, params.pricePaise || 0),
+      mrpPaise: Math.max(0, params.mrpPaise || params.pricePaise || 0),
+      costPricePaise: 0,
+      priceIncludesGst: true,
+      gstRateBps: 500,
+      hsnCode: '',
+      sku: params.skuOrTag?.trim() || '',
+      barcode: trimmedBarcode,
+      unit,
+      stockQuantity: 0,
+      lowStockAlert: 5,
+      dietaryType: 'NONE',
+      isFavourite: false,
+      isAvailable: true,
+    };
+    await db.items.add(newItem);
+    return { item: newItem, created: true };
+  });
+}
+
+/**
+ * Atomic stock addition when barcode labels are printed.
+ * Calls ensureItemForBarcode first, increments stock by printedCopies,
+ * logs a BARCODE_PRINT stock movement, and persists linkedItemId on the saved barcode.
+ */
+export async function addStockFromBarcodePrint(params: {
+  savedBarcodeId?: string;
+  linkedItemId?: string;
+  name: string;
+  barcode: string;
+  pricePaise: number;
+  mrpPaise?: number;
+  skuOrTag?: string;
+  unit?: string;
+  printedCopies: number;
+}): Promise<{ item: T.Item; created: boolean; addedQty: number }> {
+  const copies = Math.max(0, Math.floor(params.printedCopies || 0));
+  const trimmedBarcode = params.barcode.trim();
+
+  return db.transaction(
+    'rw',
+    [db.items, db.categories, db.stock_movements, db.saved_barcodes],
+    async () => {
+      const { item, created } = await ensureItemForBarcode({
+        linkedItemId: params.linkedItemId,
+        name: params.name,
+        barcode: trimmedBarcode,
+        pricePaise: params.pricePaise,
+        mrpPaise: params.mrpPaise,
+        skuOrTag: params.skuOrTag,
+        unit: params.unit,
+      });
+
+      const ts = nowMs();
+      let updatedItem = item;
+
+      if (copies > 0) {
+        const nextQty = Number((item.stockQuantity + copies).toFixed(3));
+        await db.items.update(item.id, { stockQuantity: nextQty, updatedAt: ts });
+        updatedItem = { ...item, stockQuantity: nextQty, updatedAt: ts };
+
+        await db.stock_movements.add({
+          ...baseMeta(),
+          itemId: item.id,
+          itemName: item.name,
+          movementType: 'BARCODE_PRINT',
+          quantityDelta: copies,
+          balanceAfter: nextQty,
+          referenceId: trimmedBarcode,
+          reason: `Printed ${copies} barcode ${copies === 1 ? 'label' : 'labels'}`,
+        });
+      }
+
+      if (params.savedBarcodeId) {
+        await db.saved_barcodes.update(params.savedBarcodeId, {
+          linkedItemId: updatedItem.id,
+          updatedAt: ts,
+        });
+      }
+
+      return { item: updatedItem, created, addedQty: copies };
+    }
+  );
+}
+
+/**
  * Atomic Manual Stock Adjustment (+ Add / - Deduct / = Set Exact).
  */
 export async function adjustItemStock(params: {

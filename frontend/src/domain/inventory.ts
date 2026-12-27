@@ -1,6 +1,26 @@
 import type { Item, StockMovementType } from '../db/types';
+import type { BarcodePurpose } from './barcode';
 
 export type StockAdjustMode = 'ADD' | 'DEDUCT' | 'SET';
+
+const STOCKABLE_BARCODE_PURPOSES = new Set<string>([
+  'PRODUCT_ITEM',
+  'BATCH_EXPIRY',
+  'SIZE_COLOUR_TAG',
+  'SIZE_COLOUR_VARIANT',
+  'JEWELLERY_PIECE',
+  'JEWELLERY_TAG',
+]);
+
+/**
+ * Stockable barcode purposes auto-create an Inventory item on save
+ * and default the "Add copies to inventory" toggle ON during printing.
+ * Non-stockable purposes (MEMBER_QR_ID, SHELF_BIN / SHELF_BIN_LABEL, CUSTOM)
+ * never auto-create items and default the toggle OFF.
+ */
+export function isStockableBarcodePurpose(purpose: BarcodePurpose | string): boolean {
+  return STOCKABLE_BARCODE_PURPOSES.has(purpose);
+}
 
 export function isLowStockItem(item: Pick<Item, 'lowStockAlert' | 'stockQuantity' | 'isAvailable'>): boolean {
   return item.isAvailable && item.lowStockAlert > 0 && item.stockQuantity <= item.lowStockAlert;

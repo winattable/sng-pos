@@ -262,6 +262,7 @@ export type StockMovementType =
   | 'SALE_RETURN'
   | 'PURCHASE'
   | 'PURCHASE_RETURN'
+  | 'BARCODE_PRINT'
   | 'ADJUST_ADD'
   | 'ADJUST_REMOVE'
   | 'STOCK_COUNT'

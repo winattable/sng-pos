@@ -40,7 +40,7 @@ import {
 
 function movementBadgeTone(type: StockMovementType): 'positive' | 'danger' | 'warning' | 'accent' | 'neutral' {
   if (type === 'SALE' || type === 'PURCHASE_RETURN' || type === 'ADJUST_REMOVE' || type === 'ADJUST_OUT') return 'danger';
-  if (type === 'PURCHASE' || type === 'CANCEL' || type === 'SALE_RETURN' || type === 'ADJUST_ADD' || type === 'ADJUST_IN' || type === 'VOID_RESTORE') return 'positive';
+  if (type === 'PURCHASE' || type === 'CANCEL' || type === 'SALE_RETURN' || type === 'BARCODE_PRINT' || type === 'ADJUST_ADD' || type === 'ADJUST_IN' || type === 'VOID_RESTORE') return 'positive';
   if (type === 'STOCK_COUNT' || type === 'SET_EXACT') return 'accent';
   return 'neutral';
 }
@@ -52,6 +52,7 @@ function movementLabel(type: StockMovementType): string {
     SALE_RETURN: 'Sale Return',
     PURCHASE: 'Purchase',
     PURCHASE_RETURN: 'Purchase Return',
+    BARCODE_PRINT: 'Barcode Print',
     ADJUST_ADD: 'Manual Add',
     ADJUST_REMOVE: 'Manual Deduct',
     STOCK_COUNT: 'Exact Count',
@@ -399,6 +400,7 @@ export function InventoryPage() {
               <option value="PURCHASE">Purchase</option>
               <option value="SALE_RETURN">Sale Return</option>
               <option value="PURCHASE_RETURN">Purchase Return</option>
+              <option value="BARCODE_PRINT">Barcode Print</option>
               <option value="ADJUST_ADD">Manual Add</option>
               <option value="ADJUST_REMOVE">Manual Deduct</option>
               <option value="STOCK_COUNT">Exact Count</option>
