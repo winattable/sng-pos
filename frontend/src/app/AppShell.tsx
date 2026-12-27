@@ -300,7 +300,6 @@ export function AppShell() {
           { label: 'Visual Fashion POS', to: '/fashion/catalogue', icon: <Receipt size={16} />, visible: staffVis.canBill },
           { label: 'Purchase Stock-In', to: '/transactions/purchase', icon: <ShoppingBag size={16} />, visible: staffVis.canViewSuppliers },
           { label: 'Returns & Exchanges', to: '/transactions/sale-return', icon: <RotateCcw size={16} />, visible: staffVis.canBill },
-          { label: 'Loyalty & Discounts', to: '/settings/loyalty', icon: <Gift size={16} />, visible: staffVis.canManageSettings },
           { label: 'Fashion Reports', to: '/reports', icon: <BarChart3 size={16} />, visible: staffVis.canViewReports },
           { label: 'Fashion Settings', to: '/settings/industry-config', icon: <Sliders size={16} />, visible: staffVis.canManageSettings },
         ]
