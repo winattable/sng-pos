@@ -267,6 +267,7 @@ export function BarcodesPage() {
 
   const deleteBarcode = async (b: SavedBarcode) => {
     await db.saved_barcodes.delete(b.id);
+    setBatchQueue((prev) => prev.filter((x) => x.barcode.id !== b.id));
     pushToast({
       message: `Deleted "${b.title}"`,
       undoLabel: 'Undo',

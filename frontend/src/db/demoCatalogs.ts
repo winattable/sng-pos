@@ -16,6 +16,7 @@ export interface DemoItemSeed {
   lowStockAlert: number;
   dietaryType?: DietaryType;
   isFavourite?: boolean;
+  photoDataUrl?: string;
 }
 
 export interface BusinessDemoCatalog {
@@ -127,14 +128,16 @@ export const BUSINESS_DEMO_CATALOGS: Record<BusinessTypeCode, BusinessDemoCatalo
     categories: ['Shirts', 'T-Shirts & Polos', 'Jeans & Bottoms', 'Footwear & Jackets'],
     shelfBarcodeTitle: 'Rack A · Casual Shirts (M–XL)',
     items: [
-      { name: 'Checked Casual Shirt (M)', category: 'Shirts', salePricePaise: 79900, mrpPaise: 99900, costPricePaise: 48000, gstRateBps: 500, hsnCode: '6205', sku: 'FSH-101-M', barcode: 'VAR-202601', unit: 'pcs', stockQuantity: 18, lowStockAlert: 5, isFavourite: true },
-      { name: 'Executive Formal Shirt (L)', category: 'Shirts', salePricePaise: 109900, mrpPaise: 139900, costPricePaise: 68000, gstRateBps: 1200, hsnCode: '6205', sku: 'FSH-102-L', barcode: 'VAR-202602', unit: 'pcs', stockQuantity: 16, lowStockAlert: 5, isFavourite: true },
-      { name: 'Essential Crew T-Shirt (L)', category: 'T-Shirts & Polos', salePricePaise: 49900, mrpPaise: 59900, costPricePaise: 28000, gstRateBps: 500, hsnCode: '6109', sku: 'FSH-103-L', barcode: 'VAR-202603', unit: 'pcs', stockQuantity: 26, lowStockAlert: 6, isFavourite: true },
-      { name: 'Pique Polo T-Shirt (M)', category: 'T-Shirts & Polos', salePricePaise: 89900, mrpPaise: 109900, costPricePaise: 52000, gstRateBps: 500, hsnCode: '6105', sku: 'FSH-104-M', barcode: 'VAR-202604', unit: 'pcs', stockQuantity: 20, lowStockAlert: 5 },
-      { name: 'Slim Tapered Jeans (32)', category: 'Jeans & Bottoms', salePricePaise: 149900, mrpPaise: 189900, costPricePaise: 92000, gstRateBps: 1200, hsnCode: '6203', sku: 'FSH-105-32', barcode: 'VAR-202605', unit: 'pcs', stockQuantity: 14, lowStockAlert: 4, isFavourite: true },
-      { name: 'Athletic Track Suit (L)', category: 'Jeans & Bottoms', salePricePaise: 179900, mrpPaise: 219900, costPricePaise: 112000, gstRateBps: 1200, hsnCode: '6112', sku: 'FSH-106-L', barcode: 'VAR-202606', unit: 'pcs', stockQuantity: 11, lowStockAlert: 4 },
-      { name: 'Biker Leather Jacket (L)', category: 'Footwear & Jackets', salePricePaise: 199900, mrpPaise: 249900, costPricePaise: 128000, gstRateBps: 1200, hsnCode: '6201', sku: 'FSH-107-L', barcode: 'VAR-202607', unit: 'pcs', stockQuantity: 4, lowStockAlert: 5 },
-      { name: 'Classic Court Shoes (UK 8)', category: 'Footwear & Jackets', salePricePaise: 249900, mrpPaise: 299900, costPricePaise: 162000, gstRateBps: 1200, hsnCode: '6404', sku: 'FSH-108-8', barcode: 'VAR-202608', unit: 'pcs', stockQuantity: 10, lowStockAlert: 3 },
+      { name: 'Checked Casual Shirt (M)', category: 'Shirts', salePricePaise: 79900, mrpPaise: 99900, costPricePaise: 48000, gstRateBps: 500, hsnCode: '6205', sku: 'FSH-101-M', barcode: 'VAR-202601', unit: 'pcs', stockQuantity: 18, lowStockAlert: 5, isFavourite: true, photoDataUrl: 'shirt-plaid.jpg' },
+      { name: 'Executive Formal Shirt (L)', category: 'Shirts', salePricePaise: 109900, mrpPaise: 139900, costPricePaise: 68000, gstRateBps: 1200, hsnCode: '6205', sku: 'FSH-102-L', barcode: 'VAR-202602', unit: 'pcs', stockQuantity: 16, lowStockAlert: 5, isFavourite: true, photoDataUrl: 'shirt-formal.jpg' },
+      { name: 'Essential Crew T-Shirt (L)', category: 'T-Shirts & Polos', salePricePaise: 49900, mrpPaise: 59900, costPricePaise: 28000, gstRateBps: 500, hsnCode: '6109', sku: 'FSH-103-L', barcode: 'VAR-202603', unit: 'pcs', stockQuantity: 26, lowStockAlert: 6, isFavourite: true, photoDataUrl: 'tshirt-white.jpg' },
+      { name: 'Pique Polo T-Shirt (M)', category: 'T-Shirts & Polos', salePricePaise: 89900, mrpPaise: 109900, costPricePaise: 52000, gstRateBps: 500, hsnCode: '6105', sku: 'FSH-104-M', barcode: 'VAR-202604', unit: 'pcs', stockQuantity: 20, lowStockAlert: 5, photoDataUrl: 'polo.jpg' },
+      { name: 'Slim Tapered Jeans (32)', category: 'Jeans & Bottoms', salePricePaise: 149900, mrpPaise: 189900, costPricePaise: 92000, gstRateBps: 1200, hsnCode: '6203', sku: 'FSH-105-32', barcode: 'VAR-202605', unit: 'pcs', stockQuantity: 14, lowStockAlert: 4, isFavourite: true, photoDataUrl: 'jeans-blue.jpg' },
+      { name: 'Athletic Track Suit (L)', category: 'Jeans & Bottoms', salePricePaise: 179900, mrpPaise: 219900, costPricePaise: 112000, gstRateBps: 1200, hsnCode: '6112', sku: 'FSH-106-L', barcode: 'VAR-202606', unit: 'pcs', stockQuantity: 11, lowStockAlert: 4, photoDataUrl: 'tracksuit.jpg' },
+      { name: 'Biker Leather Jacket (L)', category: 'Footwear & Jackets', salePricePaise: 199900, mrpPaise: 249900, costPricePaise: 128000, gstRateBps: 1200, hsnCode: '6201', sku: 'FSH-107-L', barcode: 'VAR-202607', unit: 'pcs', stockQuantity: 4, lowStockAlert: 5, photoDataUrl: 'jacket-leather.jpg' },
+      { name: 'Classic Court Shoes (UK 8)', category: 'Footwear & Jackets', salePricePaise: 249900, mrpPaise: 299900, costPricePaise: 162000, gstRateBps: 1200, hsnCode: '6404', sku: 'FSH-108-8', barcode: 'VAR-202608', unit: 'pcs', stockQuantity: 10, lowStockAlert: 3, photoDataUrl: 'shoes-casual.jpg' },
+      { name: 'Leather Strap Sandal (UK 9)', category: 'Footwear & Jackets', salePricePaise: 69900, mrpPaise: 89900, costPricePaise: 42000, gstRateBps: 500, hsnCode: '6405', sku: 'FSH-109-9', barcode: 'VAR-202609', unit: 'pcs', stockQuantity: 15, lowStockAlert: 4, photoDataUrl: 'sandals.jpg' },
+      { name: 'Fleece Crew Sweatshirt (M)', category: 'T-Shirts & Polos', salePricePaise: 119900, mrpPaise: 149900, costPricePaise: 72000, gstRateBps: 1200, hsnCode: '6110', sku: 'FSH-110-M', barcode: 'VAR-202610', unit: 'pcs', stockQuantity: 13, lowStockAlert: 4, photoDataUrl: 'sweatshirt.jpg' },
     ],
   },
 

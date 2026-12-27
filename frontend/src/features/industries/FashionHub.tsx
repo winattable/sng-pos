@@ -19,7 +19,7 @@ import {
   Sparkles,
   User as UserIcon,
 } from 'lucide-react';
-import { db, baseMeta } from '../../db/database';
+import { db, baseMeta, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill } from '../../db/repositories';
 import type { FashionVariant, PaymentMode } from '../../db/types';
 import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
@@ -100,6 +100,7 @@ export function FashionHub() {
   const activeUserId = useUiStore((s) => s.activeUserId);
   const pushToast = useUiStore((s) => s.pushToast);
 
+  const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
   const variants = useLiveQuery(() => db.fashion_variants.toArray()) || [];
   const taxRules = useLiveQuery(() => db.garment_tax_rules.toArray()) || [];
   const alterations = useLiveQuery(() => db.fashion_alteration_jobs.toArray()) || [];
@@ -211,21 +212,28 @@ export function FashionHub() {
   };
 
   // Indian Garment GST: 5% up to ₹1,000 per piece, 12% above ₹1,000
+  const priceIncludesGst = shop?.defaultTaxInclusive ?? true;
   const cartSummary = useMemo(() => {
     let subtotalPaise = 0;
     let gstPaise = 0;
+    let totalPaise = 0;
     for (const c of cart) {
-      const lineSub = c.variant.salePaise * c.quantity;
+      const lineAmt = c.variant.salePaise * c.quantity;
       const bps = c.variant.salePaise <= 100000 ? 500 : 1200;
-      subtotalPaise += lineSub;
-      gstPaise += Math.floor((lineSub * bps) / 10000);
+      if (priceIncludesGst) {
+        const taxable = Math.round((lineAmt * 10000) / (10000 + bps));
+        subtotalPaise += taxable;
+        gstPaise += lineAmt - taxable;
+        totalPaise += lineAmt;
+      } else {
+        const gst = Math.floor((lineAmt * bps) / 10000);
+        subtotalPaise += lineAmt;
+        gstPaise += gst;
+        totalPaise += lineAmt + gst;
+      }
     }
-    return {
-      subtotalPaise,
-      gstPaise,
-      totalPaise: subtotalPaise + gstPaise,
-    };
-  }, [cart]);
+    return { subtotalPaise, gstPaise, totalPaise };
+  }, [cart, priceIncludesGst]);
 
   const handlePayNow = async () => {
     if (cart.length === 0) return;
@@ -244,7 +252,7 @@ export function FashionHub() {
           mrpPaise: c.variant.mrpPaise,
           discountPaise: 0,
           gstRateBps: c.variant.salePaise <= 100000 ? 500 : 1200,
-          priceIncludesGst: false,
+          priceIncludesGst,
         })),
         billDiscountPaise: 0,
         isInterState: false,

@@ -107,6 +107,8 @@ function SidebarAccordion({
         data-testid={`sidebar_group_${id}`}
         onClick={onToggle}
         aria-expanded={open}
+        aria-label={label}
+        title={label}
         className={`w-full flex items-center justify-between gap-2 px-3.5 min-h-[44px] rounded-[14px] text-[14px] sng-transition cursor-pointer border ${
           hasActiveChild && !open
             ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold border-[var(--highlight-border)]'
@@ -284,33 +286,38 @@ export function AppShell() {
         : 'text-[var(--text-secondary)] font-semibold hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] border border-transparent'
     }`;
 
-  // Build Active Business Dropdown Items dynamically
-  const businessItems: SubItem[] =
+  // Build Active Business Dropdown Items dynamically (respecting StaffVisibility)
+  const rawBusinessItems: Array<SubItem & { visible?: boolean }> =
     bizMeta.code === 'RESTAURANT'
       ? [
-          { label: 'Tables', to: '/tables', icon: <UtensilsCrossed size={16} /> },
-          { label: 'Kitchen (KDS)', to: '/kitchen', icon: <ChefHat size={16} /> },
-          { label: 'Menu Items', to: '/items', icon: <Package size={16} /> },
-          { label: 'Restaurant Settings', to: '/settings/industry-config', icon: <Sliders size={16} /> },
+          { label: 'Tables', to: '/tables', icon: <UtensilsCrossed size={16} />, visible: true },
+          { label: 'Kitchen (KDS)', to: '/kitchen', icon: <ChefHat size={16} />, visible: true },
+          { label: 'Menu Items', to: '/items', icon: <Package size={16} />, visible: staffVis.canViewInventory },
+          { label: 'Restaurant Settings', to: '/settings/industry-config', icon: <Sliders size={16} />, visible: staffVis.canManageSettings },
         ]
       : bizMeta.code === 'FASHION_RETAIL'
       ? [
-          { label: 'Visual Fashion POS', to: '/fashion/catalogue', icon: <Receipt size={16} /> },
-          { label: 'Purchase Stock-In', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
-          { label: 'Returns & Exchanges', to: '/transactions/sale-return', icon: <RotateCcw size={16} /> },
-          { label: 'Loyalty & Discounts', to: '/settings/loyalty', icon: <Gift size={16} /> },
-          { label: 'Fashion Reports', to: '/reports', icon: <BarChart3 size={16} /> },
-          { label: 'Fashion Settings', to: '/settings/industry-config', icon: <Sliders size={16} /> },
+          { label: 'Visual Fashion POS', to: '/fashion/catalogue', icon: <Receipt size={16} />, visible: staffVis.canBill },
+          { label: 'Purchase Stock-In', to: '/transactions/purchase', icon: <ShoppingBag size={16} />, visible: staffVis.canViewSuppliers },
+          { label: 'Returns & Exchanges', to: '/transactions/sale-return', icon: <RotateCcw size={16} />, visible: staffVis.canBill },
+          { label: 'Loyalty & Discounts', to: '/settings/loyalty', icon: <Gift size={16} />, visible: staffVis.canManageSettings },
+          { label: 'Fashion Reports', to: '/reports', icon: <BarChart3 size={16} />, visible: staffVis.canViewReports },
+          { label: 'Fashion Settings', to: '/settings/industry-config', icon: <Sliders size={16} />, visible: staffVis.canManageSettings },
         ]
       : [
           ...bizMeta.hubTabs.map((ht, i) => ({
             label: ht.label,
             to: `${bizMeta.hubRoute}?tab=${i}`,
             icon: <Layers size={16} />,
+            visible: ht.label.toLowerCase().includes('report') ? staffVis.canViewReports : true,
           })),
-          { label: 'Suppliers & Purchase', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
-          { label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} /> },
+          { label: 'Suppliers & Purchase', to: '/transactions/purchase', icon: <ShoppingBag size={16} />, visible: staffVis.canViewSuppliers },
+          { label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} />, visible: staffVis.canManageSettings },
         ];
+
+  const businessItems: SubItem[] = rawBusinessItems
+    .filter((it) => it.visible !== false)
+    .map(({ visible: _v, ...rest }) => rest);
 
   const transactionItems: SubItem[] = [
     ...(staffVis.canBill
@@ -421,12 +428,14 @@ export function AppShell() {
                   {shop.phone}
                 </div>
               )}
-              <button
-                onClick={() => navigate('/settings/profile')}
-                className="text-[12px] font-semibold text-[var(--primary)] hover:underline mt-0.5 cursor-pointer"
-              >
-                View Profile
-              </button>
+              {staffVis.canManageSettings && (
+                <button
+                  onClick={() => navigate('/settings/profile')}
+                  className="text-[12px] font-semibold text-[var(--primary)] hover:underline mt-0.5 cursor-pointer"
+                >
+                  View Profile
+                </button>
+              )}
             </div>
           </div>
 
@@ -455,15 +464,17 @@ export function AppShell() {
           <div className="border-t border-[var(--border-subtle)] my-2" />
 
           {/* 3. Active Business Dropdown */}
-          <SidebarAccordion
-            id="business"
-            label={bizMeta.shortName}
-            icon={<Store size={18} strokeWidth={1.75} />}
-            open={Boolean(openGroups.business)}
-            onToggle={() => toggleGroup('business')}
-            items={businessItems}
-            currentPath={location.pathname}
-          />
+          {businessItems.length > 0 && (
+            <SidebarAccordion
+              id="business"
+              label={bizMeta.shortName}
+              icon={<Store size={18} strokeWidth={1.75} />}
+              open={Boolean(openGroups.business)}
+              onToggle={() => toggleGroup('business')}
+              items={businessItems}
+              currentPath={location.pathname}
+            />
+          )}
 
           {/* 4. Transactions Dropdown */}
           {transactionItems.length > 0 && (
@@ -631,28 +642,34 @@ export function AppShell() {
           </button>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigate('/printers')}
-              aria-label="Printers"
-              className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
-            >
-              <Printer size={17} strokeWidth={1.75} />
-            </button>
-            <button
-              onClick={() => navigate('/settings')}
-              aria-label="Settings overview"
-              className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
-            >
-              <Settings size={17} strokeWidth={1.75} />
-            </button>
-            <button
-              onClick={() => navigate('/new-bill')}
-              data-testid="topbar_new_bill_btn"
-              className="h-10 px-4 rounded-[16px] bg-[var(--primary)] hover:bg-[var(--primary-deep)] text-white text-[13.5px] font-bold inline-flex items-center gap-1.5 shadow-[0_4px_14px_rgba(21,96,224,0.25)] sng-transition sng-press cursor-pointer"
-            >
-              <Plus size={16} strokeWidth={2.2} />
-              <span>{t('newBill')}</span>
-            </button>
+            {staffVis.canManageSettings && (
+              <>
+                <button
+                  onClick={() => navigate('/printers')}
+                  aria-label="Printers"
+                  className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
+                >
+                  <Printer size={17} strokeWidth={1.75} />
+                </button>
+                <button
+                  onClick={() => navigate('/settings')}
+                  aria-label="Settings overview"
+                  className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
+                >
+                  <Settings size={17} strokeWidth={1.75} />
+                </button>
+              </>
+            )}
+            {staffVis.canBill && (
+              <button
+                onClick={() => navigate('/new-bill')}
+                data-testid="topbar_new_bill_btn"
+                className="h-10 px-4 rounded-[16px] bg-[var(--primary)] hover:bg-[var(--primary-deep)] text-white text-[13.5px] font-bold inline-flex items-center gap-1.5 shadow-[0_4px_14px_rgba(21,96,224,0.25)] sng-transition sng-press cursor-pointer"
+              >
+                <Plus size={16} strokeWidth={2.2} />
+                <span>{t('newBill')}</span>
+              </button>
+            )}
           </div>
         </header>
 

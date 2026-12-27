@@ -466,6 +466,22 @@ export function BillingPage() {
                   className="sng-card p-3.5 hover:border-[var(--primary)] text-left flex flex-col justify-between min-h-[104px] sng-transition sng-press cursor-pointer"
                 >
                   <div>
+                    {it.photoDataUrl && (
+                      <div className="w-full aspect-[4/3] rounded-[12px] bg-[#F8FAFC] overflow-hidden mb-2 border border-[var(--border-subtle)]/60">
+                        <img
+                          src={
+                            it.photoDataUrl.startsWith('http') ||
+                            it.photoDataUrl.startsWith('data:') ||
+                            it.photoDataUrl.startsWith('/')
+                              ? it.photoDataUrl
+                              : `${import.meta.env.BASE_URL || '/'}images/clothes/${it.photoDataUrl}`
+                          }
+                          alt={it.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
                     <div className="text-[14px] font-semibold text-[var(--text-primary)] line-clamp-2 leading-snug">
                       {it.name}
                     </div>

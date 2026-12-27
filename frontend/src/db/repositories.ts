@@ -973,6 +973,7 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
         dietaryType: seed.dietaryType || 'NONE',
         isFavourite: Boolean(seed.isFavourite),
         isAvailable: true,
+        photoDataUrl: seed.photoDataUrl,
       }));
       await db.items.bulkPut(demoItems);
 

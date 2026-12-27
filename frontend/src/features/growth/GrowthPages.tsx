@@ -114,7 +114,7 @@ export function GreetingsPage() {
               className="p-3 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[14px] focus:border-[var(--primary)] focus:outline-none"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={downloadPng}>
               <Download size={15} /> Download PNG
             </Button>

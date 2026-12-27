@@ -38,7 +38,10 @@ export function GymHub() {
   const pushToast = useUiStore((s) => s.pushToast);
   const tab = Number(params.get('tab') || 0);
 
-  const members = useLiveQuery(() => db.gym_members.orderBy('createdAt').reverse().toArray()) || [];
+  const members =
+    useLiveQuery(() =>
+      db.gym_members.toArray().then((rows) => rows.sort((a, b) => b.createdAt - a.createdAt))
+    ) || [];
   const plans = useLiveQuery(() => db.gym_plans.toArray()) || [];
   const attendance = useLiveQuery(() => db.gym_attendance.orderBy('checkInMillis').reverse().toArray()) || [];
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Plus, Printer, Ban, ArrowRightLeft, FileText } from 'lucide-react';
@@ -29,6 +29,9 @@ export function TransactionsPage() {
   const [range, setRange] = useState<'TODAY' | 'MONTH' | 'ALL'>('ALL');
   const [previewBillId, setPreviewBillId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [voidTarget, setVoidTarget] = useState<{ id: string; billNumber: string } | null>(null);
+  const [voidReason, setVoidReason] = useState('Voided by staff');
+  const [voidRestock, setVoidRestock] = useState(true);
 
   const bills = useLiveQuery(() => db.bills.orderBy('createdAt').reverse().toArray()) || [];
   const purchases = useLiveQuery(() => db.purchases.orderBy('createdAt').reverse().toArray()) || [];
@@ -60,6 +63,45 @@ export function TransactionsPage() {
   const [restockReturn, setRestockReturn] = useState(true);
   const [note, setNote] = useState('');
 
+  const resetCreateForm = () => {
+    setPartyId('');
+    setItemId('');
+    setItemName('');
+    setQtyStr('1');
+    setAmountStr('');
+    setPaidStr('');
+    setMode('CASH');
+    setCategory(EXPENSE_CATS[0]);
+    setRestockReturn(true);
+    setNote('');
+  };
+
+  useEffect(() => {
+    setCreateOpen(false);
+    resetCreateForm();
+  }, [kind]);
+
+  const openCreateModal = () => {
+    resetCreateForm();
+    setCreateOpen(true);
+  };
+
+  const handleItemSelect = (nextItemId: string) => {
+    setItemId(nextItemId);
+    const picked = items.find((i) => i.id === nextItemId);
+    if (!picked) return;
+    const qty = Math.max(1, Number(qtyStr) || 1);
+    if (kind === 'purchase') {
+      const unitP = picked.costPricePaise > 0 ? picked.costPricePaise : picked.salePricePaise;
+      setAmountStr((unitP / 100).toFixed(2).replace(/\.00$/, ''));
+    } else if (kind === 'estimate') {
+      setAmountStr((picked.salePricePaise / 100).toFixed(2).replace(/\.00$/, ''));
+    } else if (kind === 'sale-return' || kind === 'purchase-return') {
+      const unitP = kind === 'purchase-return' && picked.costPricePaise > 0 ? picked.costPricePaise : picked.salePricePaise;
+      setAmountStr(((unitP * qty) / 100).toFixed(2).replace(/\.00$/, ''));
+    }
+  };
+
   const minMillis = useMemo(() => {
     if (range === 'TODAY') return startOfDayMs();
     if (range === 'MONTH') {
@@ -70,6 +112,17 @@ export function TransactionsPage() {
     }
     return 0;
   }, [range]);
+
+  const singularTitleMap: Record<string, string> = {
+    sale: 'Sale',
+    'sale-return': 'Sale Return',
+    purchase: 'Purchase',
+    'purchase-return': 'Purchase Return',
+    estimate: 'Estimate',
+    expense: 'Expense',
+    'money-in': 'Money In',
+    'money-out': 'Money Out',
+  };
 
   const titleMap: Record<string, string> = {
     sale: 'Sales',
@@ -252,8 +305,8 @@ export function TransactionsPage() {
               </button>
             ))}
             {kind !== 'sale' && (
-              <Button variant="primary" onClick={() => setCreateOpen(true)}>
-                <Plus size={14} /> Add {titleMap[kind]?.replace(/s$/, '')}
+              <Button variant="primary" onClick={openCreateModal}>
+                <Plus size={14} /> Add {singularTitleMap[kind] || 'Entry'}
               </Button>
             )}
           </div>
@@ -320,9 +373,10 @@ export function TransactionsPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={async () => {
-                                  await voidBill(b.id, 'Voided by staff', true, activeUserId);
-                                  pushToast({ message: `Voided ${b.billNumber} & restored stock.` });
+                                onClick={() => {
+                                  setVoidTarget({ id: b.id, billNumber: b.billNumber });
+                                  setVoidReason('Voided by staff');
+                                  setVoidRestock(true);
                                 }}
                               >
                                 <Ban size={13} /> Void
@@ -607,7 +661,7 @@ export function TransactionsPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title={`New ${titleMap[kind] || 'Entry'}`}
+        title={`New ${singularTitleMap[kind] || 'Entry'}`}
         footer={
           <>
             <Button variant="secondary" onClick={() => setCreateOpen(false)}>
@@ -645,7 +699,7 @@ export function TransactionsPage() {
 
           {(kind === 'purchase' || kind === 'estimate' || kind === 'sale-return' || kind === 'purchase-return') && (
             <>
-              <Select label="Item (optional)" value={itemId} onChange={(e) => setItemId(e.target.value)}>
+              <Select label="Item (optional)" value={itemId} onChange={(e) => handleItemSelect(e.target.value)}>
                 <option value="">Manual item</option>
                 {items.map((it) => (
                   <option key={it.id} value={it.id}>
@@ -664,7 +718,18 @@ export function TransactionsPage() {
                 label="Quantity"
                 type="number"
                 value={qtyStr}
-                onChange={(e) => setQtyStr(e.target.value)}
+                onChange={(e) => {
+                  const nextQty = e.target.value;
+                  setQtyStr(nextQty);
+                  if (itemId && (kind === 'sale-return' || kind === 'purchase-return')) {
+                    const picked = items.find((i) => i.id === itemId);
+                    if (picked) {
+                      const q = Math.max(1, Number(nextQty) || 1);
+                      const unitP = kind === 'purchase-return' && picked.costPricePaise > 0 ? picked.costPricePaise : picked.salePricePaise;
+                      setAmountStr(((unitP * q) / 100).toFixed(2).replace(/\.00$/, ''));
+                    }
+                  }
+                }}
               />
               {kind === 'sale-return' && (
                 <label className="flex items-center gap-2 text-[13px] font-medium cursor-pointer">
@@ -703,6 +768,59 @@ export function TransactionsPage() {
           </Select>
 
           <Input label="Note / Reference" value={note} onChange={(e) => setNote(e.target.value)} />
+        </div>
+      </Modal>
+
+      {/* Confirm Void Bill Modal */}
+      <Modal
+        open={Boolean(voidTarget)}
+        onClose={() => setVoidTarget(null)}
+        title={voidTarget ? `Void Bill ${voidTarget.billNumber}?` : 'Void Bill'}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setVoidTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={async () => {
+                if (!voidTarget) return;
+                await voidBill(
+                  voidTarget.id,
+                  voidReason.trim() || 'Voided by staff',
+                  voidRestock,
+                  activeUserId
+                );
+                pushToast({
+                  message: voidRestock
+                    ? `Voided ${voidTarget.billNumber} & restored stock.`
+                    : `Voided ${voidTarget.billNumber}.`,
+                });
+                setVoidTarget(null);
+              }}
+            >
+              Confirm Void
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-[13.5px] text-[var(--text-secondary)]">
+            This marks the invoice as VOID and excludes it from sales totals.
+          </p>
+          <Input
+            label="Void Reason"
+            value={voidReason}
+            onChange={(e) => setVoidReason(e.target.value)}
+          />
+          <label className="flex items-center gap-2 text-[13px] font-medium cursor-pointer">
+            <input
+              type="checkbox"
+              checked={voidRestock}
+              onChange={(e) => setVoidRestock(e.target.checked)}
+            />
+            Restore sold item quantities back into inventory
+          </label>
         </div>
       </Modal>
 

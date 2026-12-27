@@ -202,7 +202,7 @@ export function ShopProfileSettingsPage() {
     setAddress(shop.address);
     setGstin(shop.gstin);
     setLogoDataUrl(shop.logoDataUrl);
-  }, [shop?.id]);
+  }, [shop?.id, shop?.name, shop?.businessType]);
 
   const handleSave = async () => {
     if (name.trim().length < 2) {

@@ -503,7 +503,9 @@ export function ReportsPage() {
               {FEATURED_REPORTS.find((x) => x.code === selected)?.label ||
                 MORE_REPORTS.find((x) => x.code === selected)?.label}
             </span>
-            <Badge>{reportData.rows.length} rows</Badge>
+            <Badge>
+              {reportData.rows.length} {reportData.rows.length === 1 ? 'row' : 'rows'}
+            </Badge>
           </div>
           <div className="flex items-center gap-1">
             {(['TODAY', 'MONTH', 'ALL'] as const).map((r) => (
@@ -586,6 +588,27 @@ export function ReportsPage() {
             onChange={(e) => setCashFloatStr(e.target.value)}
             autoFocus
           />
+          {shiftModal === 'CLOSE' && openShift && cashFloatStr.trim() !== '' && (() => {
+            const actual = parseRupeesToPaise(cashFloatStr);
+            const variance = actual - openShift.expectedCashPaise;
+            const tone =
+              variance === 0
+                ? 'text-[var(--text-primary)] bg-[var(--bg-subtle)] border-[var(--border-default)]'
+                : variance > 0
+                ? 'text-[var(--growth-green)] bg-[var(--growth-green-soft)] border-[var(--growth-green)]/30'
+                : 'text-[var(--danger)] bg-[var(--danger-soft)] border-[var(--danger)]/30';
+            return (
+              <div className={`p-3 rounded-[12px] border text-[13px] flex items-center justify-between font-semibold ${tone}`}>
+                <span>
+                  {variance === 0 ? 'Cash Matched' : variance > 0 ? 'Cash Over' : 'Cash Short'}
+                </span>
+                <span className="tabular-nums">
+                  {variance > 0 ? '+' : ''}
+                  {formatInr(variance)}
+                </span>
+              </div>
+            );
+          })()}
         </div>
       </Modal>
     </div>
