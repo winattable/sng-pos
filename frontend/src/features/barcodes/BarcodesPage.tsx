@@ -21,6 +21,7 @@ import { isStockableBarcodePurpose } from '../../domain/inventory';
 import {
   BARCODE_PURPOSES,
   PAPER_LAYOUTS,
+  evaluateThermalScannability,
   generateCodeForPurpose,
   getPurposePreset,
   render1DBarcodeSvg,
@@ -201,7 +202,13 @@ export function BarcodesPage() {
     setExtraLine('');
     setLinkedItemId('');
     setSaveBackToItem(true);
-    setPaperLayout('ROLL_50X25MM');
+    const defaultPrinterLayout: PaperLayout =
+      shop?.receiptPaperSize === '58MM'
+        ? 'THERMAL_58MM'
+        : shop?.receiptPaperSize === '80MM'
+        ? 'THERMAL_80MM'
+        : 'ROLL_50X25MM';
+    setPaperLayout(defaultPrinterLayout);
     setShowShopName(true);
     setShowPurposeBadge(true);
     setShowCodeText(true);
@@ -366,13 +373,23 @@ export function BarcodesPage() {
         const preset = getPurposePreset(b.purpose);
         const graphic =
           b.symbology === 'QR_CODE'
-            ? await QRCode.toString(b.codeValue, { type: 'svg', margin: 0, width: 64 })
-            : render1DBarcodeSvg(b.symbology, b.codeValue, 34);
+            ? await QRCode.toString(b.codeValue, { type: 'svg', margin: 2, width: 64 })
+            : render1DBarcodeSvg(b.symbology, b.codeValue, 40, {
+                widthMm: layoutMeta.printableWidthMm,
+                heightMm: layoutMeta.barcodeHeightMm,
+              });
 
         const breakClass =
           layout === 'A4_GRID_3X8' && (idx + 1) % 24 === 0 && idx + 1 < expanded.length
             ? 'print-page-break'
+            : layout !== 'A4_GRID_3X8' && idx + 1 < expanded.length
+            ? 'print-page-break'
             : '';
+
+        const isRoll = layout !== 'A4_GRID_3X8';
+        const cellStyle = isRoll
+          ? `width:${layoutMeta.widthMm}mm;min-height:${layoutMeta.heightMm}mm;padding:1.5mm;border:none;box-sizing:border-box;font-family:Inter,sans-serif;color:#000;`
+          : `width:100%;min-height:${layoutMeta.heightMm}mm;padding:2mm;box-sizing:border-box;font-family:Inter,sans-serif;color:#000;`;
 
         const disc = computeLabelDiscount(b.mrpPaise, b.pricePaise);
         const priceParts: string[] = [];
@@ -393,7 +410,7 @@ export function BarcodesPage() {
         }
 
         return `
-          <div class="print-label-cell ${breakClass}" style="font-family: Inter, sans-serif; color: #000;">
+          <div class="print-label-cell ${breakClass}" style="${cellStyle}">
             ${b.showShopName && shop?.name ? `<div style="font-size:8px;font-weight:600;">${shop.name}</div>` : ''}
             <div style="font-size:9.5px;font-weight:600;line-height:1.2;margin-top:1px;">
               ${b.showPurposeBadge ? `<span style="font-size:7px;border:1px solid #000;padding:0 2px;margin-right:3px;">${preset.badge}</span>` : ''}
@@ -1060,16 +1077,35 @@ export function BarcodesPage() {
               </div>
 
               <Select
-                label="Paper Layout"
+                label="Printer Paper / Roll Size"
                 value={printLayout}
                 onChange={(e) => setPrintLayout(e.target.value as PaperLayout)}
               >
                 {PAPER_LAYOUTS.map((l) => (
                   <option key={l.code} value={l.code}>
-                    {l.label}
+                    {l.label} — {l.printableWidthMm}mm print width
                   </option>
                 ))}
               </Select>
+
+              {(() => {
+                const scanCheck = evaluateThermalScannability(
+                  printTarget.symbology,
+                  printTarget.codeValue,
+                  printLayout
+                );
+                const cls =
+                  scanCheck.status === 'OPTIMAL'
+                    ? 'bg-[var(--growth-green-soft)]/50 border-[var(--growth-green)]/35 text-[var(--success)]'
+                    : scanCheck.status === 'TIGHT'
+                    ? 'bg-[var(--warning-soft)] border-[var(--warning)]/35 text-[var(--warning)]'
+                    : 'bg-[var(--danger-soft)] border-[var(--danger)]/35 text-[var(--danger)]';
+                return (
+                  <div className={`px-3 py-2 rounded-[12px] border text-[12px] font-semibold ${cls}`}>
+                    {scanCheck.message}
+                  </div>
+                );
+              })()}
 
               {/* Direct Copies Input + Stepper + Preset Pills */}
               <div className="space-y-2.5">

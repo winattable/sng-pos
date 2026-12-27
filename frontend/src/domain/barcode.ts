@@ -138,13 +138,138 @@ export const PAPER_LAYOUTS: {
   pageCss: string;
   widthMm: number;
   heightMm: number;
+  printableWidthMm: number;
+  barcodeHeightMm: number;
+  printerHint: string;
 }[] = [
-  { code: 'ROLL_50X25MM', id: 'ROLL_50X25MM', label: '50×25 mm Sticker Roll', pageSize: '50mm 25mm', margin: '0', pageCss: '@page { size: 50mm 25mm; margin: 0; }', widthMm: 50, heightMm: 25 },
-  { code: 'ROLL_40X30MM', id: 'ROLL_40X30MM', label: '40×30 mm Sticker Roll', pageSize: '40mm 30mm', margin: '0', pageCss: '@page { size: 40mm 30mm; margin: 0; }', widthMm: 40, heightMm: 30 },
-  { code: 'THERMAL_58MM', id: 'THERMAL_58MM', label: '58 mm Thermal Roll', pageSize: '58mm auto', margin: '0', pageCss: '@page { size: 58mm auto; margin: 0; }', widthMm: 54, heightMm: 30 },
-  { code: 'THERMAL_80MM', id: 'THERMAL_80MM', label: '80 mm Thermal Roll', pageSize: '80mm auto', margin: '0', pageCss: '@page { size: 80mm auto; margin: 0; }', widthMm: 74, heightMm: 34 },
-  { code: 'A4_GRID_3X8', id: 'A4_GRID_3X8', label: 'A4 3×8 Sheet (24 labels)', pageSize: 'A4 portrait', margin: '8mm', pageCss: '@page { size: A4 portrait; margin: 8mm; }', widthMm: 62, heightMm: 33 },
+  {
+    code: 'ROLL_50X25MM',
+    id: 'ROLL_50X25MM',
+    label: '50×25 mm Sticker Roll',
+    pageSize: '50mm 25mm',
+    margin: '0',
+    pageCss: '@page { size: 50mm 25mm; margin: 0; }',
+    widthMm: 50,
+    heightMm: 25,
+    printableWidthMm: 44,
+    barcodeHeightMm: 10,
+    printerHint: '2-inch thermal label printer (203 DPI)',
+  },
+  {
+    code: 'ROLL_40X30MM',
+    id: 'ROLL_40X30MM',
+    label: '40×30 mm Sticker Roll',
+    pageSize: '40mm 30mm',
+    margin: '0',
+    pageCss: '@page { size: 40mm 30mm; margin: 0; }',
+    widthMm: 40,
+    heightMm: 30,
+    printableWidthMm: 35,
+    barcodeHeightMm: 11,
+    printerHint: 'Garment hang-tag sticker roll (203 DPI)',
+  },
+  {
+    code: 'THERMAL_58MM',
+    id: 'THERMAL_58MM',
+    label: '58 mm Thermal Roll',
+    pageSize: '58mm auto',
+    margin: '0',
+    pageCss: '@page { size: 58mm auto; margin: 0; }',
+    widthMm: 54,
+    heightMm: 30,
+    printableWidthMm: 48,
+    barcodeHeightMm: 13,
+    printerHint: '58 mm POS thermal printer (48 mm print width)',
+  },
+  {
+    code: 'THERMAL_80MM',
+    id: 'THERMAL_80MM',
+    label: '80 mm Thermal Roll',
+    pageSize: '80mm auto',
+    margin: '0',
+    pageCss: '@page { size: 80mm auto; margin: 0; }',
+    widthMm: 74,
+    heightMm: 34,
+    printableWidthMm: 68,
+    barcodeHeightMm: 15,
+    printerHint: '80 mm POS thermal printer (72 mm print width)',
+  },
+  {
+    code: 'A4_GRID_3X8',
+    id: 'A4_GRID_3X8',
+    label: 'A4 3×8 Sheet (24 labels)',
+    pageSize: 'A4 portrait',
+    margin: '8mm',
+    pageCss: '@page { size: A4 portrait; margin: 8mm; }',
+    widthMm: 62,
+    heightMm: 33,
+    printableWidthMm: 56,
+    barcodeHeightMm: 12,
+    printerHint: 'Standard A4 laser / inkjet sticker sheet',
+  },
 ];
+
+export interface ThermalScannability {
+  status: 'OPTIMAL' | 'TIGHT' | 'TOO_DENSE';
+  xDimensionMm: number;
+  dotsAt203Dpi: number;
+  printableWidthMm: number;
+  message: string;
+}
+
+export function evaluateThermalScannability(
+  symbology: BarcodeSymbology,
+  normalizedValue: string,
+  layoutCode: PaperLayout
+): ThermalScannability {
+  const layout = PAPER_LAYOUTS.find((l) => l.code === layoutCode) || PAPER_LAYOUTS[0];
+  if (symbology === 'QR_CODE') {
+    return {
+      status: 'OPTIMAL',
+      xDimensionMm: 0.5,
+      dotsAt203Dpi: 4,
+      printableWidthMm: layout.printableWidthMm,
+      message: `203 DPI Ready · QR fits ${layout.printableWidthMm} mm printable width`,
+    };
+  }
+  const bits =
+    symbology === 'EAN_13'
+      ? encodeEan13(normalizedValue)
+      : symbology === 'CODE_39'
+      ? encodeCode39(normalizedValue)
+      : encodeCode128B(normalizedValue);
+  const quietLeft = symbology === 'EAN_13' ? 11 : 10;
+  const quietRight = 10;
+  const totalModules = bits.length + quietLeft + quietRight;
+  const xDimensionMm = layout.printableWidthMm / Math.max(1, totalModules);
+  const dotsAt203Dpi = xDimensionMm * 8; // 203 DPI ≈ 8 dots/mm
+
+  if (dotsAt203Dpi >= 2.0) {
+    return {
+      status: 'OPTIMAL',
+      xDimensionMm,
+      dotsAt203Dpi,
+      printableWidthMm: layout.printableWidthMm,
+      message: `203 DPI Optimal · ${xDimensionMm.toFixed(2)} mm/bar (${dotsAt203Dpi.toFixed(1)} dots) · ${layout.printableWidthMm} mm print width`,
+    };
+  }
+  if (dotsAt203Dpi >= 1.5) {
+    return {
+      status: 'TIGHT',
+      xDimensionMm,
+      dotsAt203Dpi,
+      printableWidthMm: layout.printableWidthMm,
+      message: `Tight at 203 DPI (${dotsAt203Dpi.toFixed(1)} dots/bar) · Shorter code or wider roll recommended`,
+    };
+  }
+  return {
+    status: 'TOO_DENSE',
+    xDimensionMm,
+    dotsAt203Dpi,
+    printableWidthMm: layout.printableWidthMm,
+    message: `Too dense for ${layout.label} (${dotsAt203Dpi.toFixed(1)} dots/bar < 2 dots min) · Shorten code or use 58/80 mm roll`,
+  };
+}
 
 export function getPurposeMeta(id: BarcodePurpose): PurposeMeta {
   return BARCODE_PURPOSES.find((p) => p.id === id) || BARCODE_PURPOSES[0];
@@ -322,7 +447,8 @@ export const validateBarcodeValue = validateBarcodeCode;
 export function renderLinearBarcodeSvg(
   symbology: Exclude<BarcodeSymbology, 'QR_CODE'>,
   normalizedValue: string,
-  height = 44
+  height = 44,
+  physicalSizeMm?: { widthMm: number; heightMm: number }
 ): string {
   const bits =
     symbology === 'EAN_13'
@@ -330,21 +456,26 @@ export function renderLinearBarcodeSvg(
       : symbology === 'CODE_39'
       ? encodeCode39(normalizedValue)
       : encodeCode128B(normalizedValue);
-  const quiet = 8;
-  const totalWidth = bits.length + quiet * 2;
+  // GS1 / ISO quiet zones: 11X left for EAN-13, 10X for Code 128 & Code 39
+  const quietLeft = symbology === 'EAN_13' ? 11 : 10;
+  const quietRight = 10;
+  const totalWidth = bits.length + quietLeft + quietRight;
   const rects: string[] = [];
   let x = 0;
   while (x < bits.length) {
     if (bits[x] === '1') {
       let run = 1;
       while (x + run < bits.length && bits[x + run] === '1') run++;
-      rects.push(`<rect x="${x + quiet}" y="0" width="${run}" height="${height}" fill="#000000"/>`);
+      rects.push(`<rect x="${x + quietLeft}" y="0" width="${run}" height="${height}" fill="#000000"/>`);
       x += run;
     } else {
       x++;
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${height}" preserveAspectRatio="none" style="width:100%;height:${height}px;display:block;shape-rendering:crispEdges">${rects.join('')}</svg>`;
+  const sizeStyle = physicalSizeMm
+    ? `width:${physicalSizeMm.widthMm}mm;height:${physicalSizeMm.heightMm}mm;`
+    : `width:100%;height:${height}px;`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${height}" preserveAspectRatio="none" style="${sizeStyle}display:block;shape-rendering:crispEdges">${rects.join('')}</svg>`;
 }
 
 export const render1DBarcodeSvg = renderLinearBarcodeSvg;
