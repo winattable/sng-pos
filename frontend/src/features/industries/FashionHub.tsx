@@ -424,9 +424,9 @@ export function FashionHub() {
       ...baseMeta(),
       customerName: altCustName.trim(),
       customerPhone: altCustPhone.trim(),
-      garmentDesc: altGarment.trim(),
-      notes: altNotes.trim() || 'Standard alteration',
-      chargePaise: parseRupeesToPaise(altChargeStr),
+      garmentLabel: altGarment.trim(),
+      instructions: altNotes.trim() || 'Standard alteration',
+      chargesPaise: parseRupeesToPaise(altChargeStr),
       dueDateMillis: nowMs() + days * 86400000,
       status: 'PENDING',
     });
@@ -891,11 +891,11 @@ export function FashionHub() {
                         )}
                       </td>
                       <td>
-                        <div className="font-medium">{job.garmentDesc}</div>
-                        <div className="text-[12px] text-[var(--text-secondary)]">{job.notes}</div>
+                        <div className="font-medium">{job.garmentLabel}</div>
+                        <div className="text-[12px] text-[var(--text-secondary)]">{job.instructions}</div>
                       </td>
                       <td className="text-right font-display font-bold tabular-nums">
-                        {formatInr(job.chargePaise)}
+                        {formatInr(job.chargesPaise)}
                       </td>
                       <td>
                         <Badge
