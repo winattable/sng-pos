@@ -187,8 +187,7 @@ export function requiredPlanForRoute(pathname: string): PlanTier | null {
     pathname === '/transactions/expense' ||
     pathname === '/whatsapp-offers' ||
     pathname === '/greetings' ||
-    pathname === '/staff' ||
-    pathname === '/devices'
+    pathname === '/staff'
   ) {
     return 'SILVER';
   }

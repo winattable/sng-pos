@@ -36,7 +36,6 @@ import {
   Activity,
   Sparkles,
   Crown,
-  Laptop,
   Share2,
   HelpCircle,
   MessageSquare,
@@ -213,7 +212,7 @@ export function AppShell() {
       autoOpen.push('inventory');
     }
     if (p.startsWith('/settings/') || p === '/industry-config') autoOpen.push('settings');
-    if (['/staff', '/greetings', '/premium', '/devices', '/referrals'].includes(p)) autoOpen.push('tools');
+    if (['/staff', '/greetings', '/premium', '/referrals'].includes(p)) autoOpen.push('tools');
     if (['/help', '/feedback'].includes(p)) autoOpen.push('help');
     if (['/tables', '/kitchen', '/fashion'].some((x) => p.startsWith(x)) || p === bizMeta.hubRoute) {
       autoOpen.push('business');
@@ -388,9 +387,6 @@ export function AppShell() {
       ? [{ label: 'Festival Greetings', to: '/greetings', icon: <Sparkles size={16} /> }]
       : []),
     { label: 'Plan & Subscription', to: '/premium', icon: <Crown size={16} /> },
-    ...(entitlements.hasDualOrMultiAccess
-      ? [{ label: 'Active Devices', to: '/devices', icon: <Laptop size={16} /> }]
-      : []),
     { label: 'Referrals', to: '/referrals', icon: <Share2 size={16} /> },
   ];
 
