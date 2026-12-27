@@ -79,8 +79,9 @@ export function BillingPage() {
   const [customerNameInput, setCustomerNameInput] = useState('');
   const [customerPhoneInput, setCustomerPhoneInput] = useState('');
   const [discountOpen, setDiscountOpen] = useState(false);
-  const [discountMode, setDiscountMode] = useState<'FLAT' | 'PERCENT'>('FLAT');
+  const [discountMode, setDiscountMode] = useState<'FLAT' | 'PERCENT'>('PERCENT');
   const [billDiscountStr, setBillDiscountStr] = useState('');
+  const [customFinalAmtStr, setCustomFinalAmtStr] = useState('');
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [customRedeemPts, setCustomRedeemPts] = useState('');
   const [isInterState, setIsInterState] = useState(false);
@@ -270,20 +271,28 @@ export function BillingPage() {
     const requestedPts = customRedeemPts.trim()
       ? Math.max(0, Math.min(maxUsablePts, Math.floor(Number(customRedeemPts) || 0)))
       : maxUsablePts;
+    const loyaltyActive = shop?.loyaltyEnabled !== false;
     const redeemPointsCount =
       isNamedCustomer &&
       entitlements.hasLoyaltyCard &&
-      shop?.loyaltyEnabled &&
+      loyaltyActive &&
       redeemLoyalty &&
       availablePts >= minPts
         ? requestedPts
         : 0;
     const loyaltyRedeemPaise = redeemPointsCount * redeemValPaise;
 
-    const rawDiscount = manualDiscountPaise + autoDiscountPaise + loyaltyRedeemPaise;
-    const maxDiscPct = activeUser?.maxDiscountPercent ?? 100;
-    const maxAllowedDisc = Math.floor((linesGross * maxDiscPct) / 100);
-    const discountPaise = Math.min(rawDiscount, Math.max(maxAllowedDisc, autoDiscountPaise + loyaltyRedeemPaise));
+    const baseAfterDiscounts = Math.max(0, linesGross - manualDiscountPaise - autoDiscountPaise - loyaltyRedeemPaise);
+    const customFinalPaise = customFinalAmtStr.trim() ? parseRupeesToPaise(customFinalAmtStr) : null;
+    const extraBargainPaise =
+      customFinalPaise !== null && customFinalPaise < baseAfterDiscounts
+        ? baseAfterDiscounts - customFinalPaise
+        : 0;
+
+    const discountPaise = Math.min(
+      linesGross,
+      manualDiscountPaise + extraBargainPaise + autoDiscountPaise + loyaltyRedeemPaise
+    );
     const afterDisc = Math.max(0, linesGross - discountPaise);
     const serviceCharge =
       shop && shop.serviceChargeBps > 0
@@ -306,7 +315,7 @@ export function BillingPage() {
     return {
       subtotal,
       discountPaise,
-      manualDiscountPaise,
+      manualDiscountPaise: manualDiscountPaise + extraBargainPaise,
       autoDiscountPaise,
       redeemPointsCount,
       maxUsablePts,
@@ -321,7 +330,7 @@ export function BillingPage() {
       roundOffPaise,
       grandTotal: roundedPaise,
     };
-  }, [cart, billDiscountStr, discountMode, isInterState, shop, activeUser, customers, customerId, redeemLoyalty, customRedeemPts, entitlements.hasLoyaltyCard]);
+  }, [cart, billDiscountStr, discountMode, customFinalAmtStr, isInterState, shop, activeUser, customers, customerId, redeemLoyalty, customRedeemPts, entitlements.hasLoyaltyCard]);
 
   const openPaymentModal = () => {
     setPayMode('CASH');
@@ -392,6 +401,8 @@ export function BillingPage() {
       setPayModalOpen(false);
       setCart([]);
       setBillDiscountStr('');
+      setCustomFinalAmtStr('');
+      setDiscountOpen(false);
       setRedeemLoyalty(false);
       setCustomRedeemPts('');
       setBillNotes('');
@@ -677,7 +688,7 @@ export function BillingPage() {
               const walletValue = sel.loyaltyPoints * ptVal;
               return (
                 <div className="space-y-1.5 pt-1">
-                  {entitlements.hasLoyaltyCard && shop?.loyaltyEnabled && (
+                  {entitlements.hasLoyaltyCard && shop?.loyaltyEnabled !== false && (
                     <div
                       data-testid="billing_loyalty_card"
                       className={`p-2.5 rounded-[12px] border text-[12px] sng-transition ${
@@ -877,7 +888,7 @@ export function BillingPage() {
             </div>
           </div>
 
-          {/* Optional Discount Button Right Below Total Amount */}
+          {/* All-in-One Payment Adjuster: Edit Final Amount (₹), Discount (%/₹), & Loyalty Points */}
           <div className="space-y-2">
             <button
               type="button"
@@ -892,27 +903,39 @@ export function BillingPage() {
               <span className="inline-flex items-center gap-1.5">
                 <Tag size={13} />
                 {totals.manualDiscountPaise > 0
-                  ? `Discount Applied (−${formatInr(totals.manualDiscountPaise)})`
-                  : '+ Add Discount (Optional)'}
+                  ? `Discount / Adjusted (−${formatInr(totals.manualDiscountPaise)})`
+                  : '+ Discount % / Edit Final Amount'}
               </span>
               <span>{discountOpen ? 'Hide' : 'Edit'}</span>
             </button>
 
             {discountOpen && (
               <div className="p-2.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2">
-                <div className="flex items-center gap-1.5">
-                  <div className="inline-flex rounded-[8px] border border-[var(--border-subtle)] overflow-hidden shrink-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11.5px] font-semibold text-[var(--text-secondary)] whitespace-nowrap">
+                    Edit Final ₹
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder={(totals.grandTotal / 100).toFixed(0)}
+                    value={customFinalAmtStr}
+                    data-testid="billing_edit_final_amount_input"
+                    onChange={(e) => setCustomFinalAmtStr(e.target.value)}
+                    className="flex-1 min-w-0 h-8 px-2.5 rounded-[8px] bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[13px] font-mono-code font-bold tabular-nums focus:border-[var(--primary)] focus:outline-none"
+                  />
+                  {customFinalAmtStr && (
                     <button
                       type="button"
-                      onClick={() => setDiscountMode('FLAT')}
-                      className={`px-2.5 h-8 text-[12px] font-bold cursor-pointer ${
-                        discountMode === 'FLAT'
-                          ? 'bg-[var(--primary)] text-white'
-                          : 'bg-[var(--bg-muted)] text-[var(--text-secondary)]'
-                      }`}
+                      onClick={() => setCustomFinalAmtStr('')}
+                      className="text-[11.5px] font-semibold text-[var(--danger)] px-1 cursor-pointer"
                     >
-                      ₹
+                      Reset
                     </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="inline-flex rounded-[8px] border border-[var(--border-subtle)] overflow-hidden shrink-0">
                     <button
                       type="button"
                       onClick={() => setDiscountMode('PERCENT')}
@@ -924,11 +947,22 @@ export function BillingPage() {
                     >
                       %
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setDiscountMode('FLAT')}
+                      className={`px-2.5 h-8 text-[12px] font-bold cursor-pointer ${
+                        discountMode === 'FLAT'
+                          ? 'bg-[var(--primary)] text-white'
+                          : 'bg-[var(--bg-muted)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      ₹
+                    </button>
                   </div>
                   <input
                     type="number"
                     min={0}
-                    placeholder={discountMode === 'PERCENT' ? 'e.g. 10' : 'e.g. 100'}
+                    placeholder={discountMode === 'PERCENT' ? 'Discount % (e.g. 10)' : 'Flat ₹ (e.g. 100)'}
                     value={billDiscountStr}
                     data-testid="billing_discount_input"
                     onChange={(e) => setBillDiscountStr(e.target.value)}
@@ -957,6 +991,7 @@ export function BillingPage() {
                       onClick={() => {
                         setDiscountMode(chip.mode);
                         setBillDiscountStr(chip.val);
+                        setCustomFinalAmtStr('');
                       }}
                       className="px-2.5 h-7 rounded-full text-[11.5px] font-semibold bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--primary)] text-[var(--text-primary)] cursor-pointer"
                     >

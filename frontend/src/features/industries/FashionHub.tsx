@@ -126,8 +126,9 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [customRedeemPts, setCustomRedeemPts] = useState('');
   const [discountOpen, setDiscountOpen] = useState(false);
-  const [discountMode, setDiscountMode] = useState<'FLAT' | 'PERCENT'>('FLAT');
+  const [discountMode, setDiscountMode] = useState<'FLAT' | 'PERCENT'>('PERCENT');
   const [discountInput, setDiscountInput] = useState('');
+  const [customFinalAmtStr, setCustomFinalAmtStr] = useState('');
   const [payMode, setPayMode] = useState<PaymentMode>('CASH');
   const [paying, setPaying] = useState(false);
   const [receiptBillId, setReceiptBillId] = useState<string | null>(null);
@@ -273,16 +274,29 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
     const requestedPts = customRedeemPts.trim()
       ? Math.max(0, Math.min(maxUsablePts, Math.floor(Number(customRedeemPts) || 0)))
       : maxUsablePts;
+    const loyaltyActive = shop?.loyaltyEnabled !== false;
     const redeemPointsCount =
-      isNamedCustomer && entitlements.hasLoyaltyCard && shop?.loyaltyEnabled && redeemLoyalty && availablePts >= minPts
+      isNamedCustomer && entitlements.hasLoyaltyCard && loyaltyActive && redeemLoyalty && availablePts >= minPts
         ? requestedPts
         : 0;
     const loyaltyRedeemPaise = redeemPointsCount * redeemValPaise;
-    const totalPaise = Math.max(0, afterManualDisc - loyaltyRedeemPaise);
+    const computedAfterLoyalty = Math.max(0, afterManualDisc - loyaltyRedeemPaise);
+
+    // Optional direct final amount override (e.g. customer bargains ₹2,798 down to ₹2,500)
+    const customFinalPaise = customFinalAmtStr.trim() ? parseRupeesToPaise(customFinalAmtStr) : null;
+    const extraBargainDiscountPaise =
+      customFinalPaise !== null && customFinalPaise < computedAfterLoyalty
+        ? computedAfterLoyalty - customFinalPaise
+        : 0;
+    const totalPaise =
+      customFinalPaise !== null && customFinalPaise >= 0
+        ? Math.min(computedAfterLoyalty, customFinalPaise)
+        : computedAfterLoyalty;
+
     const earnPaisePerPt = shop?.loyaltyEarnPaisePerPoint || 10000;
     const willEarnPts =
       isNamedCustomer &&
-      shop?.loyaltyEnabled &&
+      loyaltyActive &&
       earnPaisePerPt > 0 &&
       totalPaise >= (shop?.loyaltyMinBillPaise ?? 0)
         ? Math.floor(totalPaise / earnPaisePerPt)
@@ -292,14 +306,15 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       subtotalPaise,
       gstPaise,
       grossPaise,
-      manualDiscountPaise,
+      manualDiscountPaise: manualDiscountPaise + extraBargainDiscountPaise,
+      extraBargainDiscountPaise,
       redeemPointsCount,
       maxUsablePts,
       loyaltyRedeemPaise,
       willEarnPts,
       totalPaise,
     };
-  }, [cart, priceIncludesGst, shop, selectedCustomer, isNamedCustomer, redeemLoyalty, customRedeemPts, discountMode, discountInput, entitlements.hasLoyaltyCard]);
+  }, [cart, priceIncludesGst, shop, selectedCustomer, isNamedCustomer, redeemLoyalty, customRedeemPts, discountMode, discountInput, customFinalAmtStr, entitlements.hasLoyaltyCard]);
 
   const handlePayNow = async () => {
     if (cart.length === 0) return;
@@ -367,6 +382,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       setRedeemLoyalty(false);
       setCustomRedeemPts('');
       setDiscountInput('');
+      setCustomFinalAmtStr('');
       setDiscountOpen(false);
       setLastBillId(bill.id);
       setReceiptBillId(bill.id);
@@ -787,7 +803,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                 </div>
               )}
 
-              {isNamedCustomer && entitlements.hasLoyaltyCard && shop?.loyaltyEnabled && selectedCustomer && (
+              {isNamedCustomer && entitlements.hasLoyaltyCard && shop?.loyaltyEnabled !== false && selectedCustomer && (
                 <div
                   data-testid="fashion_loyalty_card"
                   className={`p-2.5 rounded-[12px] border text-[12px] sng-transition ${
@@ -802,7 +818,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                         type="checkbox"
                         data-testid="fashion_use_loyalty_checkbox"
                         disabled={
-                          selectedCustomer.loyaltyPoints < (shop.loyaltyMinPointsToRedeem ?? 1) ||
+                          selectedCustomer.loyaltyPoints < (shop?.loyaltyMinPointsToRedeem ?? 1) ||
                           cartSummary.maxUsablePts <= 0
                         }
                         checked={redeemLoyalty}
@@ -816,7 +832,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                       <span>
                         {selectedCustomer.loyaltyPoints} pts (
                         {formatInr(
-                          selectedCustomer.loyaltyPoints * (shop.loyaltyRedeemPaisePerPoint || 100)
+                          selectedCustomer.loyaltyPoints * (shop?.loyaltyRedeemPaisePerPoint || 100)
                         )}
                         )
                       </span>
@@ -957,7 +973,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                 </span>
               </HighlightCard>
 
-              {/* Optional Discount Toggle Button Right Below Total Amount */}
+              {/* All-in-One Payment Adjuster: Edit Final Amount (₹), Discount (%/₹), & Loyalty Points */}
               <div className="space-y-2">
                 <button
                   type="button"
@@ -972,27 +988,42 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                   <span className="inline-flex items-center gap-1.5">
                     <Tag size={13} />
                     {cartSummary.manualDiscountPaise > 0
-                      ? `Discount Applied (−${formatInr(cartSummary.manualDiscountPaise)})`
-                      : '+ Add Discount (Optional)'}
+                      ? `Discount / Adjusted (−${formatInr(cartSummary.manualDiscountPaise)})`
+                      : '+ Discount % / Edit Final Amount'}
                   </span>
                   <span>{discountOpen ? 'Hide' : 'Edit'}</span>
                 </button>
 
                 {discountOpen && (
                   <div className="p-2.5 rounded-[12px] bg-[var(--bg-muted)]/60 border border-[var(--border-subtle)] space-y-2">
-                    <div className="flex items-center gap-1.5">
-                      <div className="inline-flex rounded-[8px] border border-[var(--border-subtle)] overflow-hidden shrink-0">
+                    {/* Direct Edit Final Payable Amount */}
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11.5px] font-semibold text-[var(--text-secondary)] whitespace-nowrap">
+                        Edit Final ₹
+                      </span>
+                      <input
+                        type="number"
+                        min={0}
+                        placeholder={(cartSummary.totalPaise / 100).toFixed(0)}
+                        value={customFinalAmtStr}
+                        data-testid="fashion_edit_final_amount_input"
+                        onChange={(e) => setCustomFinalAmtStr(e.target.value)}
+                        className="flex-1 min-w-0 h-8 px-2.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[13px] font-mono-code font-bold tabular-nums focus:border-[var(--primary)] focus:outline-none"
+                      />
+                      {customFinalAmtStr && (
                         <button
                           type="button"
-                          onClick={() => setDiscountMode('FLAT')}
-                          className={`px-2.5 h-8 text-[12px] font-bold cursor-pointer ${
-                            discountMode === 'FLAT'
-                              ? 'bg-[var(--primary)] text-white'
-                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                          }`}
+                          onClick={() => setCustomFinalAmtStr('')}
+                          className="text-[11.5px] font-semibold text-[var(--danger)] px-1 cursor-pointer"
                         >
-                          ₹
+                          Reset
                         </button>
+                      )}
+                    </div>
+
+                    {/* Discount % or Flat ₹ */}
+                    <div className="flex items-center gap-1.5">
+                      <div className="inline-flex rounded-[8px] border border-[var(--border-subtle)] overflow-hidden shrink-0">
                         <button
                           type="button"
                           onClick={() => setDiscountMode('PERCENT')}
@@ -1004,11 +1035,22 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                         >
                           %
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiscountMode('FLAT')}
+                          className={`px-2.5 h-8 text-[12px] font-bold cursor-pointer ${
+                            discountMode === 'FLAT'
+                              ? 'bg-[var(--primary)] text-white'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          ₹
+                        </button>
                       </div>
                       <input
                         type="number"
                         min={0}
-                        placeholder={discountMode === 'PERCENT' ? 'e.g. 10' : 'e.g. 100'}
+                        placeholder={discountMode === 'PERCENT' ? 'Discount % (e.g. 10)' : 'Flat ₹ (e.g. 100)'}
                         value={discountInput}
                         data-testid="fashion_discount_input"
                         onChange={(e) => setDiscountInput(e.target.value)}
@@ -1037,6 +1079,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                           onClick={() => {
                             setDiscountMode(chip.mode);
                             setDiscountInput(chip.val);
+                            setCustomFinalAmtStr('');
                           }}
                           className="px-2.5 h-7 rounded-full text-[11.5px] font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--primary)] text-[var(--text-primary)] cursor-pointer"
                         >
