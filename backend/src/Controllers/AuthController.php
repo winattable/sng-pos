@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sng\Controllers;
 
 use PDO;
+use Sng\Core\EmailMailer;
 use Sng\Core\Jwt;
 use Sng\Core\Response;
 use Sng\Core\Totp;
@@ -72,6 +73,77 @@ final class AuthController
                 'max_discount_percent' => (int) $user['max_discount_percent'],
             ],
             'shop' => $shop,
+        ]);
+    }
+
+    public function emailLoginSendOtp(): never
+    {
+        $body = Response::readJsonBody();
+        $email = strtolower(trim((string) ($body['email'] ?? '')));
+        $password = (string) ($body['password'] ?? '');
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Response::error('Valid email ID is required', 422);
+        }
+        if (strlen($password) < 4) {
+            Response::error('Password is required', 422);
+        }
+
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $nowMs = Response::nowMs();
+        $expiresAtMs = $nowMs + (10 * 60 * 1000);
+
+        $this->pdo->prepare('INSERT INTO email_otps (id, email, otp_hash, expires_at_ms, created_at_ms) VALUES (:id, :email, :hash, :exp, :now)')
+            ->execute([
+                ':id' => Response::uuidV4(),
+                ':email' => $email,
+                ':hash' => hash('sha256', $email . '|' . $otp),
+                ':exp' => $expiresAtMs,
+                ':now' => $nowMs,
+            ]);
+
+        $mailRes = EmailMailer::sendOtpEmail($this->config, $email, $otp, explode('@', $email)[0]);
+        if (!$mailRes['sent']) {
+            Response::error($mailRes['error'] ?? 'Failed to send OTP email via PHPMailer', 500);
+        }
+
+        Response::ok(['sent' => true, 'email' => $email, 'expires_in' => 600]);
+    }
+
+    public function emailVerifyOtp(): never
+    {
+        $body = Response::readJsonBody();
+        $email = strtolower(trim((string) ($body['email'] ?? '')));
+        $otp = trim((string) ($body['otp'] ?? ''));
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^\d{6}$/', $otp)) {
+            Response::error('Enter a valid email and 6-digit OTP', 422);
+        }
+
+        $nowMs = Response::nowMs();
+        $stmt = $this->pdo->prepare('SELECT * FROM email_otps WHERE email = :email AND used_at_ms IS NULL AND expires_at_ms > :now ORDER BY created_at_ms DESC LIMIT 1');
+        $stmt->execute([':email' => $email, ':now' => $nowMs]);
+        $row = $stmt->fetch();
+
+        if (!$row || !hash_equals((string) $row['otp_hash'], hash('sha256', $email . '|' . $otp))) {
+            Response::error('Invalid or expired OTP code', 401);
+        }
+
+        $this->pdo->prepare('UPDATE email_otps SET used_at_ms = :now WHERE id = :id')
+            ->execute([':now' => $nowMs, ':id' => $row['id']]);
+
+        $tokens = $this->issueTokenPair([
+            'scope' => 'MERCHANT',
+            'sub' => 'email_' . md5($email),
+            'role' => 'OWNER',
+            'name' => explode('@', $email)[0],
+            'email' => $email,
+        ], 'MERCHANT', 'email_' . md5($email), null);
+
+        Response::ok([
+            'verified' => true,
+            'email' => $email,
+            'access_token' => $tokens['access_token'],
         ]);
     }
 

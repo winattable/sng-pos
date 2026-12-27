@@ -3,7 +3,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, DEFAULT_SHOP_ID, ensureInitialized } from '../db/database';
 import { AppShell } from './AppShell';
+import { LoginPage } from '../features/auth/LoginPage';
 import { OnboardingPage } from '../features/onboarding/OnboardingPage';
+import { useUiStore } from '../store/uiStore';
 import { HomePage } from '../features/dashboard/HomePage';
 import { BillingPage } from '../features/billing/BillingPage';
 import { ItemsPage } from '../features/catalog/ItemsPage';
@@ -40,8 +42,20 @@ function BootGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const authEmail = useUiStore((s) => s.authEmail);
+  if (!authEmail) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
+
 function RequireOnboarding({ children }: { children: React.ReactNode }) {
+  const authEmail = useUiStore((s) => s.authEmail);
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  if (!authEmail) {
+    return <Navigate to="/login" replace />;
+  }
   if (!shop) return null;
   if (!shop.onboardingCompleted) {
     return <Navigate to="/onboarding" replace />;
@@ -55,7 +69,15 @@ export function AppRouter() {
     <BrowserRouter basename={base === '/' ? undefined : base.replace(/\/$/, '')}>
       <BootGate>
         <Routes>
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/onboarding"
+            element={
+              <RequireAuth>
+                <OnboardingPage />
+              </RequireAuth>
+            }
+          />
           <Route
             element={
               <RequireOnboarding>

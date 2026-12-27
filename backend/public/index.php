@@ -6,6 +6,7 @@ require_once __DIR__ . '/../src/Core/Response.php';
 require_once __DIR__ . '/../src/Core/Database.php';
 require_once __DIR__ . '/../src/Core/Jwt.php';
 require_once __DIR__ . '/../src/Core/Totp.php';
+require_once __DIR__ . '/../src/Core/EmailMailer.php';
 require_once __DIR__ . '/../src/Core/AuthMiddleware.php';
 require_once __DIR__ . '/../src/Controllers/AuthController.php';
 require_once __DIR__ . '/../src/Controllers/SyncController.php';
@@ -59,6 +60,8 @@ $hq = new HqController($pdo, $config);
 match ("$method $path") {
     // Auth
     'POST /auth/merchant/login' => $auth->merchantLogin(),
+    'POST /auth/email/login' => $auth->emailLoginSendOtp(),
+    'POST /auth/email/verify-otp' => $auth->emailVerifyOtp(),
     'POST /auth/hq/login' => $auth->hqLogin(),
     'POST /auth/refresh' => $auth->refresh(),
     'POST /auth/logout' => $auth->logout(),

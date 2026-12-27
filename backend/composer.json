@@ -1,0 +1,9 @@
+{
+  "name": "sng/pos-backend",
+  "description": "SNG POS PHP 8.2 Backend API with PHPMailer Email OTP",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "phpmailer/phpmailer": "^6.9"
+  }
+}

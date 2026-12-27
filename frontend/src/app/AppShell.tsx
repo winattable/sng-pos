@@ -25,6 +25,7 @@ import {
   Menu,
   X,
   CheckCircle2,
+  LogOut,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../db/database';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
@@ -41,6 +42,7 @@ export function AppShell() {
   const activeUserId = useUiStore((s) => s.activeUserId);
   const setActiveUserId = useUiStore((s) => s.setActiveUserId);
   const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen);
+  const logout = useUiStore((s) => s.logout);
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [staffSwitchOpen, setStaffSwitchOpen] = useState(false);
@@ -292,11 +294,11 @@ export function AppShell() {
           </div>
         </nav>
 
-        {/* Sidebar Footer: Staff & Shift */}
-        <div className="p-3 border-t border-[var(--border-subtle)]">
+        {/* Sidebar Footer: Staff, Shift & Sign Out */}
+        <div className="p-3 border-t border-[var(--border-subtle)] flex items-center gap-1.5">
           <button
             onClick={() => setStaffSwitchOpen(true)}
-            className="w-full flex items-center gap-2.5 p-2 rounded-[14px] hover:bg-[var(--bg-muted)] text-left sng-transition cursor-pointer"
+            className="flex-1 min-w-0 flex items-center gap-2.5 p-2 rounded-[14px] hover:bg-[var(--bg-muted)] text-left sng-transition cursor-pointer"
           >
             <div className="w-9 h-9 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] font-display font-bold text-[13px] flex items-center justify-center shrink-0">
               {(activeUser?.name || 'O')[0].toUpperCase()}
@@ -314,6 +316,17 @@ export function AppShell() {
                 Shift: {openShift ? 'Open' : 'Closed'}
               </div>
             </div>
+          </button>
+          <button
+            onClick={() => {
+              logout();
+              navigate('/login', { replace: true });
+            }}
+            title="Sign Out"
+            aria-label="Sign Out"
+            className="hidden lg:flex w-9 h-9 rounded-[12px] text-[var(--text-secondary)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] items-center justify-center shrink-0 sng-transition cursor-pointer"
+          >
+            <LogOut size={16} />
           </button>
         </div>
       </aside>

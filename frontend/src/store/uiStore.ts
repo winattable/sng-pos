@@ -30,6 +30,7 @@ interface UiState {
   activeUserId: string;
   commandPaletteOpen: boolean;
   amountsHidden: boolean;
+  authEmail: string | null;
   toasts: ToastItem[];
   setTheme: (theme: ThemeMode) => void;
   setDensity: (density: TableDensity) => void;
@@ -37,11 +38,22 @@ interface UiState {
   setActiveUserId: (id: string) => void;
   setCommandPaletteOpen: (open: boolean) => void;
   toggleAmountsHidden: () => void;
+  loginWithEmail: (email: string) => void;
+  logout: () => void;
   pushToast: (toast: Omit<ToastItem, 'id'>) => void;
   dismissToast: (id: string) => void;
 }
 
 const PREFS_KEY = 'sng_pos_ui_prefs_v11';
+const AUTH_KEY = 'sng_pos_auth_email_v11';
+
+function loadAuthEmail(): string | null {
+  try {
+    return localStorage.getItem(AUTH_KEY);
+  } catch {
+    return null;
+  }
+}
 
 function loadPrefs(): { theme: ThemeMode; density: TableDensity; language: LanguageCode } {
   try {
@@ -89,6 +101,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   activeUserId: 'user_owner',
   commandPaletteOpen: false,
   amountsHidden: false,
+  authEmail: loadAuthEmail(),
   toasts: [],
 
   setTheme: (theme) => {
@@ -112,6 +125,25 @@ export const useUiStore = create<UiState>((set, get) => ({
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
 
   toggleAmountsHidden: () => set((s) => ({ amountsHidden: !s.amountsHidden })),
+
+  loginWithEmail: (email) => {
+    const normalized = email.trim().toLowerCase();
+    try {
+      localStorage.setItem(AUTH_KEY, normalized);
+    } catch {
+      // ignore
+    }
+    set({ authEmail: normalized });
+  },
+
+  logout: () => {
+    try {
+      localStorage.removeItem(AUTH_KEY);
+    } catch {
+      // ignore
+    }
+    set({ authEmail: null });
+  },
 
   pushToast: (toast) => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
