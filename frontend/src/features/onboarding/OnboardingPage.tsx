@@ -17,6 +17,7 @@ import {
   Footprints,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta, hashPin } from '../../db/database';
+import { loadDemoSample } from '../../db/repositories';
 import {
   BUSINESS_TYPE_LIST,
   getBusinessTypeMeta,
@@ -174,6 +175,11 @@ export function OnboardingPage() {
         }
       }
     );
+
+    if (useUiStore.getState().authEmail === 'demo@sngpos.in') {
+      await loadDemoSample(businessType);
+      await db.shops.update(DEFAULT_SHOP_ID, { name: trimmedName, updatedAt: nowMs() });
+    }
 
     pushToast({ message: `${trimmedName} is ready.` });
     navigate('/', { replace: true });

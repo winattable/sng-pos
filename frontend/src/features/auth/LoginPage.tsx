@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Mail, Lock, ShieldCheck, ArrowRight, RotateCcw, CheckCircle2, KeyRound } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../../db/database';
 import { loadDemoSample } from '../../db/repositories';
+import { BUSINESS_TYPE_LIST, getBusinessTypeMeta, type BusinessTypeCode } from '../../domain/businessTypes';
 import { useUiStore } from '../../store/uiStore';
-import { Badge, Button, HighlightCard, Input, Panel } from '../../components/ui';
+import { Badge, Button, HighlightCard, Input, Panel, Select } from '../../components/ui';
 
 export const DEMO_LOGIN_EMAIL = 'demo@sngpos.in';
 export const DEMO_LOGIN_PASS = 'SngDemo@2026';
@@ -17,6 +18,7 @@ export function LoginPage() {
   const [step, setStep] = useState<'CREDENTIALS' | 'OTP'>('CREDENTIALS');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [demoBiz, setDemoBiz] = useState<BusinessTypeCode>('GENERAL_STORE');
   const [otpInput, setOtpInput] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -139,17 +141,18 @@ export function LoginPage() {
         }
       }
 
-      // If signing in with the demo account, load the full 12-item demo catalog automatically
+      // If signing in with the demo account, load the exact chosen business's catalog automatically
       if (cleanEmail === DEMO_LOGIN_EMAIL) {
-        await loadDemoSample();
+        await loadDemoSample(demoBiz);
       }
 
       loginWithEmail(cleanEmail);
       const shop = await db.shops.get(DEFAULT_SHOP_ID);
+      const bizLabel = getBusinessTypeMeta(demoBiz).shortName;
       pushToast({
         message:
           cleanEmail === DEMO_LOGIN_EMAIL
-            ? 'Signed in with Demo Catalog (12 items loaded).'
+            ? `Signed in with ${bizLabel} demo catalog.`
             : `Signed in as ${cleanEmail}`,
       });
       navigate(shop?.onboardingCompleted ? '/' : '/onboarding', { replace: true });
@@ -306,12 +309,12 @@ export function LoginPage() {
           )}
         </Panel>
 
-        {/* Ready-to-Use Demo Account Card */}
-        <HighlightCard className="p-4">
+        {/* Ready-to-Use Demo Account Card with Business Type Selector */}
+        <HighlightCard className="p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[var(--primary)]">
-                <KeyRound size={14} /> Demo Account (Pre-loaded 12-Item Catalog)
+                <KeyRound size={14} /> Demo Account (Business-Specific Catalog)
               </div>
               <div className="text-[13px] text-[var(--text-primary)] font-mono-code">
                 ID: <strong>{DEMO_LOGIN_EMAIL}</strong>
@@ -330,6 +333,19 @@ export function LoginPage() {
               <Lock size={13} /> Use Demo
             </Button>
           </div>
+
+          <Select
+            label="Demo Business Type"
+            value={demoBiz}
+            onChange={(e) => setDemoBiz(e.target.value as BusinessTypeCode)}
+            data-testid="demo_biz_select"
+          >
+            {BUSINESS_TYPE_LIST.map((bt) => (
+              <option key={bt.code} value={bt.code}>
+                {bt.displayName}
+              </option>
+            ))}
+          </Select>
         </HighlightCard>
       </div>
     </div>

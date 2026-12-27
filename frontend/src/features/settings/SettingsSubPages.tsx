@@ -209,6 +209,7 @@ export function ShopProfileSettingsPage() {
       setErr('Enter your shop name (at least 2 characters).');
       return;
     }
+    const switchedBiz = shop && shop.businessType !== businessType;
     await db.shops.update(DEFAULT_SHOP_ID, {
       name: name.trim(),
       businessType,
@@ -219,7 +220,12 @@ export function ShopProfileSettingsPage() {
       logoDataUrl,
       updatedAt: nowMs(),
     });
-    pushToast({ message: 'Saved shop profile.' });
+    if (switchedBiz && useUiStore.getState().authEmail === 'demo@sngpos.in') {
+      await loadDemoSample(businessType);
+      pushToast({ message: `Switched to ${getBusinessTypeMeta(businessType).shortName} & loaded its demo catalog.` });
+    } else {
+      pushToast({ message: 'Saved shop profile.' });
+    }
   };
 
   return (
@@ -274,7 +280,16 @@ export function ShopProfileSettingsPage() {
             <Input label="Address" value={address} onChange={(e) => setAddress(e.target.value)} />
           </div>
         </div>
-        <div className="pt-2 flex justify-end">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+          <Button
+            variant="secondary"
+            onClick={async () => {
+              await loadDemoSample(businessType);
+              pushToast({ message: `Loaded ${getBusinessTypeMeta(businessType).shortName} demo catalog.` });
+            }}
+          >
+            <Database size={15} /> Load {getBusinessTypeMeta(businessType).shortName} Demo Items
+          </Button>
           <Button variant="primary" size="lg" onClick={handleSave}>
             Save Profile
           </Button>

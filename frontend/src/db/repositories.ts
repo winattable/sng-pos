@@ -2,9 +2,9 @@ import { db, DEFAULT_SHOP_ID, baseMeta } from './database';
 import type * as T from './types';
 import { formatBillNumber } from '../domain/billNumber';
 import { calculateLineTax, computeRoundOff } from '../domain/gst';
-import { getBusinessTypeMeta } from '../domain/businessTypes';
+import { getBusinessTypeMeta, type BusinessTypeCode } from '../domain/businessTypes';
+import { BUSINESS_DEMO_CATALOGS } from './demoCatalogs';
 import { newId, nowMs, todayDateKey } from '../domain/money';
-import { generateCodeForPurpose } from '../domain/barcode';
 import { computeStockAdjustment, type StockAdjustMode } from '../domain/inventory';
 
 export interface BillCartInputLine {
@@ -896,420 +896,294 @@ export async function importFullDatabaseJson(rawJson: string): Promise<{ tablesR
 }
 
 /**
- * Explicit opt-in Demo Sample Loader (triggered by Demo Login or Settings -> Diagnostics/Setup).
- * Seeds a rich 12-item catalog across 4 categories, 3 saved barcodes, 2 customers, and 2 suppliers.
+ * Business-specific Demo Catalog Loader.
+ * Loads authentic categories, items, barcodes, customers, suppliers, and hub records
+ * tailored to the exact selected businessType (all 10 businesses).
  */
-export async function loadDemoSample(): Promise<void> {
+export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<void> {
   const ts = nowMs();
-  const existingItems = await db.items.count();
-  if (existingItems >= 10) return;
+  const currentShop = await db.shops.get(DEFAULT_SHOP_ID);
+  const targetBiz: BusinessTypeCode = businessType || currentShop?.businessType || 'GENERAL_STORE';
+  const pack = BUSINESS_DEMO_CATALOGS[targetBiz] || BUSINESS_DEMO_CATALOGS.GENERAL_STORE;
+  const bizMeta = getBusinessTypeMeta(targetBiz);
 
   await db.transaction(
     'rw',
-    [db.shops, db.categories, db.items, db.customers, db.saved_barcodes, db.dining_areas, db.dining_tables],
+    [
+      db.shops,
+      db.categories,
+      db.items,
+      db.customers,
+      db.saved_barcodes,
+      db.dining_areas,
+      db.dining_tables,
+      db.gs_batches,
+      db.bakery_custom_orders,
+      db.salon_appointments,
+      db.elec_serials,
+      db.gym_plans,
+      db.jewel_items,
+      db.book_products,
+      db.fw_products,
+      db.fw_variants,
+    ],
     async () => {
-      const shop = await db.shops.get(DEFAULT_SHOP_ID);
-      if (shop && !shop.onboardingCompleted) {
-        await db.shops.update(DEFAULT_SHOP_ID, {
-          name: shop.name || 'SNG Demo Mart',
-          businessType: shop.businessType || 'GENERAL_STORE',
-          ownerName: 'Demo Owner',
-          phone: '9820012345',
-          address: 'MG Road, Pune 411001',
-          upiId: 'sngdemo@upi',
-          gstin: '27AABCS1429B1ZB',
-          onboardingCompleted: true,
-          updatedAt: ts,
-        });
-      }
+      await db.shops.update(DEFAULT_SHOP_ID, {
+        name: pack.shopName,
+        businessType: targetBiz,
+        ownerName: pack.ownerName,
+        phone: currentShop?.phone || '9820012345',
+        address: currentShop?.address || 'MG Road, Pune 411001',
+        upiId: pack.upiId,
+        gstin: currentShop?.gstin || '27AABCS1429B1ZB',
+        onboardingCompleted: true,
+        updatedAt: ts,
+      });
 
-      const catGroc = { ...baseMeta(), name: 'Groceries', sortOrder: 1, isActive: true };
-      const catBev = { ...baseMeta(), name: 'Beverages', sortOrder: 2, isActive: true };
-      const catDairy = { ...baseMeta(), name: 'Dairy & Bakery', sortOrder: 3, isActive: true };
-      const catCare = { ...baseMeta(), name: 'Personal Care', sortOrder: 4, isActive: true };
-      await db.categories.bulkPut([catGroc, catBev, catDairy, catCare]);
+      // Replace previous demo catalog cleanly so General Store items never leak into other businesses
+      await db.categories.clear();
+      await db.items.clear();
+      await db.saved_barcodes.clear();
 
-      const demoItems: T.Item[] = [
-        {
-          ...baseMeta(),
-          name: 'India Gate Basmati Rice 1 kg',
-          categoryId: catGroc.id,
-          categoryName: catGroc.name,
-          salePricePaise: 14500,
-          mrpPaise: 16500,
-          costPricePaise: 11800,
-          priceIncludesGst: true,
-          gstRateBps: 500,
-          hsnCode: '1006',
-          sku: 'GRC-001',
-          barcode: '8901234567890',
-          unit: 'pkt',
-          stockQuantity: 42,
-          lowStockAlert: 10,
-          dietaryType: 'VEG',
-          isFavourite: true,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Aashirvaad Whole Wheat Atta 5 kg',
-          categoryId: catGroc.id,
-          categoryName: catGroc.name,
-          salePricePaise: 24500,
-          mrpPaise: 27000,
-          costPricePaise: 21000,
-          priceIncludesGst: true,
-          gstRateBps: 500,
-          hsnCode: '1101',
-          sku: 'GRC-002',
-          barcode: 'PRD-20260002',
-          unit: 'bag',
-          stockQuantity: 28,
-          lowStockAlert: 8,
-          dietaryType: 'VEG',
-          isFavourite: true,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Fortune Sunflower Oil 1 L',
-          categoryId: catGroc.id,
-          categoryName: catGroc.name,
-          salePricePaise: 13800,
-          mrpPaise: 15500,
-          costPricePaise: 11900,
-          priceIncludesGst: true,
-          gstRateBps: 500,
-          hsnCode: '1512',
-          sku: 'GRC-003',
-          barcode: 'PRD-20260003',
-          unit: 'pkt',
-          stockQuantity: 35,
-          lowStockAlert: 10,
-          dietaryType: 'VEG',
-          isFavourite: false,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Tata Salt Iodized 1 kg',
-          categoryId: catGroc.id,
-          categoryName: catGroc.name,
-          salePricePaise: 2800,
-          mrpPaise: 2800,
-          costPricePaise: 2200,
-          priceIncludesGst: true,
-          gstRateBps: 0,
-          hsnCode: '2501',
-          sku: 'GRC-004',
-          barcode: 'PRD-20260004',
-          unit: 'pkt',
-          stockQuantity: 60,
-          lowStockAlert: 15,
-          dietaryType: 'VEG',
-          isFavourite: false,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Madras Filter Coffee 250 g',
-          categoryId: catBev.id,
-          categoryName: catBev.name,
-          salePricePaise: 19500,
-          mrpPaise: 21000,
-          costPricePaise: 15000,
-          priceIncludesGst: true,
-          gstRateBps: 500,
-          hsnCode: '0901',
-          sku: 'BEV-001',
-          barcode: generateCodeForPurpose('PRODUCT_ITEM', 'EAN_13'),
-          unit: 'pkt',
-          stockQuantity: 4,
-          lowStockAlert: 8,
-          dietaryType: 'VEG',
-          isFavourite: true,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Red Label Masala Tea 500 g',
-          categoryId: catBev.id,
-          categoryName: catBev.name,
-          salePricePaise: 26500,
-          mrpPaise: 28500,
-          costPricePaise: 22500,
-          priceIncludesGst: true,
-          gstRateBps: 500,
-          hsnCode: '0902',
-          sku: 'BEV-002',
-          barcode: 'PRD-20260006',
-          unit: 'pkt',
-          stockQuantity: 22,
-          lowStockAlert: 6,
-          dietaryType: 'VEG',
-          isFavourite: true,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Real Mixed Fruit Juice 1 L',
-          categoryId: catBev.id,
-          categoryName: catBev.name,
-          salePricePaise: 12000,
-          mrpPaise: 13000,
-          costPricePaise: 9600,
-          priceIncludesGst: true,
-          gstRateBps: 1200,
-          hsnCode: '2009',
-          sku: 'BEV-003',
-          barcode: 'PRD-20260007',
-          unit: 'pkt',
-          stockQuantity: 18,
-          lowStockAlert: 6,
-          dietaryType: 'VEG',
-          isFavourite: false,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Amul Taaza Toned Milk 1 L',
-          categoryId: catDairy.id,
-          categoryName: catDairy.name,
-          salePricePaise: 7400,
-          mrpPaise: 7400,
-          costPricePaise: 6600,
-          priceIncludesGst: true,
-          gstRateBps: 0,
-          hsnCode: '0401',
-          sku: 'DRY-001',
-          barcode: 'PRD-20260008',
-          unit: 'pkt',
-          stockQuantity: 30,
-          lowStockAlert: 10,
-          dietaryType: 'VEG',
-          isFavourite: true,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Amul Salted Butter 100 g',
-          categoryId: catDairy.id,
-          categoryName: catDairy.name,
-          salePricePaise: 6000,
-          mrpPaise: 6000,
-          costPricePaise: 5100,
-          priceIncludesGst: true,
-          gstRateBps: 1200,
-          hsnCode: '0405',
-          sku: 'DRY-002',
-          barcode: 'PRD-20260009',
-          unit: 'pkt',
-          stockQuantity: 5,
-          lowStockAlert: 8,
-          dietaryType: 'VEG',
-          isFavourite: false,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Britannia Whole Wheat Bread',
-          categoryId: catDairy.id,
-          categoryName: catDairy.name,
-          salePricePaise: 5000,
-          mrpPaise: 5000,
-          costPricePaise: 4000,
-          priceIncludesGst: true,
-          gstRateBps: 0,
-          hsnCode: '1905',
-          sku: 'DRY-003',
-          barcode: 'PRD-20260010',
-          unit: 'pkt',
-          stockQuantity: 14,
-          lowStockAlert: 5,
-          dietaryType: 'VEG',
-          isFavourite: false,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Dove Cream Beauty Bar (3 Pack)',
-          categoryId: catCare.id,
-          categoryName: catCare.name,
-          salePricePaise: 18500,
-          mrpPaise: 19900,
-          costPricePaise: 14800,
-          priceIncludesGst: true,
-          gstRateBps: 1800,
-          hsnCode: '3401',
-          sku: 'PCR-001',
-          barcode: 'PRD-20260011',
-          unit: 'pkt',
-          stockQuantity: 16,
-          lowStockAlert: 5,
-          dietaryType: 'NONE',
-          isFavourite: false,
-          isAvailable: true,
-        },
-        {
-          ...baseMeta(),
-          name: 'Colgate Strong Teeth 200 g',
-          categoryId: catCare.id,
-          categoryName: catCare.name,
-          salePricePaise: 12500,
-          mrpPaise: 13500,
-          costPricePaise: 9900,
-          priceIncludesGst: true,
-          gstRateBps: 1800,
-          hsnCode: '3306',
-          sku: 'PCR-002',
-          barcode: 'PRD-20260012',
-          unit: 'pcs',
-          stockQuantity: 24,
-          lowStockAlert: 6,
-          dietaryType: 'NONE',
-          isFavourite: false,
-          isAvailable: true,
-        },
-      ];
+      const catRecords = pack.categories.map((catName, idx) => ({
+        ...baseMeta(),
+        name: catName,
+        sortOrder: idx + 1,
+        isActive: true,
+      }));
+      await db.categories.bulkPut(catRecords);
+      const catByName = new Map(catRecords.map((c) => [c.name, c.id]));
 
+      const demoItems: T.Item[] = pack.items.map((seed) => ({
+        ...baseMeta(),
+        name: seed.name,
+        categoryId: catByName.get(seed.category) || catRecords[0]?.id || '',
+        categoryName: seed.category,
+        salePricePaise: seed.salePricePaise,
+        mrpPaise: seed.mrpPaise,
+        costPricePaise: seed.costPricePaise,
+        priceIncludesGst: true,
+        gstRateBps: seed.gstRateBps,
+        hsnCode: seed.hsnCode,
+        sku: seed.sku,
+        barcode: seed.barcode,
+        unit: seed.unit,
+        stockQuantity: seed.stockQuantity,
+        lowStockAlert: seed.lowStockAlert,
+        dietaryType: seed.dietaryType || 'NONE',
+        isFavourite: Boolean(seed.isFavourite),
+        isAvailable: true,
+      }));
       await db.items.bulkPut(demoItems);
 
-      await db.customers.bulkPut([
-        {
-          ...baseMeta(),
-          name: 'Aarav Kulkarni',
-          phone: '9820112233',
-          partyType: 'CUSTOMER',
-          gstin: '',
-          groupName: 'Regular',
-          address: 'MG Road, Pune',
-          deliveryAddress: '',
-          birthday: '14/08',
-          notes: '',
-          isStarred: true,
-          isRegularTableCustomer: false,
-          creditBalancePaise: 125000,
-          payableBalancePaise: 0,
-          loyaltyPoints: 45,
-          lastBillAt: ts - 86400000,
-        },
-        {
-          ...baseMeta(),
-          name: 'Sneha Deshmukh',
-          phone: '9820554433',
-          partyType: 'CUSTOMER',
-          gstin: '',
-          groupName: 'VIP',
-          address: 'Kothrud, Pune',
-          deliveryAddress: '',
-          birthday: '02/11',
-          notes: '',
-          isStarred: false,
-          isRegularTableCustomer: false,
-          creditBalancePaise: 42000,
-          payableBalancePaise: 0,
-          loyaltyPoints: 18,
-          lastBillAt: ts - 172800000,
-        },
-        {
-          ...baseMeta(),
-          name: 'Deccan Wholesale Traders',
-          phone: '9823445566',
-          partyType: 'SUPPLIER',
-          gstin: '27AABCU9603R1ZM',
-          groupName: 'Wholesale',
-          address: 'Market Yard, Pune',
-          deliveryAddress: '',
-          birthday: '',
-          notes: 'Net 15 days terms',
-          isStarred: true,
-          isRegularTableCustomer: false,
-          creditBalancePaise: 0,
-          payableBalancePaise: 340000,
-          loyaltyPoints: 0,
-        },
-        {
-          ...baseMeta(),
-          name: 'Sahyadri Dairy Distributors',
-          phone: '9823778899',
-          partyType: 'SUPPLIER',
-          gstin: '27AAECS8811K1ZP',
-          groupName: 'Dairy',
-          address: 'Swargate, Pune',
-          deliveryAddress: '',
-          birthday: '',
-          notes: 'Daily morning delivery',
-          isStarred: false,
-          isRegularTableCustomer: false,
-          creditBalancePaise: 0,
-          payableBalancePaise: 85000,
-          loyaltyPoints: 0,
-        },
-      ]);
+      // Seed 3 business-relevant saved barcodes
+      const first = demoItems[0];
+      const second = demoItems[1];
+      if (first && second) {
+        await db.saved_barcodes.bulkPut([
+          {
+            ...baseMeta(),
+            purpose: bizMeta.defaultBarcodePurpose,
+            symbology: bizMeta.defaultBarcodePurpose === 'MEMBER_QR_ID' ? 'QR_CODE' : 'CODE_128',
+            codeValue: first.barcode,
+            title: first.name,
+            skuOrTag: first.sku,
+            extraLine: `${first.categoryName} · ${first.unit}`,
+            pricePaise: first.salePricePaise,
+            mrpPaise: first.mrpPaise,
+            paperLayout: 'ROLL_50X25MM',
+            linkedItemId: first.id,
+            showShopName: true,
+            showPrice: true,
+            showMrp: true,
+            showCodeText: true,
+            showPurposeBadge: true,
+          },
+          {
+            ...baseMeta(),
+            purpose: bizMeta.defaultBarcodePurpose,
+            symbology: 'CODE_128',
+            codeValue: second.barcode,
+            title: second.name,
+            skuOrTag: second.sku,
+            extraLine: `${second.categoryName} · ${second.unit}`,
+            pricePaise: second.salePricePaise,
+            mrpPaise: second.mrpPaise,
+            paperLayout: 'ROLL_50X25MM',
+            linkedItemId: second.id,
+            showShopName: true,
+            showPrice: true,
+            showMrp: true,
+            showCodeText: true,
+            showPurposeBadge: true,
+          },
+          {
+            ...baseMeta(),
+            purpose: 'SHELF_BIN',
+            symbology: 'CODE_128',
+            codeValue: `SHF-${targetBiz.slice(0, 3)}01`,
+            title: pack.shelfBarcodeTitle,
+            skuOrTag: 'TAG-01',
+            extraLine: pack.shopName,
+            pricePaise: 0,
+            mrpPaise: 0,
+            paperLayout: 'ROLL_40X30MM',
+            showShopName: true,
+            showPrice: false,
+            showMrp: false,
+            showCodeText: true,
+            showPurposeBadge: true,
+          },
+        ]);
+      }
 
-      await db.saved_barcodes.bulkPut([
-        {
-          ...baseMeta(),
-          purpose: 'PRODUCT_ITEM',
-          symbology: 'EAN_13',
-          codeValue: demoItems[0].barcode,
-          title: demoItems[0].name,
-          skuOrTag: demoItems[0].sku,
-          extraLine: '1 kg pack',
-          pricePaise: demoItems[0].salePricePaise,
-          mrpPaise: demoItems[0].mrpPaise,
-          paperLayout: 'ROLL_50X25MM',
-          linkedItemId: demoItems[0].id,
-          showShopName: true,
-          showPrice: true,
-          showMrp: true,
-          showCodeText: true,
-          showPurposeBadge: true,
-        },
-        {
-          ...baseMeta(),
-          purpose: 'PRODUCT_ITEM',
-          symbology: 'CODE_128',
-          codeValue: demoItems[1].barcode,
-          title: demoItems[1].name,
-          skuOrTag: demoItems[1].sku,
-          extraLine: '5 kg bag',
-          pricePaise: demoItems[1].salePricePaise,
-          mrpPaise: demoItems[1].mrpPaise,
-          paperLayout: 'ROLL_50X25MM',
-          linkedItemId: demoItems[1].id,
-          showShopName: true,
-          showPrice: true,
-          showMrp: true,
-          showCodeText: true,
-          showPurposeBadge: true,
-        },
-        {
-          ...baseMeta(),
-          purpose: 'SHELF_BIN',
-          symbology: 'CODE_128',
-          codeValue: 'SHF-AISLE02',
-          title: 'Aisle 2 · Tea & Coffee',
-          skuOrTag: 'RACK-B',
-          extraLine: 'Beverages Section',
-          pricePaise: 0,
-          mrpPaise: 0,
-          paperLayout: 'ROLL_40X30MM',
-          showShopName: true,
-          showPrice: false,
-          showMrp: false,
-          showCodeText: true,
-          showPurposeBadge: true,
-        },
-      ]);
+      // Ensure demo customers & suppliers exist (only add once)
+      const custCount = await db.customers.count();
+      if (custCount <= 1) {
+        await db.customers.bulkPut([
+          {
+            ...baseMeta(),
+            name: 'Aarav Kulkarni',
+            phone: '9820112233',
+            partyType: 'CUSTOMER',
+            gstin: '',
+            groupName: 'Regular',
+            address: 'MG Road, Pune',
+            deliveryAddress: '',
+            birthday: '14/08',
+            notes: '',
+            isStarred: true,
+            isRegularTableCustomer: targetBiz === 'RESTAURANT',
+            creditBalancePaise: 125000,
+            payableBalancePaise: 0,
+            loyaltyPoints: 45,
+            lastBillAt: ts - 86400000,
+          },
+          {
+            ...baseMeta(),
+            name: 'Sneha Deshmukh',
+            phone: '9820554433',
+            partyType: 'CUSTOMER',
+            gstin: '',
+            groupName: 'VIP',
+            address: 'Kothrud, Pune',
+            deliveryAddress: '',
+            birthday: '02/11',
+            notes: '',
+            isStarred: false,
+            isRegularTableCustomer: false,
+            creditBalancePaise: 42000,
+            payableBalancePaise: 0,
+            loyaltyPoints: 18,
+            lastBillAt: ts - 172800000,
+          },
+          {
+            ...baseMeta(),
+            name: 'Deccan Wholesale Traders',
+            phone: '9823445566',
+            partyType: 'SUPPLIER',
+            gstin: '27AABCU9603R1ZM',
+            groupName: 'Wholesale',
+            address: 'Market Yard, Pune',
+            deliveryAddress: '',
+            birthday: '',
+            notes: 'Net 15 days terms',
+            isStarred: true,
+            isRegularTableCustomer: false,
+            creditBalancePaise: 0,
+            payableBalancePaise: 340000,
+            loyaltyPoints: 0,
+          },
+          {
+            ...baseMeta(),
+            name: 'Sahyadri Distributors',
+            phone: '9823778899',
+            partyType: 'SUPPLIER',
+            gstin: '27AAECS8811K1ZP',
+            groupName: 'Distributor',
+            address: 'Swargate, Pune',
+            deliveryAddress: '',
+            birthday: '',
+            notes: 'Weekly supply',
+            isStarred: false,
+            isRegularTableCustomer: false,
+            creditBalancePaise: 0,
+            payableBalancePaise: 85000,
+            loyaltyPoints: 0,
+          },
+        ]);
+      }
 
-      const hall = { ...baseMeta(), name: 'Main Hall', sortOrder: 1 };
-      await db.dining_areas.put(hall);
-      await db.dining_tables.bulkPut([
-        { ...baseMeta(), areaId: hall.id, name: 'T1', capacity: 4, status: 'FREE' },
-        { ...baseMeta(), areaId: hall.id, name: 'T2', capacity: 4, status: 'FREE' },
-        { ...baseMeta(), areaId: hall.id, name: 'T3', capacity: 6, status: 'FREE' },
-      ]);
+      // Seed matching industry hub records
+      if (targetBiz === 'RESTAURANT' && (await db.dining_tables.count()) === 0) {
+        const hall = { ...baseMeta(), name: 'Main Hall', sortOrder: 1 };
+        await db.dining_areas.put(hall);
+        await db.dining_tables.bulkPut([
+          { ...baseMeta(), areaId: hall.id, name: 'T1', capacity: 4, status: 'FREE' },
+          { ...baseMeta(), areaId: hall.id, name: 'T2', capacity: 4, status: 'FREE' },
+          { ...baseMeta(), areaId: hall.id, name: 'T3', capacity: 6, status: 'FREE' },
+          { ...baseMeta(), areaId: hall.id, name: 'T4', capacity: 2, status: 'FREE' },
+        ]);
+      } else if (targetBiz === 'GENERAL_STORE' && (await db.gs_batches.count()) === 0) {
+        await db.gs_batches.bulkPut([
+          { ...baseMeta(), itemName: 'India Gate Basmati Rice 1 kg', batchCode: 'BTH-2601', unit: 'pkt', expiryMillis: ts + 120 * 86400000, mrpPaise: 16500, retailPaise: 14500, wholesalePaise: 13200, barcode: '8901234567890', stockQty: 42 },
+          { ...baseMeta(), itemName: 'Amul Salted Butter 100 g', batchCode: 'BTH-2602', unit: 'pkt', expiryMillis: ts + 5 * 86400000, mrpPaise: 6000, retailPaise: 6000, wholesalePaise: 5400, barcode: 'PRD-20260009', stockQty: 5 },
+        ]);
+      } else if (targetBiz === 'BAKERY_SWEETS' && (await db.bakery_custom_orders.count()) === 0) {
+        await db.bakery_custom_orders.add({
+          ...baseMeta(),
+          customerName: 'Aarav Kulkarni',
+          customerPhone: '9820112233',
+          pickupMillis: ts + 86400000,
+          flavour: 'Belgian Chocolate Truffle',
+          weightLabel: '1 kg',
+          layers: 2,
+          isEggless: true,
+          messageOnCake: 'Happy Birthday!',
+          totalPaise: 110000,
+          advancePaise: 50000,
+          balancePaise: 60000,
+          status: 'BOOKED',
+        });
+      } else if (targetBiz === 'SALON_SPA' && (await db.salon_appointments.count()) === 0) {
+        await db.salon_appointments.add({
+          ...baseMeta(),
+          customerName: 'Sneha Deshmukh',
+          customerPhone: '9820554433',
+          serviceName: 'Keratin Hair Spa Treatment',
+          stylistName: 'Riya Sharma',
+          scheduledMillis: ts + 3600000,
+          pricePaise: 180000,
+          status: 'BOOKED',
+        });
+      } else if (targetBiz === 'ELECTRONICS_MOBILE' && (await db.elec_serials.count()) === 0) {
+        await db.elec_serials.bulkPut([
+          { ...baseMeta(), productId: '', productName: 'Samsung Galaxy A55 5G', imeiOrSerial: '358240051111110', status: 'IN_STOCK', warrantyMonths: 12 },
+          { ...baseMeta(), productId: '', productName: 'Redmi Note 14 Pro 5G', imeiOrSerial: '864920042222221', status: 'IN_STOCK', warrantyMonths: 12 },
+        ]);
+      } else if (targetBiz === 'GYM_FITNESS' && (await db.gym_plans.count()) === 0) {
+        await db.gym_plans.bulkPut([
+          { ...baseMeta(), name: 'Monthly Unlimited', durationDays: 30, pricePaise: 150000, registrationFeePaise: 0, facilities: 'Cardio + Weights', includesPt: false, maxDiscountPercent: 10, isActive: true },
+          { ...baseMeta(), name: 'Quarterly Transformation', durationDays: 90, pricePaise: 399900, registrationFeePaise: 0, facilities: 'Full Gym + Steam', includesPt: false, maxDiscountPercent: 15, isActive: true },
+        ]);
+      } else if (targetBiz === 'JEWELLERY' && (await db.jewel_items.count()) === 0) {
+        await db.jewel_items.bulkPut([
+          { ...baseMeta(), name: '22K Gold Classic Band Ring', sku: 'JWL-001', barcode: 'JWL-7001001', metalType: 'GOLD', purity: '22K', grossWeightMg: 4200, stoneWeightMg: 0, netWeightMg: 4200, stoneDetails: '', stoneChargePaise: 0, makingChargeType: 'PERCENT', makingChargeValue: 12, wastagePercent: 3, huid: 'AB12CD', isHallmarked: true, purchaseCostPaise: 2980000, status: 'IN_STOCK' },
+          { ...baseMeta(), name: '22K Gold Temple Necklace', sku: 'JWL-002', barcode: 'JWL-7001002', metalType: 'GOLD', purity: '22K', grossWeightMg: 19200, stoneWeightMg: 700, netWeightMg: 18500, stoneDetails: 'Ruby', stoneChargePaise: 45000, makingChargeType: 'PERCENT', makingChargeValue: 14, wastagePercent: 3, huid: 'XY98ZT', isHallmarked: true, purchaseCostPaise: 13200000, status: 'IN_STOCK' },
+        ]);
+      } else if (targetBiz === 'BOOKS_STATIONERY' && (await db.book_products.count()) === 0) {
+        await db.book_products.bulkPut([
+          { ...baseMeta(), title: 'NCERT Mathematics Class 10', productType: 'BOOK', isbn: '9788174506344', author: 'NCERT', publisher: 'NCERT', edition: '2026', language: 'English', subject: 'Maths', classGrade: '10', board: 'CBSE', schoolName: '', academicYear: '2026-27', medium: 'English', purchasePaise: 13200, retailPaise: 16500, wholesalePaise: 14500, gstRateBps: 0, stockQty: 45, lowStockAlert: 10 },
+          { ...baseMeta(), title: 'Classmate 200pg Spiral Notebook', productType: 'NOTEBOOK', isbn: '', author: '', publisher: 'ITC', edition: '', language: 'English', subject: '', classGrade: '', board: '', schoolName: '', academicYear: '2026-27', medium: 'English', purchasePaise: 6200, retailPaise: 8500, wholesalePaise: 7200, gstRateBps: 1200, stockQty: 80, lowStockAlert: 15 },
+        ]);
+      } else if (targetBiz === 'FOOTWEAR' && (await db.fw_products.count()) === 0) {
+        const p1 = { ...baseMeta(), brand: 'Nike', model: 'Air Runner', sku: 'FTW-001', category: 'Sports', gender: 'Unisex' as const, material: 'Mesh', purchasePaise: 245000, mrpPaise: 399900, salePaise: 349900, gstRateBps: 1200 };
+        await db.fw_products.add(p1);
+        await db.fw_variants.bulkPut([
+          { ...baseMeta(), productId: p1.id, sizeSystem: 'UK', sizeLabel: '7.5', colour: 'Black', barcode: 'VAR-9001001', stockQty: 6, lowStockAlert: 2 },
+          { ...baseMeta(), productId: p1.id, sizeSystem: 'UK', sizeLabel: '8', colour: 'White', barcode: 'VAR-9001002', stockQty: 8, lowStockAlert: 2 },
+        ]);
+      }
     }
   );
 }

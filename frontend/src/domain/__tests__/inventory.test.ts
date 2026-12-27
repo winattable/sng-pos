@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, baseMeta, ensureInitialized } from '../../db/database';
-import { adjustItemStock, completeBill, voidBill } from '../../db/repositories';
+import { adjustItemStock, completeBill, loadDemoSample, voidBill } from '../../db/repositories';
 import { computeItemStockValuePaise, isLowStockItem } from '../inventory';
 import type { Item } from '../../db/types';
 
@@ -143,5 +143,17 @@ describe('SNG POS Inventory & Auto Stock Deduction', () => {
     expect(low).toHaveLength(2);
     expect(computeItemStockValuePaise(items[0])).toBe(5000);
     expect(computeItemStockValuePaise(items[1])).toBe(4000); // falls back to salePricePaise
+  });
+
+  it('5. Demo catalog loads business-specific items for each business type without leaking General Store items', async () => {
+    await loadDemoSample('JEWELLERY');
+    const jewelCatalog = await db.items.toArray();
+    expect(jewelCatalog.some((i) => i.name.includes('22K Gold'))).toBe(true);
+    expect(jewelCatalog.some((i) => i.name.includes('Basmati Rice'))).toBe(false);
+
+    await loadDemoSample('RESTAURANT');
+    const restCatalog = await db.items.toArray();
+    expect(restCatalog.some((i) => i.name.includes('Masala Dosa'))).toBe(true);
+    expect(restCatalog.some((i) => i.name.includes('22K Gold'))).toBe(false);
   });
 });
