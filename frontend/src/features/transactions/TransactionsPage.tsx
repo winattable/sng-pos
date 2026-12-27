@@ -26,7 +26,7 @@ export function TransactionsPage() {
   const activeUserId = useUiStore((s) => s.activeUserId);
   const pushToast = useUiStore((s) => s.pushToast);
 
-  const [range, setRange] = useState<'TODAY' | 'MONTH' | 'ALL'>('ALL');
+  const [range, setRange] = useState<'TODAY' | 'MONTH' | 'YEAR_1' | 'YEAR_2' | 'ALL'>('YEAR_2');
   const [previewBillId, setPreviewBillId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [voidTarget, setVoidTarget] = useState<{ id: string; billNumber: string } | null>(null);
@@ -107,6 +107,18 @@ export function TransactionsPage() {
     if (range === 'MONTH') {
       const d = new Date();
       d.setDate(1);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    }
+    if (range === 'YEAR_1') {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 1);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    }
+    if (range === 'YEAR_2') {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 2);
       d.setHours(0, 0, 0, 0);
       return d.getTime();
     }
@@ -290,8 +302,8 @@ export function TransactionsPage() {
       <PageHeader
         title={titleMap[kind] || 'Transactions'}
         actions={
-          <div className="flex items-center gap-2">
-            {(['TODAY', 'MONTH', 'ALL'] as const).map((r) => (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(['TODAY', 'MONTH', 'YEAR_1', 'YEAR_2', 'ALL'] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
@@ -301,7 +313,15 @@ export function TransactionsPage() {
                     : 'bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-secondary)]'
                 }`}
               >
-                {r === 'TODAY' ? 'Today' : r === 'MONTH' ? 'This Month' : 'All Time'}
+                {r === 'TODAY'
+                  ? 'Today'
+                  : r === 'MONTH'
+                  ? 'This Month'
+                  : r === 'YEAR_1'
+                  ? 'Last 1 Year'
+                  : r === 'YEAR_2'
+                  ? 'Last 2 Years'
+                  : 'All Time'}
               </button>
             ))}
             {kind !== 'sale' && (

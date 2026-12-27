@@ -1240,6 +1240,130 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
       }));
       await db.items.bulkPut(demoItems);
 
+      // Seed 24 months of realistic past sales history (1 to 24 months ago — keeps Today's Sales clean)
+      const nowDate = new Date();
+      const seriesPrefix = bizMeta.invoiceSeries.split('-')[0] || 'SNG';
+      const historicalBills: T.Bill[] = [];
+      const historicalLines: T.BillLine[] = [];
+      const historicalPayments: T.Payment[] = [];
+      const sampleCustomers = [
+        { id: 'customer_cash_sale', name: 'Cash Sale' },
+        { id: 'customer_cash_sale', name: 'Aarav Kulkarni' },
+        { id: 'customer_cash_sale', name: 'Sneha Deshmukh' },
+      ];
+      const modes: T.PaymentMode[] = ['UPI', 'CASH', 'CARD'];
+
+      for (let monthsAgo = 1; monthsAgo <= 24; monthsAgo++) {
+        const d = new Date(nowDate.getFullYear(), nowDate.getMonth() - monthsAgo, 14, 15, 30, 0);
+        const billTs = d.getTime();
+        const itemA = demoItems[monthsAgo % demoItems.length];
+        const itemB = demoItems[(monthsAgo + 2) % demoItems.length];
+        if (!itemA || !itemB) continue;
+
+        // Slight organic upward growth over the past 24 months
+        const qtyA = 2 + (monthsAgo % 3) + (monthsAgo <= 12 ? 1 : 0);
+        const qtyB = 1 + ((monthsAgo + 1) % 3);
+        const amtA = itemA.salePricePaise * qtyA;
+        const amtB = itemB.salePricePaise * qtyB;
+        const totalGross = amtA + amtB;
+        const gstBps = itemA.gstRateBps || bizMeta.defaultGstBps;
+        const taxablePaise = Math.round((totalGross * 10000) / (10000 + gstBps));
+        const taxPaise = totalGross - taxablePaise;
+        const cgstPaise = Math.floor(taxPaise / 2);
+        const sgstPaise = taxPaise - cgstPaise;
+        const payMode = modes[monthsAgo % modes.length];
+        const cust = sampleCustomers[monthsAgo % sampleCustomers.length];
+        const fyYear = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1;
+        const fyStr = `${fyYear}-${String((fyYear + 1) % 100).padStart(2, '0')}`;
+        const billNumber = `${seriesPrefix}/${fyStr}/${String(100 + (25 - monthsAgo)).padStart(4, '0')}`;
+        const billId = baseMeta().id;
+
+        historicalBills.push({
+          id: billId,
+          shopId: DEFAULT_SHOP_ID,
+          createdAt: billTs,
+          updatedAt: billTs,
+          syncStatus: 'LOCAL_ONLY',
+          billNumber,
+          customerId: cust.id,
+          customerName: cust.name,
+          staffId: 'user_owner',
+          staffName: pack.ownerName,
+          subtotalPaise: totalGross,
+          discountPaise: 0,
+          serviceChargePaise: 0,
+          taxablePaise,
+          cgstPaise,
+          sgstPaise,
+          igstPaise: 0,
+          taxPaise,
+          roundOffPaise: 0,
+          grandTotalPaise: totalGross,
+          paidPaise: totalGross,
+          balancePaise: 0,
+          paymentSummary: payMode,
+          status: 'PAID',
+          notes: 'Historical 2-year record',
+          isInterState: false,
+        });
+
+        historicalLines.push(
+          {
+            ...baseMeta(),
+            createdAt: billTs,
+            updatedAt: billTs,
+            billId,
+            itemId: itemA.id,
+            itemName: itemA.name,
+            hsnCode: itemA.hsnCode,
+            sku: itemA.sku,
+            quantity: qtyA,
+            unit: itemA.unit,
+            unitPricePaise: itemA.salePricePaise,
+            mrpPaise: itemA.mrpPaise,
+            discountPaise: 0,
+            gstRateBps: itemA.gstRateBps,
+            taxablePaise: Math.round((amtA * 10000) / (10000 + itemA.gstRateBps)),
+            taxPaise: amtA - Math.round((amtA * 10000) / (10000 + itemA.gstRateBps)),
+            lineTotalPaise: amtA,
+          },
+          {
+            ...baseMeta(),
+            createdAt: billTs,
+            updatedAt: billTs,
+            billId,
+            itemId: itemB.id,
+            itemName: itemB.name,
+            hsnCode: itemB.hsnCode,
+            sku: itemB.sku,
+            quantity: qtyB,
+            unit: itemB.unit,
+            unitPricePaise: itemB.salePricePaise,
+            mrpPaise: itemB.mrpPaise,
+            discountPaise: 0,
+            gstRateBps: itemB.gstRateBps,
+            taxablePaise: Math.round((amtB * 10000) / (10000 + itemB.gstRateBps)),
+            taxPaise: amtB - Math.round((amtB * 10000) / (10000 + itemB.gstRateBps)),
+            lineTotalPaise: amtB,
+          }
+        );
+
+        historicalPayments.push({
+          ...baseMeta(),
+          createdAt: billTs,
+          updatedAt: billTs,
+          billId,
+          mode: payMode,
+          amountPaise: totalGross,
+        });
+      }
+
+      if (historicalBills.length > 0) {
+        await db.bills.bulkPut(historicalBills);
+        await db.bill_lines.bulkPut(historicalLines);
+        await db.payments.bulkPut(historicalPayments);
+      }
+
       // Seed 3 business-relevant saved barcodes
       const first = demoItems[0];
       const second = demoItems[1];

@@ -6,9 +6,10 @@ import { Download, Printer, ChevronDown, ChevronRight, Lock, Unlock } from 'luci
 import { db, baseMeta } from '../../db/database';
 import { formatDate, formatDateTime, formatInr, nowMs, parseRupeesToPaise, startOfDayMs } from '../../domain/money';
 import { useUiStore } from '../../store/uiStore';
-import { Badge, Button, Input, Modal, PageHeader, Panel } from '../../components/ui';
+import { Badge, Button, HighlightCard, Input, Modal, PageHeader, Panel } from '../../components/ui';
 
 type ReportCode =
+  | 'TWO_YEAR_SALES'
   | 'BUSINESS_REPORT'
   | 'DAY_BOOK'
   | 'RECEIVABLE_PAYABLE'
@@ -33,13 +34,14 @@ type ReportCode =
   | 'DAY_CUT_OFF';
 
 const FEATURED_REPORTS: Array<{ code: ReportCode; label: string; desc: string }> = [
-  { code: 'BUSINESS_REPORT', label: "Today's Sales", desc: 'Total sales, bill count & payment split' },
+  { code: 'TWO_YEAR_SALES', label: '2-Year Sales History', desc: 'Past 24 months sales, YoY growth & payment split' },
+  { code: 'BUSINESS_REPORT', label: 'Sales Summary', desc: 'Detailed invoice list, tax, discount & payment mode' },
   { code: 'DAY_BOOK', label: 'Day Book', desc: 'Chronological sales, purchases, expenses & money flow' },
-  { code: 'RECEIVABLE_PAYABLE', label: 'Customer & Supplier Balances', desc: 'Separate receivable & payable balances' },
   { code: 'STOCK_SUMMARY', label: 'Stock Summary', desc: 'Current qty, low-stock flags & stock value' },
 ];
 
 const MORE_REPORTS: Array<{ code: ReportCode; group: string; label: string }> = [
+  { code: 'RECEIVABLE_PAYABLE', group: 'Customers', label: 'Customer & Supplier Balances' },
   { code: 'SALE', group: 'Sales & Money', label: 'Sales List' },
   { code: 'DISCOUNT', group: 'Sales & Money', label: 'Discounts Given' },
   { code: 'KOT', group: 'Sales & Money', label: 'Kitchen Tickets (KOT)' },
@@ -70,7 +72,7 @@ export function ReportsPage() {
       ? 'STOCK_SUMMARY'
       : reportType === 'shifts'
       ? 'DAY_CUT_OFF'
-      : 'BUSINESS_REPORT'
+      : 'TWO_YEAR_SALES'
   );
 
   useEffect(() => {
@@ -78,7 +80,7 @@ export function ReportsPage() {
     else if (reportType === 'shifts') setSelected('DAY_CUT_OFF');
   }, [reportType]);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [range, setRange] = useState<'TODAY' | 'MONTH' | 'ALL'>('ALL');
+  const [range, setRange] = useState<'TODAY' | 'MONTH' | 'YEAR_1' | 'YEAR_2' | 'ALL'>('YEAR_2');
   const [shiftModal, setShiftModal] = useState<'OPEN' | 'CLOSE' | null>(null);
   const [cashFloatStr, setCashFloatStr] = useState('');
 
@@ -104,13 +106,94 @@ export function ReportsPage() {
       d.setHours(0, 0, 0, 0);
       return d.getTime();
     }
+    if (range === 'YEAR_1') {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 1);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    }
+    if (range === 'YEAR_2') {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 2);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    }
     return 0;
   }, [range]);
+
+  const twoYearStats = useMemo(() => {
+    const now = new Date();
+    const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).getTime();
+    const twoYearsAgo = new Date(now.getFullYear() - 2, now.getMonth(), now.getDate()).getTime();
+    const valid = bills.filter((b) => b.status !== 'VOID' && b.createdAt >= twoYearsAgo);
+    let last12 = 0;
+    let prev12 = 0;
+    let totalBills = 0;
+    for (const b of valid) {
+      totalBills += 1;
+      if (b.createdAt >= oneYearAgo) last12 += b.grandTotalPaise;
+      else prev12 += b.grandTotalPaise;
+    }
+    const total24 = last12 + prev12;
+    const yoyPct = prev12 > 0 ? Math.round(((last12 - prev12) / prev12) * 100) : null;
+    return { total24, last12, prev12, totalBills, yoyPct };
+  }, [bills]);
 
   const reportData = useMemo<{ columns: string[]; rows: string[][] }>(() => {
     const validBills = bills.filter((b) => b.createdAt >= minMillis && b.status !== 'VOID');
 
     switch (selected) {
+      case 'TWO_YEAR_SALES': {
+        const now = new Date();
+        const buckets = new Map<
+          string,
+          { label: string; sortKey: number; count: number; cash: number; upi: number; other: number; tax: number; total: number }
+        >();
+        for (let i = 0; i < 24; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          const label = d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+          buckets.set(key, {
+            label,
+            sortKey: d.getTime(),
+            count: 0,
+            cash: 0,
+            upi: 0,
+            other: 0,
+            tax: 0,
+            total: 0,
+          });
+        }
+        const twoYearsAgo = new Date(now.getFullYear(), now.getMonth() - 23, 1).getTime();
+        for (const b of bills) {
+          if (b.status === 'VOID' || b.createdAt < twoYearsAgo) continue;
+          const d = new Date(b.createdAt);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          const bk = buckets.get(key);
+          if (!bk) continue;
+          bk.count += 1;
+          bk.tax += b.taxPaise;
+          bk.total += b.grandTotalPaise;
+          const mode = (b.paymentSummary || '').toUpperCase();
+          if (mode.includes('UPI')) bk.upi += b.grandTotalPaise;
+          else if (mode.includes('CASH')) bk.cash += b.grandTotalPaise;
+          else bk.other += b.grandTotalPaise;
+        }
+        const ordered = Array.from(buckets.values()).sort((a, b) => b.sortKey - a.sortKey);
+        return {
+          columns: ['Month', 'Bills', 'Cash', 'UPI', 'Card / Credit', 'GST', 'Total Sales'],
+          rows: ordered.map((m) => [
+            m.label,
+            String(m.count),
+            formatInr(m.cash),
+            formatInr(m.upi),
+            formatInr(m.other),
+            formatInr(m.tax),
+            formatInr(m.total),
+          ]),
+        };
+      }
+
       case 'BUSINESS_REPORT':
       case 'SALE':
         return {
@@ -449,6 +532,45 @@ export function ReportsPage() {
         }
       />
 
+      {/* 2-Year Sales KPI Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <HighlightCard className="p-4">
+          <div className="text-[12px] font-semibold text-[var(--text-secondary)]">Past 2 Years Sales</div>
+          <div className="mt-1 font-display text-[22px] sm:text-[24px] font-bold tabular-nums text-[var(--growth-green)]">
+            {formatInr(twoYearStats.total24)}
+          </div>
+          <div className="text-[11.5px] text-[var(--text-secondary)] mt-0.5 tabular-nums">
+            {twoYearStats.totalBills} bills · 24 months
+          </div>
+        </HighlightCard>
+        <Panel className="p-4">
+          <div className="text-[12px] font-semibold text-[var(--text-secondary)]">Last 12 Months</div>
+          <div className="mt-1 font-display text-[22px] sm:text-[24px] font-bold tabular-nums text-[var(--text-primary)]">
+            {formatInr(twoYearStats.last12)}
+          </div>
+        </Panel>
+        <Panel className="p-4">
+          <div className="text-[12px] font-semibold text-[var(--text-secondary)]">Previous 12 Months</div>
+          <div className="mt-1 font-display text-[22px] sm:text-[24px] font-bold tabular-nums text-[var(--text-primary)]">
+            {formatInr(twoYearStats.prev12)}
+          </div>
+        </Panel>
+        <Panel className="p-4">
+          <div className="text-[12px] font-semibold text-[var(--text-secondary)]">Year-over-Year Growth</div>
+          <div
+            className={`mt-1 font-display text-[22px] sm:text-[24px] font-bold tabular-nums ${
+              twoYearStats.yoyPct != null && twoYearStats.yoyPct < 0
+                ? 'text-[var(--danger)]'
+                : 'text-[var(--growth-green)]'
+            }`}
+          >
+            {twoYearStats.yoyPct == null
+              ? '—'
+              : `${twoYearStats.yoyPct >= 0 ? '+' : ''}${twoYearStats.yoyPct}%`}
+          </div>
+        </Panel>
+      </div>
+
       {/* 4 Featured Everyday Reports */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {FEATURED_REPORTS.map((r) => (
@@ -507,8 +629,8 @@ export function ReportsPage() {
               {reportData.rows.length} {reportData.rows.length === 1 ? 'row' : 'rows'}
             </Badge>
           </div>
-          <div className="flex items-center gap-1">
-            {(['TODAY', 'MONTH', 'ALL'] as const).map((r) => (
+          <div className="flex items-center gap-1 flex-wrap">
+            {(['TODAY', 'MONTH', 'YEAR_1', 'YEAR_2', 'ALL'] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
@@ -518,7 +640,15 @@ export function ReportsPage() {
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
                 }`}
               >
-                {r === 'TODAY' ? 'Today' : r === 'MONTH' ? 'This Month' : 'All Time'}
+                {r === 'TODAY'
+                  ? 'Today'
+                  : r === 'MONTH'
+                  ? 'This Month'
+                  : r === 'YEAR_1'
+                  ? 'Last 1 Year'
+                  : r === 'YEAR_2'
+                  ? 'Last 2 Years'
+                  : 'All Time'}
               </button>
             ))}
           </div>
