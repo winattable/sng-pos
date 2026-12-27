@@ -23,7 +23,6 @@ import {
   BackupDataSettingsPage,
   BillDesignSettingsPage,
   BillingOptionsSettingsPage,
-  DiagnosticsSettingsPage,
   IndustryConfigSettingsPage,
   LoyaltyDiscountsSettingsPage,
   PaymentsGstSettingsPage,
@@ -135,7 +134,7 @@ export function AppRouter() {
             <Route path="/settings/appearance" element={<AppearanceLanguageSettingsPage />} />
             <Route path="/settings/voice" element={<VoiceGuidanceSettingsPage />} />
             <Route path="/settings/data" element={<BackupDataSettingsPage />} />
-            <Route path="/settings/diagnostics" element={<DiagnosticsSettingsPage />} />
+            <Route path="/settings/diagnostics" element={<Navigate to="/settings" replace />} />
             <Route path="/industry-config" element={<IndustryConfigSettingsPage />} />
 
             {/* More Tools & Help/Feedback Routes */}

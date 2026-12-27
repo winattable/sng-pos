@@ -33,7 +33,6 @@ import {
   Languages,
   Volume2,
   Database,
-  Activity,
   Sparkles,
   Crown,
   Share2,
@@ -44,6 +43,7 @@ import {
   Wand2,
   AlertTriangle,
   Boxes,
+  Bot,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../db/database';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
@@ -58,7 +58,9 @@ import {
 import { formatDateTime } from '../domain/money';
 import { useUiStore } from '../store/uiStore';
 import { useT } from '../i18n';
+import { LanguageDomTranslator } from '../i18n/domTranslator';
 import { CommandPalette } from './CommandPalette';
+import { HelpBotDrawer } from '../components/HelpBotDrawer';
 import { Badge, Button, Modal, Panel, ToastHost } from '../components/ui';
 
 const SIDEBAR_ACCORDION_KEY = 'sng_pos_sidebar_open_groups_v11';
@@ -170,6 +172,7 @@ export function AppShell() {
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [staffSwitchOpen, setStaffSwitchOpen] = useState(false);
+  const [helpBotOpen, setHelpBotOpen] = useState(false);
   const [mobileNavVisible, setMobileNavVisible] = useState(true);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(loadOpenGroups);
   const lastScrollY = useRef(0);
@@ -308,7 +311,6 @@ export function AppShell() {
           { label: 'Purchase Stock-In', to: '/transactions/purchase', icon: <ShoppingBag size={16} />, visible: staffVis.canViewSuppliers },
           { label: 'Returns & Exchanges', to: '/transactions/sale-return', icon: <RotateCcw size={16} />, visible: staffVis.canBill },
           { label: 'Fashion Reports', to: '/reports', icon: <BarChart3 size={16} />, visible: staffVis.canViewReports && entitlements.hasOwnerPrivatePanel },
-          { label: 'Fashion Settings', to: '/settings/industry-config', icon: <Sliders size={16} />, visible: staffVis.canManageSettings },
         ]
       : [
           ...bizMeta.hubTabs.map((ht, i) => ({
@@ -401,11 +403,12 @@ export function AppShell() {
     ...(entitlements.hasBarcodeSoftware
       ? [{ label: 'Barcode & Labels', to: '/barcodes', icon: <Barcode size={16} /> }]
       : []),
-    { label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} /> },
+    ...(bizMeta.code !== 'FASHION_RETAIL'
+      ? [{ label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} /> }]
+      : []),
     { label: 'Language & Appearance', to: '/settings/appearance', icon: <Languages size={16} /> },
     { label: 'Voice Guidance', to: '/settings/voice', icon: <Volume2 size={16} /> },
     { label: 'Backup & Import', to: '/settings/data', icon: <Database size={16} /> },
-    { label: 'Health Check / Diagnostics', to: '/settings/diagnostics', icon: <Activity size={16} /> },
     { label: 'Setup Wizard', to: '/onboarding', icon: <Wand2 size={16} /> },
   ];
 
@@ -677,6 +680,17 @@ export function AppShell() {
           </button>
 
           <div className="flex items-center gap-2">
+            {/* SNG Help Bot — positioned directly on the left side of the Printer icon */}
+            <button
+              type="button"
+              onClick={() => setHelpBotOpen(true)}
+              data-testid="topbar_help_bot_btn"
+              title="SNG Help Assistant"
+              aria-label="SNG Help Assistant"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--primary-soft)] border border-[var(--highlight-border)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white sng-transition cursor-pointer"
+            >
+              <Bot size={18} strokeWidth={1.85} />
+            </button>
             {staffVis.canManageSettings && (
               <>
                 <button
@@ -925,6 +939,8 @@ export function AppShell() {
       </Modal>
 
       <CommandPalette />
+      <HelpBotDrawer open={helpBotOpen} onClose={() => setHelpBotOpen(false)} />
+      <LanguageDomTranslator />
       <ToastHost />
     </div>
   );

@@ -12,7 +12,6 @@ import {
   Languages,
   Volume2,
   Database,
-  Activity,
   HelpCircle,
   MessageSquare,
   Download,
@@ -92,7 +91,9 @@ export function SettingsOverviewPage() {
       title: 'My Shop',
       items: [
         { label: 'Shop Profile', sub: 'Name, logo, phone, address, GSTIN', to: '/settings/profile', icon: <Store size={17} /> },
-        { label: `${bizMeta.shortName} Settings`, sub: 'Active industry toggles & defaults', to: '/settings/industry-config', icon: <Sliders size={17} /> },
+        ...(bizMeta.code !== 'FASHION_RETAIL'
+          ? [{ label: `${bizMeta.shortName} Settings`, sub: 'Active industry toggles & defaults', to: '/settings/industry-config', icon: <Sliders size={17} /> }]
+          : []),
         { label: 'Setup Wizard', sub: 'Change language, business type & shop name', to: '/onboarding', icon: <Check size={17} /> },
       ],
     },
@@ -122,7 +123,6 @@ export function SettingsOverviewPage() {
       title: 'Data',
       items: [
         { label: 'Backup & Import', sub: 'Full 81-table JSON backup, restore & CSV export', to: '/settings/data', icon: <Database size={17} /> },
-        { label: 'Health Check / Diagnostics', sub: 'DB row counts, storage quota & offline state', to: '/settings/diagnostics', icon: <Activity size={17} /> },
       ],
     },
     {

@@ -17,8 +17,11 @@ import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import {
   PLAN_LIST,
   buildPlanWhatsAppUrl,
+  loadReferralRewards,
+  recordReferralConversion,
   useSubscription,
   type PlanTier,
+  type ReferralRewardRecord,
 } from '../../domain/subscription';
 import { formatDateTime } from '../../domain/money';
 import { useUiStore } from '../../store/uiStore';
@@ -364,31 +367,63 @@ export function ActiveDevicesPage() {
 export function ReferralsPage() {
   const pushToast = useUiStore((s) => s.pushToast);
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  const { sub, daysRemaining } = useSubscription();
+
+  const [rewards, setRewards] = useState<ReferralRewardRecord[]>(() => loadReferralRewards());
+  const [friendName, setFriendName] = useState('');
+  const [friendPlan, setFriendPlan] = useState<PlanTier>('SILVER');
+
   const code = `SNG-${(shop?.name || 'SHOP').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase() || 'POS'}26`;
   const link = `${window.location.origin}/?ref=${code}`;
 
+  const handleClaimReferral = () => {
+    if (!friendName.trim()) {
+      pushToast({ message: "Enter your referred friend's name or shop name.", tone: 'warning' });
+      return;
+    }
+    const res = recordReferralConversion({ friendName, planBought: friendPlan });
+    setRewards(loadReferralRewards());
+    setFriendName('');
+    pushToast({
+      message: `+1 Free Month (+30 days) added to your subscription for referring ${res.reward.friendName}!`,
+    });
+  };
+
   return (
     <div className="space-y-5 max-w-2xl">
-      <PageHeader title="Referrals" subtitle="Invite fellow shopkeepers to SNG POS." />
+      <PageHeader
+        title="Referrals — Get 1 Month Free"
+        subtitle="Refer 1 shopkeeper using your code. When they buy ANY plan (Basic, Silver, or Gold), you get +1 Month FREE!"
+      />
+
       <HighlightCard className="p-6 space-y-4">
-        <div className="font-display text-[18px] font-bold">Your Referral Code</div>
-        <div className="font-mono-code text-[24px] font-bold text-[var(--primary)]">{code}</div>
-        <div className="text-[13px] text-[var(--text-secondary)] break-all">{link}</div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="font-display text-[18px] font-bold">Your Referral Code</div>
+          <Badge tone="positive">
+            {rewards.length} Free {rewards.length === 1 ? 'Month' : 'Months'} Earned · {daysRemaining}d left
+          </Badge>
+        </div>
+        <div className="font-mono-code text-[26px] font-bold text-[var(--primary)]">{code}</div>
+        <div className="text-[13px] text-[var(--text-secondary)]">
+          Reward rule: <strong>1 Referred Buyer (any plan) = +1 Month FREE (+30 days)</strong> added directly to your subscription expiry ({formatDateTime(sub.expiresAt)}).
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="primary"
             onClick={() => {
-              navigator.clipboard?.writeText(link);
-              pushToast({ message: 'Referral link copied.' });
+              navigator.clipboard?.writeText(code);
+              pushToast({ message: `Referral code ${code} copied.` });
             }}
           >
-            <Copy size={15} /> Copy Invite Link
+            <Copy size={15} /> Copy Code
           </Button>
           <Button
             variant="secondary"
             onClick={() =>
               window.open(
-                `https://wa.me/?text=${encodeURIComponent(`Try SNG POS for fast offline billing & barcodes: ${link}`)}`,
+                `https://wa.me/?text=${encodeURIComponent(
+                  `Try SNG POS for fast offline billing, GST & barcodes! Use my referral code ${code} when you buy any plan: ${link}`
+                )}`,
                 '_blank',
                 'noopener,noreferrer'
               )
@@ -398,6 +433,64 @@ export function ReferralsPage() {
           </Button>
         </div>
       </HighlightCard>
+
+      {/* Record Successful Referral (+1 Month Free) */}
+      <Panel className="p-6 space-y-4">
+        <div>
+          <div className="font-display text-[16px] font-bold">Add Referred Shopkeeper (+1 Month Free)</div>
+          <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
+            Once your referred friend buys any SNG POS plan, log it here to immediately extend your subscription by 1 free month.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Input
+            label="Friend's Name / Shop *"
+            placeholder="e.g. Sharma Menswear"
+            value={friendName}
+            onChange={(e) => setFriendName(e.target.value)}
+          />
+          <Select
+            label="Plan Purchased"
+            value={friendPlan}
+            onChange={(e) => setFriendPlan(e.target.value as PlanTier)}
+          >
+            <option value="BASIC">Basic Plan</option>
+            <option value="SILVER">Silver Plan</option>
+            <option value="GOLD">Gold Plan</option>
+          </Select>
+        </div>
+        <Button variant="primary" onClick={handleClaimReferral} data-testid="claim_referral_btn">
+          <Plus size={15} /> Claim +1 Month Free
+        </Button>
+      </Panel>
+
+      {rewards.length > 0 && (
+        <Panel className="overflow-hidden">
+          <div className="px-5 py-3 border-b border-[var(--border-subtle)] font-display text-[15px] font-bold">
+            Referral Rewards History ({rewards.length})
+          </div>
+          <table className="sng-table">
+            <thead>
+              <tr>
+                <th>Friend / Shop</th>
+                <th>Plan Bought</th>
+                <th>Date</th>
+                <th className="text-right">Reward</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rewards.map((r) => (
+                <tr key={r.id}>
+                  <td className="font-semibold">{r.friendName}</td>
+                  <td><Badge tone="accent">{r.planBought}</Badge></td>
+                  <td className="tabular-nums text-[var(--text-secondary)]">{formatDateTime(r.createdAt)}</td>
+                  <td className="text-right font-bold text-[var(--growth-green)]">+1 Month Free</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Panel>
+      )}
     </div>
   );
 }

@@ -34,7 +34,17 @@ export interface SubscriptionRecord {
 
 export const SALES_WHATSAPP_NUMBER = '917385629784';
 export const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+export const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 const SUB_STORAGE_KEY = 'sng_pos_subscription_v11';
+const REFERRALS_STORAGE_KEY = 'sng_pos_referrals_v11';
+
+export interface ReferralRewardRecord {
+  id: string;
+  friendName: string;
+  planBought: PlanTier;
+  rewardDays: number;
+  createdAt: number;
+}
 
 export const PLAN_CATALOG: Record<PlanTier, PlanEntitlements> = {
   BASIC: {
@@ -247,11 +257,64 @@ export function useSubscription() {
     setNow(Date.now());
   };
 
+  const addFreeMonth = () => {
+    const current = loadSubscription();
+    const base = Math.max(Date.now(), current.expiresAt);
+    const next: SubscriptionRecord = {
+      ...current,
+      expiresAt: base + ONE_MONTH_MS,
+    };
+    saveSubscription(next);
+    setSub(next);
+    setNow(Date.now());
+    return next;
+  };
+
   return {
     sub,
     expired,
     daysRemaining,
     entitlements,
     selectPlan,
+    addFreeMonth,
   };
+}
+
+export function loadReferralRewards(): ReferralRewardRecord[] {
+  try {
+    const raw = localStorage.getItem(REFERRALS_STORAGE_KEY);
+    if (raw) return JSON.parse(raw) as ReferralRewardRecord[];
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function recordReferralConversion(params: {
+  friendName: string;
+  planBought: PlanTier;
+}): { reward: ReferralRewardRecord; subscription: SubscriptionRecord } {
+  const current = loadSubscription();
+  const base = Math.max(Date.now(), current.expiresAt);
+  const nextSub: SubscriptionRecord = {
+    ...current,
+    expiresAt: base + ONE_MONTH_MS,
+  };
+  saveSubscription(nextSub);
+
+  const reward: ReferralRewardRecord = {
+    id: `ref_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    friendName: params.friendName.trim() || 'Referred Shopkeeper',
+    planBought: params.planBought,
+    rewardDays: 30,
+    createdAt: Date.now(),
+  };
+  const existing = loadReferralRewards();
+  const updated = [reward, ...existing];
+  try {
+    localStorage.setItem(REFERRALS_STORAGE_KEY, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  return { reward, subscription: nextSub };
 }

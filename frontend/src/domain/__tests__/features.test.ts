@@ -7,12 +7,16 @@ import {
   summarizeVisibility,
 } from '../staffVisibility';
 import {
+  ONE_MONTH_MS,
   ONE_YEAR_MS,
   buildPlanWhatsAppUrl,
   createYearlySubscription,
   getDaysRemaining,
   isRouteAllowedForPlan,
   isSubscriptionExpired,
+  loadReferralRewards,
+  recordReferralConversion,
+  saveSubscription,
 } from '../subscription';
 
 // Simple in-memory localStorage mock for Node Vitest environment
@@ -120,5 +124,12 @@ describe('WhatsApp Bulk Offers & Staff Visibility', () => {
     expect(url).toContain('https://wa.me/917385629784?text=');
     expect(decodeURIComponent(url)).toContain('Gold Plan');
     expect(decodeURIComponent(url)).toContain('Trendz Fashion Studio');
+
+    // Referral conversion adds +1 Month FREE (+30 days)
+    saveSubscription(sub);
+    const conv = recordReferralConversion({ friendName: 'Sharma Menswear', planBought: 'BASIC' });
+    expect(conv.subscription.expiresAt).toBe(sub.expiresAt + ONE_MONTH_MS);
+    expect(loadReferralRewards()).toHaveLength(1);
+    expect(loadReferralRewards()[0].friendName).toBe('Sharma Menswear');
   });
 });
