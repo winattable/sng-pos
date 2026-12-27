@@ -47,6 +47,7 @@ export function CustomersPage() {
     ) || [];
   const creditEntries = useLiveQuery(() => db.credit_entries.toArray()) || [];
   const bills = useLiveQuery(() => db.bills.toArray()) || [];
+  const billLines = useLiveQuery(() => db.bill_lines.toArray()) || [];
 
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'ALL' | 'DUE' | 'STARRED'>(
@@ -205,6 +206,12 @@ export function CustomersPage() {
 
   const ledgerTimeline = useMemo(() => {
     if (!selectedCustomer) return [];
+    const linesByBill = new Map<string, string[]>();
+    for (const l of billLines) {
+      const arr = linesByBill.get(l.billId) || [];
+      arr.push(`${l.quantity} × ${l.itemName}`);
+      linesByBill.set(l.billId, arr);
+    }
     const cBills = bills
       .filter((b) => b.customerId === selectedCustomer.id)
       .map((b) => ({
@@ -212,6 +219,7 @@ export function CustomersPage() {
         date: b.createdAt,
         title: `Bill ${b.billNumber}`,
         subtitle: b.paymentSummary,
+        itemsSummary: (linesByBill.get(b.id) || []).join(', '),
         amountPaise: b.grandTotalPaise,
         kind: 'BILL' as const,
       }));
@@ -226,11 +234,12 @@ export function CustomersPage() {
         date: e.createdAt,
         title: e.entryType === 'COLLECTION' ? `Collected (${e.paymentMode || 'CASH'})` : 'Udhaar Added',
         subtitle: e.note || '',
+        itemsSummary: '',
         amountPaise: e.amountPaise,
         kind: e.entryType,
       }));
     return [...cBills, ...cEntries].sort((a, b) => b.date - a.date);
-  }, [selectedCustomer, bills, creditEntries]);
+  }, [selectedCustomer, bills, billLines, creditEntries]);
 
   return (
     <div className="space-y-5">
@@ -440,6 +449,12 @@ export function CustomersPage() {
                   {formatInr(selectedCustomer.creditBalancePaise)}
                 </span>
               </div>
+              {selectedCustomer.loyaltyPoints > 0 && (
+                <div className="flex items-center justify-between text-[12.5px] pt-1 border-t border-[var(--border-default)]">
+                  <span className="text-[var(--text-secondary)] font-medium">Loyalty Points</span>
+                  <Badge tone="accent">{selectedCustomer.loyaltyPoints} pts</Badge>
+                </div>
+              )}
 
               {selectedCustomer.creditBalancePaise > 0 && (
                 <div className="pt-2 border-t border-[var(--border-default)] space-y-2.5">
@@ -472,22 +487,27 @@ export function CustomersPage() {
               )}
             </div>
 
-            {/* Chronological Ledger */}
+            {/* Chronological Purchase & Ledger History */}
             <div>
               <div className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)] mb-2">
-                Ledger History
+                Purchase & Ledger History
               </div>
               {ledgerTimeline.length === 0 ? (
                 <div className="text-[13px] text-[var(--text-muted)] py-4">
-                  No transactions recorded yet.
+                  No purchases or transactions recorded yet.
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--border-default)] border border-[var(--border-default)] rounded-[8px]">
                   {ledgerTimeline.map((row) => (
-                    <div key={row.id} className="px-3 py-2.5 flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-medium truncate">{row.title}</div>
-                        <div className="text-[11.5px] text-[var(--text-secondary)]">
+                    <div key={row.id} className="px-3 py-2.5 flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[13px] font-semibold truncate">{row.title}</div>
+                        {row.itemsSummary && (
+                          <div className="text-[12px] text-[var(--text-primary)] mt-0.5 leading-snug">
+                            Bought: {row.itemsSummary}
+                          </div>
+                        )}
+                        <div className="text-[11.5px] text-[var(--text-secondary)] mt-0.5">
                           {formatDateTime(row.date)} {row.subtitle ? `· ${row.subtitle}` : ''}
                         </div>
                       </div>

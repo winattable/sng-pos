@@ -23,7 +23,7 @@ import {
   Coins,
 } from 'lucide-react';
 import { db, baseMeta, DEFAULT_SHOP_ID } from '../../db/database';
-import { completeBill } from '../../db/repositories';
+import { completeBill, findOrCreateCustomerForBill } from '../../db/repositories';
 import type { FashionVariant, PaymentMode } from '../../db/types';
 import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
 import { useUiStore } from '../../store/uiStore';
@@ -117,7 +117,8 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
   const [selectedCat, setSelectedCat] = useState<string>('ALL');
   const [cart, setCart] = useState<FashionCartLine[]>([]);
   const [customerId, setCustomerId] = useState<string>('customer_cash_sale');
-  const [customerQuery, setCustomerQuery] = useState('');
+  const [customerNameInput, setCustomerNameInput] = useState('');
+  const [customerPhoneInput, setCustomerPhoneInput] = useState('');
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [customRedeemPts, setCustomRedeemPts] = useState('');
   const [payMode, setPayMode] = useState<PaymentMode>('CASH');
@@ -289,9 +290,14 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
     if (cart.length === 0) return;
     setPaying(true);
     try {
+      const resolved = await findOrCreateCustomerForBill({
+        customerId,
+        name: customerNameInput,
+        phone: customerPhoneInput,
+      });
       const allItems = await db.items.toArray();
       const bill = await completeBill({
-        customerId,
+        customerId: resolved.customerId,
         staffId: activeUserId,
         lines: cart.map((c) => {
           const matchedItem = allItems.find(
@@ -340,13 +346,18 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       });
 
       setCart([]);
+      setCustomerId('customer_cash_sale');
+      setCustomerNameInput('');
+      setCustomerPhoneInput('');
       setRedeemLoyalty(false);
       setCustomRedeemPts('');
       setLastBillId(bill.id);
       setReceiptBillId(bill.id);
       pushToast({
         message:
-          cartSummary.redeemPointsCount > 0
+          resolved.created
+            ? `Paid ${formatInr(bill.grandTotalPaise)} · Saved "${resolved.customerName}" to Customers`
+            : cartSummary.redeemPointsCount > 0
             ? `Paid ${formatInr(bill.grandTotalPaise)} (${cartSummary.redeemPointsCount} loyalty pts used) · ${bill.billNumber}`
             : `Paid ${formatInr(bill.grandTotalPaise)} via ${payMode} · ${bill.billNumber}`,
       });
@@ -657,42 +668,82 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
               )}
             </div>
 
-            {/* Customer Search & Selector + Loyalty Points Wallet */}
+            {/* Customer Name & Phone Capture (auto-matches or auto-creates in Customers) + Loyalty Wallet */}
             <div className="mt-3 space-y-2">
-              <div className="flex items-center gap-1.5">
-                <UserIcon size={15} className="text-[var(--text-secondary)] shrink-0" />
+              <div className="grid grid-cols-2 gap-1.5">
                 <input
                   type="text"
-                  placeholder="Name / phone…"
-                  value={customerQuery}
+                  placeholder="Customer Name"
+                  value={customerNameInput}
                   onChange={(e) => {
-                    const q = e.target.value;
-                    setCustomerQuery(q);
-                    const clean = q.trim().toLowerCase();
+                    const val = e.target.value;
+                    setCustomerNameInput(val);
+                    const clean = val.trim().toLowerCase();
                     if (clean.length >= 2) {
                       const hit = customers.find(
                         (c) =>
                           c.id !== 'customer_cash_sale' &&
-                          (c.name.toLowerCase().includes(clean) || c.phone.includes(clean))
+                          c.name.toLowerCase().includes(clean)
                       );
                       if (hit) {
                         setCustomerId(hit.id);
+                        if (hit.phone) setCustomerPhoneInput(hit.phone);
                         setRedeemLoyalty(false);
                         setCustomRedeemPts('');
+                        return;
+                      }
+                    }
+                    setCustomerId('customer_cash_sale');
+                  }}
+                  className="h-9 px-2.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                />
+                <input
+                  type="tel"
+                  placeholder="Phone Number"
+                  value={customerPhoneInput}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCustomerPhoneInput(val);
+                    const digits = val.replace(/\D/g, '');
+                    if (digits.length >= 6) {
+                      const hit = customers.find(
+                        (c) =>
+                          c.id !== 'customer_cash_sale' &&
+                          c.phone.replace(/\D/g, '').includes(digits)
+                      );
+                      if (hit) {
+                        setCustomerId(hit.id);
+                        setCustomerNameInput(hit.name);
+                        setRedeemLoyalty(false);
+                        setCustomRedeemPts('');
+                        return;
                       }
                     }
                   }}
-                  className="w-28 h-9 px-2.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                  className="h-9 px-2.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[12.5px] tabular-nums text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
                 />
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <UserIcon size={14} className="text-[var(--text-secondary)] shrink-0" />
                 <select
-                  aria-label="Select customer"
+                  aria-label="Select existing customer"
                   value={customerId}
                   onChange={(e) => {
-                    setCustomerId(e.target.value);
+                    const nextId = e.target.value;
+                    setCustomerId(nextId);
+                    const picked = customers.find((c) => c.id === nextId);
+                    if (picked && picked.id !== 'customer_cash_sale') {
+                      setCustomerNameInput(picked.name);
+                      setCustomerPhoneInput(picked.phone || '');
+                    } else {
+                      setCustomerNameInput('');
+                      setCustomerPhoneInput('');
+                    }
                     setRedeemLoyalty(false);
                     setCustomRedeemPts('');
                   }}
-                  className="flex-1 min-w-0 h-9 px-2.5 rounded-[10px] bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[13px] font-semibold text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                  className="flex-1 min-w-0 h-8 px-2.5 rounded-[10px] bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[12.5px] font-semibold text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
                 >
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -702,6 +753,11 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                   ))}
                 </select>
               </div>
+              {!isNamedCustomer && (customerNameInput.trim() || customerPhoneInput.trim()) && (
+                <div className="text-[11.5px] text-[var(--primary)] font-medium">
+                  New customer "{customerNameInput.trim() || customerPhoneInput.trim()}" will be saved automatically on Pay Now.
+                </div>
+              )}
 
               {isNamedCustomer && shop?.loyaltyEnabled && selectedCustomer && (
                 <div

@@ -54,6 +54,77 @@ export async function logAudit(
 }
 
 /**
+ * Find an existing customer by ID, phone, or exact name — or automatically create
+ * a new CUSTOMER record when a walk-in buyer provides their name/phone during billing.
+ */
+export async function findOrCreateCustomerForBill(params: {
+  customerId?: string;
+  name?: string;
+  phone?: string;
+}): Promise<{ customerId: string; created: boolean; customerName: string }> {
+  const cleanName = (params.name || '').trim();
+  const cleanPhone = (params.phone || '').trim();
+  const phoneDigits = cleanPhone.replace(/\D/g, '').slice(-10);
+  const ts = nowMs();
+
+  if (params.customerId && params.customerId !== 'customer_cash_sale') {
+    const existing = await db.customers.get(params.customerId);
+    if (existing) {
+      if (cleanPhone && !existing.phone) {
+        await db.customers.update(existing.id, { phone: cleanPhone, updatedAt: ts });
+      }
+      return { customerId: existing.id, created: false, customerName: existing.name };
+    }
+  }
+
+  if (!cleanName && !cleanPhone) {
+    return { customerId: 'customer_cash_sale', created: false, customerName: 'Cash Sale' };
+  }
+
+  const allCustomers = await db.customers
+    .filter((c) => (c.partyType === 'CUSTOMER' || c.partyType === 'BOTH') && c.id !== 'customer_cash_sale')
+    .toArray();
+
+  if (phoneDigits.length >= 10) {
+    const byPhone = allCustomers.find((c) => c.phone.replace(/\D/g, '').slice(-10) === phoneDigits);
+    if (byPhone) {
+      return { customerId: byPhone.id, created: false, customerName: byPhone.name };
+    }
+  }
+
+  if (cleanName) {
+    const byName = allCustomers.find((c) => c.name.trim().toLowerCase() === cleanName.toLowerCase());
+    if (byName) {
+      if (cleanPhone && !byName.phone) {
+        await db.customers.update(byName.id, { phone: cleanPhone, updatedAt: ts });
+      }
+      return { customerId: byName.id, created: false, customerName: byName.name };
+    }
+  }
+
+  const newCust: T.Customer = {
+    ...baseMeta(),
+    name: cleanName || cleanPhone,
+    phone: cleanPhone,
+    partyType: 'CUSTOMER',
+    gstin: '',
+    groupName: 'Regular',
+    address: '',
+    deliveryAddress: '',
+    birthday: '',
+    notes: 'Added during billing',
+    isStarred: false,
+    isRegularTableCustomer: false,
+    creditBalancePaise: 0,
+    payableBalancePaise: 0,
+    loyaltyPoints: 0,
+    lastBillAt: ts,
+  };
+  await db.customers.add(newCust);
+  return { customerId: newCust.id, created: true, customerName: newCust.name };
+}
+
+/**
  * Atomic checkout transaction:
  * 1. Increments device.lastBillSequence -> sequential invoice number
  * 2. Inserts bills, bill_lines, payments

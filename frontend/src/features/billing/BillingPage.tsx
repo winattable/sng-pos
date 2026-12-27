@@ -13,7 +13,7 @@ import {
   Coins,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../../db/database';
-import { completeBill } from '../../db/repositories';
+import { completeBill, findOrCreateCustomerForBill } from '../../db/repositories';
 import { getBusinessTypeMeta } from '../../domain/businessTypes';
 import { calculateLineTax, computeRoundOff } from '../../domain/gst';
 import { buildUpiUri } from '../../domain/billNumber';
@@ -73,7 +73,8 @@ export function BillingPage() {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [selectedLineKey, setSelectedLineKey] = useState<string | null>(null);
   const [customerId, setCustomerId] = useState<string>('customer_cash_sale');
-  const [customerQuery, setCustomerQuery] = useState('');
+  const [customerNameInput, setCustomerNameInput] = useState('');
+  const [customerPhoneInput, setCustomerPhoneInput] = useState('');
   const [billDiscountStr, setBillDiscountStr] = useState('');
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [customRedeemPts, setCustomRedeemPts] = useState('');
@@ -340,6 +341,11 @@ export function BillingPage() {
   const handleCompleteBill = async () => {
     setSubmitting(true);
     try {
+      const resolved = await findOrCreateCustomerForBill({
+        customerId,
+        name: customerNameInput,
+        phone: customerPhoneInput,
+      });
       const payments: Array<{ mode: PaymentMode; amountPaise: number }> = [];
       const firstAmt = parseRupeesToPaise(paidAmountStr);
       if (payMode !== 'CREDIT' && firstAmt > 0) {
@@ -351,7 +357,7 @@ export function BillingPage() {
       }
 
       const bill = await completeBill({
-        customerId,
+        customerId: resolved.customerId,
         staffId: activeUserId,
         lines: cart,
         billDiscountPaise: totals.discountPaise,
@@ -376,10 +382,17 @@ export function BillingPage() {
       setCart([]);
       setBillDiscountStr('');
       setRedeemLoyalty(false);
+      setCustomRedeemPts('');
       setBillNotes('');
       setCustomerId('customer_cash_sale');
+      setCustomerNameInput('');
+      setCustomerPhoneInput('');
       setCompletedBillId(bill.id);
-      pushToast({ message: `Bill ${bill.billNumber} saved (${formatInr(bill.grandTotalPaise)})` });
+      pushToast({
+        message: resolved.created
+          ? `Bill ${bill.billNumber} saved · Added "${resolved.customerName}" to Customers`
+          : `Bill ${bill.billNumber} saved (${formatInr(bill.grandTotalPaise)})`,
+      });
     } catch (err) {
       pushToast({
         message: err instanceof Error ? err.message : 'Failed to complete bill.',
@@ -561,36 +574,70 @@ export function BillingPage() {
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <UserIcon size={15} className="text-[var(--text-muted)] shrink-0" />
+            <div className="grid grid-cols-2 gap-1.5">
               <input
                 type="text"
-                placeholder="Type customer name or phone…"
-                value={customerQuery}
+                placeholder="Customer Name"
+                value={customerNameInput}
                 onChange={(e) => {
-                  const q = e.target.value;
-                  setCustomerQuery(q);
-                  const clean = q.trim().toLowerCase();
+                  const val = e.target.value;
+                  setCustomerNameInput(val);
+                  const clean = val.trim().toLowerCase();
                   if (clean.length >= 2) {
                     const hit = customers.find(
-                      (c) =>
-                        c.id !== 'customer_cash_sale' &&
-                        (c.name.toLowerCase().includes(clean) || c.phone.includes(clean))
+                      (c) => c.id !== 'customer_cash_sale' && c.name.toLowerCase().includes(clean)
                     );
                     if (hit) {
                       setCustomerId(hit.id);
+                      if (hit.phone) setCustomerPhoneInput(hit.phone);
+                      setRedeemLoyalty(false);
+                      setCustomRedeemPts('');
+                      return;
+                    }
+                  }
+                  setCustomerId('customer_cash_sale');
+                }}
+                className="h-8 px-2.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+              />
+              <input
+                type="tel"
+                placeholder="Phone Number"
+                value={customerPhoneInput}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setCustomerPhoneInput(val);
+                  const digits = val.replace(/\D/g, '');
+                  if (digits.length >= 6) {
+                    const hit = customers.find(
+                      (c) => c.id !== 'customer_cash_sale' && c.phone.replace(/\D/g, '').includes(digits)
+                    );
+                    if (hit) {
+                      setCustomerId(hit.id);
+                      setCustomerNameInput(hit.name);
                       setRedeemLoyalty(false);
                       setCustomRedeemPts('');
                     }
                   }
                 }}
-                className="w-36 sm:w-44 h-8 px-2.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                className="h-8 px-2.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[12.5px] tabular-nums text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
               />
+            </div>
+            <div className="flex items-center gap-2">
+              <UserIcon size={15} className="text-[var(--text-muted)] shrink-0" />
               <select
                 aria-label="Select customer"
                 value={customerId}
                 onChange={(e) => {
-                  setCustomerId(e.target.value);
+                  const nextId = e.target.value;
+                  setCustomerId(nextId);
+                  const picked = customers.find((c) => c.id === nextId);
+                  if (picked && picked.id !== 'customer_cash_sale') {
+                    setCustomerNameInput(picked.name);
+                    setCustomerPhoneInput(picked.phone || '');
+                  } else {
+                    setCustomerNameInput('');
+                    setCustomerPhoneInput('');
+                  }
                   setRedeemLoyalty(false);
                   setCustomRedeemPts('');
                 }}
@@ -605,6 +652,11 @@ export function BillingPage() {
                 ))}
               </select>
             </div>
+            {customerId === 'customer_cash_sale' && (customerNameInput.trim() || customerPhoneInput.trim()) && (
+              <div className="text-[11.5px] text-[var(--primary)] font-medium">
+                New customer "{customerNameInput.trim() || customerPhoneInput.trim()}" will be added to Customers on checkout.
+              </div>
+            )}
 
             {(() => {
               const sel = customers.find((c) => c.id === customerId);
