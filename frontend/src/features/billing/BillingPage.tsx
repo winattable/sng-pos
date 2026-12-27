@@ -72,6 +72,7 @@ export function BillingPage() {
   const [selectedLineKey, setSelectedLineKey] = useState<string | null>(null);
   const [customerId, setCustomerId] = useState<string>('customer_cash_sale');
   const [billDiscountStr, setBillDiscountStr] = useState('');
+  const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [isInterState, setIsInterState] = useState(false);
   const [billNotes, setBillNotes] = useState('');
   const [heldCarts, setHeldCarts] = useState<HeldCart[]>([]);
@@ -234,10 +235,31 @@ export function BillingPage() {
       linesGross += calc.totalPaise;
     }
 
-    const rawDiscount = parseRupeesToPaise(billDiscountStr);
+    const selectedCustomer = customers.find((c) => c.id === customerId);
+    const isNamedCustomer = Boolean(selectedCustomer && selectedCustomer.id !== 'customer_cash_sale');
+
+    const autoDiscountPaise =
+      isNamedCustomer &&
+      shop?.autoDiscountEnabled &&
+      (shop.autoDiscountPercent ?? 0) > 0 &&
+      linesGross >= (shop.autoDiscountMinBillPaise ?? 0)
+        ? Math.floor((linesGross * (shop.autoDiscountPercent ?? 0)) / 100)
+        : 0;
+
+    const minPts = shop?.loyaltyMinPointsToRedeem ?? 10;
+    const redeemPointsCount =
+      isNamedCustomer &&
+      shop?.loyaltyEnabled &&
+      redeemLoyalty &&
+      (selectedCustomer?.loyaltyPoints ?? 0) >= minPts
+        ? selectedCustomer!.loyaltyPoints
+        : 0;
+    const loyaltyRedeemPaise = redeemPointsCount * (shop?.loyaltyRedeemPaisePerPoint || 100);
+
+    const rawDiscount = parseRupeesToPaise(billDiscountStr) + autoDiscountPaise + loyaltyRedeemPaise;
     const maxDiscPct = activeUser?.maxDiscountPercent ?? 100;
     const maxAllowedDisc = Math.floor((linesGross * maxDiscPct) / 100);
-    const discountPaise = Math.min(rawDiscount, maxAllowedDisc);
+    const discountPaise = Math.min(rawDiscount, Math.max(maxAllowedDisc, autoDiscountPaise + loyaltyRedeemPaise));
     const afterDisc = Math.max(0, linesGross - discountPaise);
     const serviceCharge =
       shop && shop.serviceChargeBps > 0
@@ -252,6 +274,9 @@ export function BillingPage() {
     return {
       subtotal,
       discountPaise,
+      autoDiscountPaise,
+      redeemPointsCount,
+      loyaltyRedeemPaise,
       serviceCharge,
       taxable,
       cgst,
@@ -261,7 +286,7 @@ export function BillingPage() {
       roundOffPaise,
       grandTotal: roundedPaise,
     };
-  }, [cart, billDiscountStr, isInterState, shop, activeUser]);
+  }, [cart, billDiscountStr, isInterState, shop, activeUser, customers, customerId, redeemLoyalty]);
 
   const openPaymentModal = () => {
     setPayMode('CASH');
@@ -313,11 +338,23 @@ export function BillingPage() {
         payments,
         notes: billNotes.trim() || undefined,
         orderId,
+        redeemPoints: totals.redeemPointsCount,
       });
+
+      if (shop?.voiceFeedbackEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(
+          `Bill saved. Total ${Math.round(bill.grandTotalPaise / 100)} rupees.`
+        );
+        u.lang = 'en-IN';
+        u.rate = shop.voiceRate || 1.0;
+        window.speechSynthesis.speak(u);
+      }
 
       setPayModalOpen(false);
       setCart([]);
       setBillDiscountStr('');
+      setRedeemLoyalty(false);
       setBillNotes('');
       setCustomerId('customer_cash_sale');
       setCompletedBillId(bill.id);
@@ -486,7 +523,10 @@ export function BillingPage() {
             <select
               aria-label="Select customer"
               value={customerId}
-              onChange={(e) => setCustomerId(e.target.value)}
+              onChange={(e) => {
+                setCustomerId(e.target.value);
+                setRedeemLoyalty(false);
+              }}
               className="flex-1 h-8 px-2.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[13px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             >
               {customers.map((c) => (
@@ -496,6 +536,36 @@ export function BillingPage() {
               ))}
             </select>
           </div>
+          {(() => {
+            const sel = customers.find((c) => c.id === customerId);
+            if (!sel || sel.id === 'customer_cash_sale') return null;
+            const minPts = shop?.loyaltyMinPointsToRedeem ?? 10;
+            return (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] pt-1">
+                {shop?.loyaltyEnabled && (
+                  <label className="inline-flex items-center gap-1.5 font-semibold text-[var(--primary)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      disabled={sel.loyaltyPoints < minPts}
+                      checked={redeemLoyalty}
+                      onChange={(e) => setRedeemLoyalty(e.target.checked)}
+                    />
+                    <span>
+                      Redeem {sel.loyaltyPoints} pts
+                      {sel.loyaltyPoints >= minPts
+                        ? ` (-${formatInr(sel.loyaltyPoints * (shop.loyaltyRedeemPaisePerPoint || 100))})`
+                        : ` (min ${minPts})`}
+                    </span>
+                  </label>
+                )}
+                {totals.autoDiscountPaise > 0 && (
+                  <Badge tone="positive">
+                    Auto -{shop?.autoDiscountPercent}% ({formatInr(totals.autoDiscountPaise)})
+                  </Badge>
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Cart Lines */}

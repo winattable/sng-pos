@@ -37,6 +37,11 @@ export interface Shop extends BaseEntity {
   loyaltyEnabled: boolean;
   loyaltyEarnPaisePerPoint: number;
   loyaltyRedeemPaisePerPoint: number;
+  loyaltyMinBillPaise?: number;
+  loyaltyMinPointsToRedeem?: number;
+  autoDiscountEnabled?: boolean;
+  autoDiscountPercent?: number;
+  autoDiscountMinBillPaise?: number;
   voiceFeedbackEnabled: boolean;
   voiceRate: number;
   receiptFooter: string;

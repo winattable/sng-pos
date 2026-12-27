@@ -30,6 +30,7 @@ export interface CompleteBillInput {
   notes?: string;
   orderId?: string;
   extraDeductionPaise?: number; // e.g. Old Gold / Trade-In deduction
+  redeemPoints?: number;
 }
 
 export async function logAudit(
@@ -247,7 +248,7 @@ export async function completeBill(input: CompleteBillInput): Promise<T.Bill> {
         });
       }
 
-      // Update customer lastBillAt & Udhaar balance
+      // Update customer lastBillAt, Udhaar balance, and Loyalty points
       const customerUpdates: Partial<T.Customer> = { lastBillAt: ts, updatedAt: ts };
       if (balancePaise > 0) {
         customerUpdates.creditBalancePaise = customer.creditBalancePaise + balancePaise;
@@ -260,6 +261,18 @@ export async function completeBill(input: CompleteBillInput): Promise<T.Bill> {
           billId,
           note: `Unpaid balance on ${billNumber}`,
         });
+      }
+      if (customer.id !== 'customer_cash_sale') {
+        const redeemed = Math.max(0, Math.min(customer.loyaltyPoints, Math.trunc(input.redeemPoints || 0)));
+        const earned =
+          shop.loyaltyEnabled &&
+          shop.loyaltyEarnPaisePerPoint > 0 &&
+          roundedPaise >= (shop.loyaltyMinBillPaise ?? 0)
+            ? Math.floor(roundedPaise / shop.loyaltyEarnPaisePerPoint)
+            : 0;
+        if (redeemed > 0 || earned > 0) {
+          customerUpdates.loyaltyPoints = Math.max(0, customer.loyaltyPoints - redeemed + earned);
+        }
       }
       await db.customers.update(customer.id, customerUpdates);
 

@@ -16,7 +16,27 @@ import { TransactionsPage } from '../features/transactions/TransactionsPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
 import { PrintersPage } from '../features/printers/PrintersPage';
 import { StaffPage } from '../features/staff/StaffPage';
-import { SettingsPage } from '../features/settings/SettingsPage';
+import {
+  AppearanceLanguageSettingsPage,
+  BackupDataSettingsPage,
+  BillDesignSettingsPage,
+  BillingOptionsSettingsPage,
+  DiagnosticsSettingsPage,
+  IndustryConfigSettingsPage,
+  LoyaltyDiscountsSettingsPage,
+  PaymentsGstSettingsPage,
+  SettingsOverviewPage,
+  ShopProfileSettingsPage,
+  VoiceGuidanceSettingsPage,
+} from '../features/settings/SettingsSubPages';
+import {
+  ActiveDevicesPage,
+  FeedbackPage,
+  GreetingsPage,
+  HelpSupportPage,
+  PlanSubscriptionPage,
+  ReferralsPage,
+} from '../features/growth/GrowthPages';
 import { KitchenDisplayPage, TablesPage, TakeOrderPage } from '../features/restaurant/RestaurantPages';
 import { BakeryHub, ElectronicsHub, GeneralStoreHub, SalonHub } from '../features/industries/FirstWaveHubs';
 import { BooksHub, FootwearHub, GymHub, JewelleryHub } from '../features/industries/ExpansionHubs';
@@ -99,8 +119,28 @@ export function AppRouter() {
             <Route path="/reports/:reportType" element={<ReportsPage />} />
             <Route path="/printers" element={<PrintersPage />} />
             <Route path="/staff" element={<StaffPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/industry-config" element={<SettingsPage />} />
+
+            {/* Dedicated Settings Routes */}
+            <Route path="/settings" element={<SettingsOverviewPage />} />
+            <Route path="/settings/profile" element={<ShopProfileSettingsPage />} />
+            <Route path="/settings/loyalty" element={<LoyaltyDiscountsSettingsPage />} />
+            <Route path="/settings/billing" element={<BillingOptionsSettingsPage />} />
+            <Route path="/settings/payments-gst" element={<PaymentsGstSettingsPage />} />
+            <Route path="/settings/bill-design" element={<BillDesignSettingsPage />} />
+            <Route path="/settings/industry-config" element={<IndustryConfigSettingsPage />} />
+            <Route path="/settings/appearance" element={<AppearanceLanguageSettingsPage />} />
+            <Route path="/settings/voice" element={<VoiceGuidanceSettingsPage />} />
+            <Route path="/settings/data" element={<BackupDataSettingsPage />} />
+            <Route path="/settings/diagnostics" element={<DiagnosticsSettingsPage />} />
+            <Route path="/industry-config" element={<IndustryConfigSettingsPage />} />
+
+            {/* More Tools & Help/Feedback Routes */}
+            <Route path="/greetings" element={<GreetingsPage />} />
+            <Route path="/premium" element={<PlanSubscriptionPage />} />
+            <Route path="/devices" element={<ActiveDevicesPage />} />
+            <Route path="/referrals" element={<ReferralsPage />} />
+            <Route path="/help" element={<HelpSupportPage />} />
+            <Route path="/feedback" element={<FeedbackPage />} />
 
             {/* Restaurant */}
             <Route path="/tables" element={<TablesPage />} />

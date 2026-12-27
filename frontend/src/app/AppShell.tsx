@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
@@ -26,6 +26,24 @@ import {
   X,
   CheckCircle2,
   LogOut,
+  ChevronDown,
+  Store,
+  Gift,
+  Sliders,
+  Landmark,
+  Languages,
+  Volume2,
+  Database,
+  Activity,
+  Sparkles,
+  Crown,
+  Laptop,
+  Share2,
+  HelpCircle,
+  MessageSquare,
+  Layers,
+  Clock,
+  Wand2,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../db/database';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
@@ -33,6 +51,93 @@ import { useUiStore } from '../store/uiStore';
 import { useT } from '../i18n';
 import { CommandPalette } from './CommandPalette';
 import { Modal, ToastHost } from '../components/ui';
+
+const SIDEBAR_ACCORDION_KEY = 'sng_pos_sidebar_open_groups_v11';
+
+function loadOpenGroups(): Record<string, boolean> {
+  try {
+    const raw = localStorage.getItem(SIDEBAR_ACCORDION_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return { business: true, transactions: false, payments: false, tools: false, settings: false, help: false };
+}
+
+interface SubItem {
+  label: string;
+  to: string;
+  icon: React.ReactNode;
+}
+
+function SidebarAccordion({
+  id,
+  label,
+  icon,
+  open,
+  onToggle,
+  items,
+  currentPath,
+}: {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  items: SubItem[];
+  currentPath: string;
+}) {
+  const hasActiveChild = items.some((it) => currentPath === it.to.split('?')[0]);
+
+  return (
+    <div className="space-y-1">
+      <button
+        type="button"
+        data-testid={`sidebar_group_${id}`}
+        onClick={onToggle}
+        aria-expanded={open}
+        className={`w-full flex items-center justify-between gap-2 px-3.5 min-h-[44px] rounded-[14px] text-[14px] sng-transition cursor-pointer border ${
+          hasActiveChild && !open
+            ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold border-[var(--highlight-border)]'
+            : 'text-[var(--text-primary)] font-bold hover:bg-[var(--bg-muted)] border-transparent'
+        }`}
+      >
+        <span className="flex items-center gap-3 min-w-0">
+          <span className="text-[var(--primary)] shrink-0">{icon}</span>
+          <span className="hidden lg:inline truncate">{label}</span>
+        </span>
+        <ChevronDown
+          size={16}
+          className={`hidden lg:block text-[var(--text-secondary)] shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="hidden lg:block ml-2 pl-2 pr-1 py-1.5 rounded-[14px] bg-[var(--bg-muted)]/60 space-y-0.5">
+          {items.map((it) => (
+            <NavLink
+              key={it.to}
+              to={it.to}
+              end
+              className={({ isActive }) =>
+                `flex items-center gap-2.5 px-3 min-h-[44px] rounded-[12px] text-[13.5px] sng-transition ${
+                  isActive
+                    ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
+                    : 'text-[var(--text-secondary)] font-semibold hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
+                }`
+              }
+            >
+              <span className="shrink-0">{it.icon}</span>
+              <span className="truncate">{it.label}</span>
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function AppShell() {
   const t = useT();
@@ -47,6 +152,7 @@ export function AppShell() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [staffSwitchOpen, setStaffSwitchOpen] = useState(false);
   const [mobileNavVisible, setMobileNavVisible] = useState(true);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(loadOpenGroups);
   const lastScrollY = useRef(0);
 
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
@@ -56,15 +162,51 @@ export function AppShell() {
   const activeUser = users.find((u) => u.id === activeUserId) || users[0];
   const bizMeta = getBusinessTypeMeta(shop?.businessType);
 
+  const toggleGroup = (key: string) => {
+    setOpenGroups((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        localStorage.setItem(SIDEBAR_ACCORDION_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  // Auto-expand whichever dropdown contains the active route
+  useEffect(() => {
+    const p = location.pathname;
+    const autoOpen: string[] = [];
+    if (p.startsWith('/transactions/money-') || p === '/reports/shifts') autoOpen.push('payments');
+    else if (p.startsWith('/transactions/')) autoOpen.push('transactions');
+    if (p.startsWith('/settings/') || p === '/industry-config') autoOpen.push('settings');
+    if (['/staff', '/greetings', '/premium', '/devices', '/referrals'].includes(p)) autoOpen.push('tools');
+    if (['/help', '/feedback'].includes(p)) autoOpen.push('help');
+    if (['/tables', '/kitchen', '/fashion'].some((x) => p.startsWith(x)) || p === bizMeta.hubRoute) {
+      autoOpen.push('business');
+    }
+    if (autoOpen.length > 0) {
+      setOpenGroups((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const k of autoOpen) {
+          if (!next[k]) {
+            next[k] = true;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    }
+  }, [location.pathname, bizMeta.hubRoute]);
+
   // Smooth mobile bottom-bar scroll hide/reveal
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      if (y > lastScrollY.current + 12 && y > 80) {
-        setMobileNavVisible(false);
-      } else if (y < lastScrollY.current - 8 || y <= 40) {
-        setMobileNavVisible(true);
-      }
+      if (y > lastScrollY.current + 12 && y > 80) setMobileNavVisible(false);
+      else if (y < lastScrollY.current - 8 || y <= 40) setMobileNavVisible(true);
       lastScrollY.current = y;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -114,15 +256,85 @@ export function AppShell() {
   }, [navigate, setCommandPaletteOpen]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 px-3.5 h-[42px] rounded-[14px] text-[14px] sng-transition ${
+    `flex items-center gap-3 px-3.5 min-h-[44px] rounded-[14px] text-[14px] sng-transition ${
       isActive
         ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold border border-[var(--highlight-border)]'
         : 'text-[var(--text-secondary)] font-semibold hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] border border-transparent'
     }`;
 
+  // Build Active Business Dropdown Items dynamically
+  const businessItems: SubItem[] =
+    bizMeta.code === 'RESTAURANT'
+      ? [
+          { label: 'Tables', to: '/tables', icon: <UtensilsCrossed size={16} /> },
+          { label: 'Kitchen (KDS)', to: '/kitchen', icon: <ChefHat size={16} /> },
+          { label: 'Menu Items', to: '/items', icon: <Package size={16} /> },
+          { label: 'Restaurant Settings', to: '/settings/industry-config', icon: <Sliders size={16} /> },
+        ]
+      : bizMeta.code === 'FASHION_RETAIL'
+      ? [
+          { label: 'Visual Fashion POS', to: '/fashion/catalogue', icon: <Receipt size={16} /> },
+          { label: 'Purchase Stock-In', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
+          { label: 'Returns & Exchanges', to: '/transactions/sale-return', icon: <RotateCcw size={16} /> },
+          { label: 'Loyalty & Discounts', to: '/settings/loyalty', icon: <Gift size={16} /> },
+          { label: 'Fashion Reports', to: '/reports', icon: <BarChart3 size={16} /> },
+          { label: 'Fashion Settings', to: '/settings/industry-config', icon: <Sliders size={16} /> },
+        ]
+      : [
+          ...bizMeta.hubTabs.map((ht, i) => ({
+            label: ht.label,
+            to: `${bizMeta.hubRoute}?tab=${i}`,
+            icon: <Layers size={16} />,
+          })),
+          { label: 'Suppliers & Purchase', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
+          { label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} /> },
+        ];
+
+  const transactionItems: SubItem[] = [
+    { label: 'Sales', to: '/transactions/sale', icon: <FileText size={16} /> },
+    { label: 'Purchases', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
+    { label: 'Expenses', to: '/transactions/expense', icon: <Wallet size={16} /> },
+    { label: 'Sale Returns', to: '/transactions/sale-return', icon: <RotateCcw size={16} /> },
+    { label: 'Purchase Returns', to: '/transactions/purchase-return', icon: <RotateCcw size={16} /> },
+    { label: 'Quotes & Estimates', to: '/transactions/estimate', icon: <FileText size={16} /> },
+  ];
+
+  const paymentItems: SubItem[] = [
+    { label: 'Money Received / In', to: '/transactions/money-in', icon: <ArrowDownLeft size={16} /> },
+    { label: 'Money Paid / Out', to: '/transactions/money-out', icon: <ArrowUpRight size={16} /> },
+    { label: 'Cash Drawer & Shifts', to: '/reports/shifts', icon: <Clock size={16} /> },
+  ];
+
+  const moreToolItems: SubItem[] = [
+    { label: 'Staff & PINs', to: '/staff', icon: <ShieldCheck size={16} /> },
+    { label: 'Festival Greetings', to: '/greetings', icon: <Sparkles size={16} /> },
+    { label: 'Plan & Subscription', to: '/premium', icon: <Crown size={16} /> },
+    { label: 'Active Devices', to: '/devices', icon: <Laptop size={16} /> },
+    { label: 'Referrals', to: '/referrals', icon: <Share2 size={16} /> },
+  ];
+
+  const settingsItems: SubItem[] = [
+    { label: 'Shop Profile', to: '/settings/profile', icon: <Store size={16} /> },
+    { label: 'Loyalty & Discounts', to: '/settings/loyalty', icon: <Gift size={16} /> },
+    { label: 'Billing Options', to: '/settings/billing', icon: <Sliders size={16} /> },
+    { label: 'Payments & GST', to: '/settings/payments-gst', icon: <Landmark size={16} /> },
+    { label: 'Bill Design & Print', to: '/settings/bill-design', icon: <Receipt size={16} /> },
+    { label: 'Barcode & Labels', to: '/barcodes', icon: <Barcode size={16} /> },
+    { label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} /> },
+    { label: 'Language & Appearance', to: '/settings/appearance', icon: <Languages size={16} /> },
+    { label: 'Voice Guidance', to: '/settings/voice', icon: <Volume2 size={16} /> },
+    { label: 'Backup & Import', to: '/settings/data', icon: <Database size={16} /> },
+    { label: 'Health Check / Diagnostics', to: '/settings/diagnostics', icon: <Activity size={16} /> },
+    { label: 'Setup Wizard', to: '/onboarding', icon: <Wand2 size={16} /> },
+  ];
+
+  const helpItems: SubItem[] = [
+    { label: 'Help & Support', to: '/help', icon: <HelpCircle size={16} /> },
+    { label: 'Send Feedback', to: '/feedback', icon: <MessageSquare size={16} /> },
+  ];
+
   const hubRoute = bizMeta.hubRoute;
   const hubLabel = bizMeta.hubTabLabel;
-  const isRestaurant = bizMeta.code === 'RESTAURANT';
 
   return (
     <div
@@ -130,8 +342,8 @@ export function AppShell() {
         density === 'compact' ? 'density-compact' : ''
       }`}
     >
-      {/* Desktop Sidebar (260px RaseedDrawer Twin) & Tablet Icon Rail (72px) */}
-      <aside className="hidden sm:flex flex-col w-[72px] lg:w-[260px] shrink-0 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] h-screen sticky top-0">
+      {/* Desktop Sidebar (264px RaseedDrawer Twin) & Tablet Icon Rail (72px) */}
+      <aside className="hidden sm:flex flex-col w-[72px] lg:w-[264px] shrink-0 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] h-screen sticky top-0">
         {/* Editorial Shop Profile Header */}
         <div className="p-3 lg:p-4 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-3">
@@ -156,7 +368,7 @@ export function AppShell() {
                 </div>
               )}
               <button
-                onClick={() => navigate('/settings')}
+                onClick={() => navigate('/settings/profile')}
                 className="text-[12px] font-semibold text-[var(--primary)] hover:underline mt-0.5 cursor-pointer"
               >
                 View Profile
@@ -172,126 +384,122 @@ export function AppShell() {
           </div>
         </div>
 
-        {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto px-2.5 lg:px-3 py-3 space-y-4">
-          <div className="space-y-1">
-            <NavLink to="/" end className={navLinkClass} title={t('dashboard')}>
-              <LayoutDashboard size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('dashboard')}</span>
-            </NavLink>
-          </div>
+        {/* Scrollable Navigation with Expandable Accordions */}
+        <nav className="flex-1 overflow-y-auto px-2.5 lg:px-3 py-3 space-y-1.5">
+          {/* 1. Dashboard & 2. New Bill */}
+          <NavLink to="/" end className={navLinkClass} title={t('dashboard')}>
+            <LayoutDashboard size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="hidden lg:inline truncate">{t('dashboard')}</span>
+          </NavLink>
+          <NavLink to="/new-bill" className={navLinkClass} title={`${t('newBill')} (N)`}>
+            <Receipt size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="hidden lg:inline truncate">{t('newBill')}</span>
+          </NavLink>
 
-          <div className="space-y-1">
-            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              Counter
-            </div>
-            <NavLink to="/new-bill" className={navLinkClass} title={`${t('newBill')} (N)`}>
-              <Receipt size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('newBill')}</span>
-            </NavLink>
-            <NavLink to="/transactions/sale" className={navLinkClass} title={t('sales')}>
-              <FileText size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('sales')}</span>
-            </NavLink>
-            <NavLink to="/transactions/estimate" className={navLinkClass} title={t('estimates')}>
-              <FileText size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('estimates')}</span>
-            </NavLink>
-            <NavLink to="/transactions/sale-return" className={navLinkClass} title={t('returns')}>
-              <RotateCcw size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('returns')}</span>
-            </NavLink>
-            {isRestaurant && (
-              <>
-                <NavLink to="/tables" className={navLinkClass} title={t('tables')}>
-                  <UtensilsCrossed size={18} strokeWidth={1.75} className="shrink-0" />
-                  <span className="hidden lg:inline truncate">{t('tables')}</span>
-                </NavLink>
-                <NavLink to="/kitchen" className={navLinkClass} title={t('kitchen')}>
-                  <ChefHat size={18} strokeWidth={1.75} className="shrink-0" />
-                  <span className="hidden lg:inline truncate">{t('kitchen')}</span>
-                </NavLink>
-              </>
-            )}
-          </div>
+          <div className="border-t border-[var(--border-subtle)] my-2" />
 
-          <div className="space-y-1">
-            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              People
-            </div>
-            <NavLink to="/customers" className={navLinkClass} title={`${t('customers')} (C)`}>
-              <Users size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('customers')}</span>
-            </NavLink>
-            <NavLink to="/suppliers" className={navLinkClass} title={`${t('suppliers')} (S)`}>
-              <Truck size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('suppliers')}</span>
-            </NavLink>
-          </div>
+          {/* 3. Active Business Dropdown */}
+          <SidebarAccordion
+            id="business"
+            label={bizMeta.shortName}
+            icon={<Store size={18} strokeWidth={1.75} />}
+            open={Boolean(openGroups.business)}
+            onToggle={() => toggleGroup('business')}
+            items={businessItems}
+            currentPath={location.pathname}
+          />
 
-          <div className="space-y-1">
-            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              Catalog & Labels
-            </div>
-            <NavLink to={hubRoute} className={navLinkClass} title={hubLabel}>
-              <Package size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{hubLabel}</span>
-            </NavLink>
-            {hubRoute !== '/items' && (
-              <NavLink to="/items" className={navLinkClass} title="All Items">
-                <Package size={18} strokeWidth={1.75} className="shrink-0" />
-                <span className="hidden lg:inline truncate">All Items</span>
-              </NavLink>
-            )}
-            <NavLink to="/barcodes" className={navLinkClass} title={`${t('barcodes')} (B)`}>
-              <Barcode size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('barcodes')}</span>
-            </NavLink>
-            <NavLink to="/transactions/purchase" className={navLinkClass} title={t('purchases')}>
-              <ShoppingBag size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('purchases')}</span>
-            </NavLink>
-          </div>
+          {/* 4. Transactions Dropdown */}
+          <SidebarAccordion
+            id="transactions"
+            label="Transactions"
+            icon={<FileText size={18} strokeWidth={1.75} />}
+            open={Boolean(openGroups.transactions)}
+            onToggle={() => toggleGroup('transactions')}
+            items={transactionItems}
+            currentPath={location.pathname}
+          />
 
-          <div className="space-y-1">
-            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              Finance
-            </div>
-            <NavLink to="/transactions/money-in" className={navLinkClass} title={t('moneyIn')}>
-              <ArrowDownLeft size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('moneyIn')}</span>
-            </NavLink>
-            <NavLink to="/transactions/money-out" className={navLinkClass} title={t('moneyOut')}>
-              <ArrowUpRight size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('moneyOut')}</span>
-            </NavLink>
-            <NavLink to="/transactions/expense" className={navLinkClass} title={t('expenses')}>
-              <Wallet size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('expenses')}</span>
-            </NavLink>
-            <NavLink to="/reports" className={navLinkClass} title={t('reports')}>
-              <BarChart3 size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('reports')}</span>
-            </NavLink>
-          </div>
+          {/* 5. Payments & Shifts Dropdown */}
+          <SidebarAccordion
+            id="payments"
+            label="Payments & Shifts"
+            icon={<Wallet size={18} strokeWidth={1.75} />}
+            open={Boolean(openGroups.payments)}
+            onToggle={() => toggleGroup('payments')}
+            items={paymentItems}
+            currentPath={location.pathname}
+          />
 
-          <div className="space-y-1">
-            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              System
-            </div>
-            <NavLink to="/printers" className={navLinkClass} title={t('printers')}>
-              <Printer size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('printers')}</span>
-            </NavLink>
-            <NavLink to="/staff" className={navLinkClass} title={t('staff')}>
-              <ShieldCheck size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('staff')}</span>
-            </NavLink>
-            <NavLink to="/settings" className={navLinkClass} title={t('settings')}>
-              <Settings size={18} strokeWidth={1.75} className="shrink-0" />
-              <span className="hidden lg:inline truncate">{t('settings')}</span>
-            </NavLink>
+          <div className="border-t border-[var(--border-subtle)] my-2" />
+
+          {/* 6. People & Catalog (Customers & Suppliers STRICTLY separate) */}
+          <div className="hidden lg:block px-3.5 pt-1 pb-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+            People & Catalog
           </div>
+          <NavLink to="/customers" className={navLinkClass} title={`${t('customers')} (C)`}>
+            <Users size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="hidden lg:inline truncate">{t('customers')}</span>
+          </NavLink>
+          <NavLink to="/suppliers" className={navLinkClass} title={`${t('suppliers')} (S)`}>
+            <Truck size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="hidden lg:inline truncate">{t('suppliers')}</span>
+          </NavLink>
+          <NavLink to="/items" className={navLinkClass} title="Items / Menu">
+            <Package size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="hidden lg:inline truncate">Items / Menu</span>
+          </NavLink>
+          <NavLink to="/barcodes" className={navLinkClass} title={`${t('barcodes')} (B)`}>
+            <Barcode size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="hidden lg:inline truncate">{t('barcodes')}</span>
+          </NavLink>
+
+          <div className="border-t border-[var(--border-subtle)] my-2" />
+
+          {/* 7. Reports & 8. Printers */}
+          <NavLink to="/reports" className={navLinkClass} title={t('reports')}>
+            <BarChart3 size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="hidden lg:inline truncate">{t('reports')}</span>
+          </NavLink>
+          <NavLink to="/printers" className={navLinkClass} title="Printers & Receipts">
+            <Printer size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="hidden lg:inline truncate">Printers & Receipts</span>
+          </NavLink>
+
+          <div className="border-t border-[var(--border-subtle)] my-2" />
+
+          {/* 9. More Tools Dropdown */}
+          <SidebarAccordion
+            id="tools"
+            label="More Tools"
+            icon={<Sparkles size={18} strokeWidth={1.75} />}
+            open={Boolean(openGroups.tools)}
+            onToggle={() => toggleGroup('tools')}
+            items={moreToolItems}
+            currentPath={location.pathname}
+          />
+
+          {/* 10. Settings Dropdown (ALL Extra Settings Directly Accessible!) */}
+          <SidebarAccordion
+            id="settings"
+            label="Settings"
+            icon={<Settings size={18} strokeWidth={1.75} />}
+            open={Boolean(openGroups.settings)}
+            onToggle={() => toggleGroup('settings')}
+            items={settingsItems}
+            currentPath={location.pathname}
+          />
+
+          {/* 11. Help & Feedback Dropdown */}
+          <SidebarAccordion
+            id="help"
+            label="Help & Feedback"
+            icon={<HelpCircle size={18} strokeWidth={1.75} />}
+            open={Boolean(openGroups.help)}
+            onToggle={() => toggleGroup('help')}
+            items={helpItems}
+            currentPath={location.pathname}
+          />
         </nav>
 
         {/* Sidebar Footer: Staff, Shift & Sign Out */}
@@ -335,7 +543,6 @@ export function AppShell() {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Seamless Top Bar on --bg-canvas */}
         <header className="h-[64px] sticky top-0 z-30 bg-[var(--bg-canvas)]/90 backdrop-blur-sm px-4 lg:px-7 flex items-center justify-between gap-3">
-          {/* Mobile Brand Lockup */}
           <div className="flex items-center gap-2.5 sm:hidden">
             <span className="font-brand text-[20px] text-[var(--primary)]">SNG</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--growth-green-soft)] text-[var(--success)] text-[10.5px] font-bold">
@@ -343,7 +550,6 @@ export function AppShell() {
             </span>
           </div>
 
-          {/* Desktop Search Pill */}
           <button
             onClick={() => setCommandPaletteOpen(true)}
             className="hidden sm:flex items-center justify-between gap-3 w-full max-w-[400px] h-10 px-4 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--card-shadow)] text-[13.5px] text-[var(--text-secondary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
@@ -357,7 +563,6 @@ export function AppShell() {
             </kbd>
           </button>
 
-          {/* Right Quick Action Pills */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/printers')}
@@ -368,7 +573,7 @@ export function AppShell() {
             </button>
             <button
               onClick={() => navigate('/settings')}
-              aria-label="Settings"
+              aria-label="Settings overview"
               className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
             >
               <Settings size={17} strokeWidth={1.75} />
@@ -390,7 +595,7 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Mobile Floating Rounded White Bottom Bar (< 640px) with Scroll-Hide/Reveal */}
+      {/* Mobile Floating Rounded White Bottom Bar (< 640px) */}
       <nav
         className={`sm:hidden fixed bottom-3 inset-x-3 z-30 h-[62px] rounded-[22px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_8px_28px_rgba(16,24,40,0.12)] grid grid-cols-4 px-1.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileNavVisible ? 'translate-y-0' : 'translate-y-[120%]'
@@ -447,7 +652,7 @@ export function AppShell() {
           <div className="fixed inset-0" onClick={() => setMoreOpen(false)} />
           <div className="relative z-10 bg-[var(--bg-surface)] rounded-t-[24px] border-t border-[var(--border-subtle)] max-h-[82vh] overflow-y-auto p-5">
             <div className="flex items-center justify-between mb-4">
-              <span className="font-display font-bold text-[18px]">More</span>
+              <span className="font-display font-bold text-[18px]">More Tools & Settings</span>
               <button
                 onClick={() => setMoreOpen(false)}
                 aria-label="Close menu"
@@ -460,20 +665,16 @@ export function AppShell() {
               {[
                 { label: 'Suppliers', to: '/suppliers' },
                 { label: 'Barcodes', to: '/barcodes' },
-                { label: 'Sales', to: '/transactions/sale' },
-                { label: 'Purchases', to: '/transactions/purchase' },
-                { label: 'Expenses', to: '/transactions/expense' },
+                { label: 'Loyalty & Discounts', to: '/settings/loyalty' },
+                { label: 'Payments & GST', to: '/settings/payments-gst' },
+                { label: 'Bill Design', to: '/settings/bill-design' },
+                { label: 'Voice Guidance', to: '/settings/voice' },
                 { label: 'Reports', to: '/reports' },
                 { label: 'Printers', to: '/printers' },
-                { label: 'Settings', to: '/settings' },
-                { label: 'All Items', to: '/items' },
                 { label: 'Staff & PINs', to: '/staff' },
-                ...(isRestaurant
-                  ? [
-                      { label: 'Tables', to: '/tables' },
-                      { label: 'Kitchen (KDS)', to: '/kitchen' },
-                    ]
-                  : []),
+                { label: 'Backup & Import', to: '/settings/data' },
+                { label: 'Settings', to: '/settings' },
+                { label: 'Help & Support', to: '/help' },
               ].map((item) => (
                 <button
                   key={item.to}
@@ -481,7 +682,7 @@ export function AppShell() {
                     setMoreOpen(false);
                     navigate(item.to);
                   }}
-                  className={`h-12 px-4 rounded-[16px] border text-left text-[14px] font-semibold sng-transition ${
+                  className={`h-12 px-4 rounded-[16px] border text-left text-[13.5px] font-semibold sng-transition ${
                     location.pathname === item.to
                       ? 'border-[var(--highlight-border)] bg-[var(--primary-soft)] text-[var(--primary)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
@@ -496,11 +697,7 @@ export function AppShell() {
       )}
 
       {/* Quick Staff Switcher */}
-      <Modal
-        open={staffSwitchOpen}
-        onClose={() => setStaffSwitchOpen(false)}
-        title="Switch Active Staff"
-      >
+      <Modal open={staffSwitchOpen} onClose={() => setStaffSwitchOpen(false)} title="Switch Active Staff">
         <div className="space-y-2.5">
           {users
             .filter((u) => u.isActive)
