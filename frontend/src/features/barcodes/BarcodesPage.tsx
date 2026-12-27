@@ -154,6 +154,7 @@ export function BarcodesPage() {
 
   // Batch Print Queue Drawer
   const [queueOpen, setQueueOpen] = useState(false);
+  const [batchAddToInventory, setBatchAddToInventory] = useState(true);
   const [batchQueue, setBatchQueue] = useState<Array<{ barcode: SavedBarcode; copies: number }>>([]);
 
   // Scanner Test Modal
@@ -458,6 +459,47 @@ export function BarcodesPage() {
         pushToast({
           message: `Added +${safeCopies} to "${res.item.name}" (Stock: ${res.item.stockQuantity})`,
         });
+      }
+    } finally {
+      setPrinting(false);
+    }
+  };
+
+  const handleBatchPrintSubmit = async () => {
+    if (batchQueue.length === 0 || printing) return;
+    setPrinting(true);
+    try {
+      const ok = await executePrintLabels(batchQueue, 'A4_GRID_3X8');
+      if (!ok) {
+        pushToast({ message: 'Batch print failed. Inventory was not changed.', tone: 'danger' });
+        return;
+      }
+      if (batchAddToInventory) {
+        let totalAdded = 0;
+        let itemsUpdated = 0;
+        for (const entry of batchQueue) {
+          const matched = findMatchedItemForBarcode(entry.barcode);
+          if (isStockableBarcodePurpose(entry.barcode.purpose) || Boolean(matched)) {
+            const safeCopies = Math.min(500, Math.max(1, Math.floor(entry.copies) || 1));
+            await addStockFromBarcodePrint({
+              savedBarcodeId: entry.barcode.id,
+              linkedItemId: entry.barcode.linkedItemId,
+              name: entry.barcode.title,
+              barcode: entry.barcode.codeValue,
+              pricePaise: entry.barcode.pricePaise,
+              mrpPaise: entry.barcode.mrpPaise,
+              skuOrTag: entry.barcode.skuOrTag,
+              printedCopies: safeCopies,
+            });
+            totalAdded += safeCopies;
+            itemsUpdated += 1;
+          }
+        }
+        if (totalAdded > 0) {
+          pushToast({
+            message: `Printed & added +${totalAdded} units across ${itemsUpdated} item(s) to inventory.`,
+          });
+        }
       }
     } finally {
       setPrinting(false);
@@ -1156,8 +1198,8 @@ export function BarcodesPage() {
             </Button>
             <Button
               variant="primary"
-              disabled={batchQueue.length === 0}
-              onClick={() => executePrintLabels(batchQueue, 'A4_GRID_3X8')}
+              disabled={batchQueue.length === 0 || printing}
+              onClick={handleBatchPrintSubmit}
             >
               <Printer size={14} /> Print All (A4 3×8)
             </Button>
@@ -1169,35 +1211,58 @@ export function BarcodesPage() {
             Click "+ Queue" on any saved barcode to batch print multiple items together.
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {batchQueue.map((entry) => (
-              <div
-                key={entry.barcode.id}
-                className="p-3 rounded-[8px] border border-[var(--border-default)] flex items-center justify-between gap-2"
-              >
-                <div className="min-w-0">
-                  <div className="text-[13px] font-medium truncate">{entry.barcode.title}</div>
-                  <div className="text-[11.5px] font-mono-code text-[var(--text-secondary)]">
-                    {entry.barcode.codeValue}
-                  </div>
-                </div>
-                <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={entry.copies}
-                  onChange={(e) => {
-                    const n = Math.min(100, Math.max(1, parseInt(e.target.value, 10) || 1));
-                    setBatchQueue((prev) =>
-                      prev.map((x) =>
-                        x.barcode.id === entry.barcode.id ? { ...x, copies: n } : x
-                      )
-                    );
-                  }}
-                  className="w-16 h-8 text-center rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] tabular-nums"
-                />
+          <div className="space-y-3">
+            <label
+              className={`flex items-center justify-between gap-3 p-3 rounded-[14px] border cursor-pointer text-[13px] ${
+                batchAddToInventory
+                  ? 'bg-[var(--growth-green-soft)]/50 border-[var(--growth-green)]/40'
+                  : 'bg-[var(--bg-muted)]/60 border-[var(--border-subtle)]'
+              }`}
+            >
+              <div className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
+                <PackagePlus size={16} className="text-[var(--growth-green)] shrink-0" />
+                <span>
+                  Auto-add printed stock (+
+                  {batchQueue.reduce((s, e) => s + (Math.floor(e.copies) || 0), 0)} units) to inventory
+                </span>
               </div>
-            ))}
+              <input
+                type="checkbox"
+                checked={batchAddToInventory}
+                onChange={(e) => setBatchAddToInventory(e.target.checked)}
+                className="w-4 h-4 accent-[var(--growth-green)] cursor-pointer shrink-0"
+              />
+            </label>
+            <div className="space-y-2.5">
+              {batchQueue.map((entry) => (
+                <div
+                  key={entry.barcode.id}
+                  className="p-3 rounded-[12px] border border-[var(--border-subtle)] flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-medium truncate">{entry.barcode.title}</div>
+                    <div className="text-[11.5px] font-mono-code text-[var(--text-secondary)]">
+                      {entry.barcode.codeValue}
+                    </div>
+                  </div>
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={entry.copies}
+                    onChange={(e) => {
+                      const n = Math.min(500, Math.max(1, parseInt(e.target.value, 10) || 1));
+                      setBatchQueue((prev) =>
+                        prev.map((x) =>
+                          x.barcode.id === entry.barcode.id ? { ...x, copies: n } : x
+                        )
+                      );
+                    }}
+                    className="w-16 h-8 text-center font-mono-code font-bold rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] tabular-nums"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </Drawer>
