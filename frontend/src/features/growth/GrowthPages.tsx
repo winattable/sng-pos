@@ -14,6 +14,12 @@ import {
   Send,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
+import {
+  PLAN_LIST,
+  buildPlanWhatsAppUrl,
+  useSubscription,
+  type PlanTier,
+} from '../../domain/subscription';
 import { formatDateTime } from '../../domain/money';
 import { useUiStore } from '../../store/uiStore';
 import {
@@ -143,65 +149,81 @@ export function GreetingsPage() {
 // ─── 2. PLAN & SUBSCRIPTION (/premium) ───────────────────────────────────────
 
 export function PlanSubscriptionPage() {
-  const plans = [
-    {
-      name: 'Basic Plan',
-      price: '₹5,000 – ₹6,000',
-      renewal: 'Annual Renewal: ₹2,000',
-      features: [
-        'POS Billing Machine, Type-C Cable & Adapter',
-        'Billing and Receipt Software',
-        'One-Year Warranty',
-        'Single Access Panel',
-        'Only One Device Supported',
-      ],
-    },
-    {
-      name: 'Silver Plan',
-      price: '₹7,000 – ₹8,000',
-      renewal: '1-Yr: ₹3,000 · 2-Yr: ₹5,000',
-      features: [
-        'POS Billing Machine, Type-C Cable, Adapter & Machine Cover',
-        'Billing and Receipt Software + One-Year Warranty',
-        'Dual Access Panel & Owner Private Panel',
-        'Loyalty Card Included',
-      ],
-    },
-    {
-      name: 'Gold Plan',
-      price: '₹10,000 – ₹11,000',
-      renewal: '1-Yr: ₹4,000 · 2-Yr: ₹6,000 · 3-Yr: ₹10,000',
-      highlight: true,
-      features: [
-        'POS Billing Machine, Type-C Cable, Adapter & Machine Cover',
-        'Billing, Receipt & Barcode Printing Software',
-        'Owner Private Panel & Multiple Device Access',
-        'One-Year Warranty + Loyalty Card Included',
-      ],
-    },
-  ];
+  const pushToast = useUiStore((s) => s.pushToast);
+  const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  const { sub, expired, daysRemaining, entitlements, selectPlan } = useSubscription();
+
+  const handleBuyPlan = (tier: PlanTier, isRenewal = false) => {
+    const url = buildPlanWhatsAppUrl({
+      plan: tier,
+      shopName: shop?.name,
+      isRenewal,
+      durationYears: 1,
+    });
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Plan & Subscription" subtitle="Compare SNG POS hardware & software tiers." />
+      <PageHeader
+        title="Plan & Subscription"
+        subtitle="Yearly subscription plans — each tier strictly unlocks only its included features."
+      />
+
+      {/* Active Subscription Status Card */}
+      <HighlightCard className="p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-display text-[18px] font-bold text-[var(--text-primary)]">
+              Current Plan: {entitlements.name}
+            </span>
+            <Badge tone={expired ? 'danger' : daysRemaining <= 15 ? 'warning' : 'positive'}>
+              {expired ? 'Expired' : `Active · ${daysRemaining} days left`}
+            </Badge>
+          </div>
+          <div className="text-[13px] text-[var(--text-secondary)] mt-1 tabular-nums">
+            Started: <strong>{formatDateTime(sub.startedAt)}</strong> · Expires:{' '}
+            <strong>{formatDateTime(sub.expiresAt)}</strong> (1-Year Yearly Model)
+          </div>
+        </div>
+        <Button
+          variant="primary"
+          onClick={() => handleBuyPlan(sub.plan, true)}
+          data-testid="renew_plan_whatsapp_btn"
+        >
+          <MessageSquare size={15} /> Renew on WhatsApp (+91 73856 29784)
+        </Button>
+      </HighlightCard>
+
+      {/* Plan Selection Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {plans.map((p) => {
-          const Card = p.highlight ? HighlightCard : Panel;
+        {PLAN_LIST.map((p) => {
+          const isCurrent = sub.plan === p.tier && !expired;
+          const isGold = p.tier === 'GOLD';
+          const Card = isGold ? HighlightCard : Panel;
           return (
-            <Card key={p.name} className="p-6 flex flex-col justify-between">
+            <Card
+              key={p.tier}
+              className={`p-6 flex flex-col justify-between gap-5 ${
+                isCurrent ? 'ring-2 ring-[var(--primary)]' : ''
+              }`}
+            >
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-[18px] font-bold">{p.name}</span>
-                  {p.highlight && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-[19px] font-bold">{p.name}</span>
+                  {isCurrent ? (
+                    <Badge tone="positive">Current Plan</Badge>
+                  ) : isGold ? (
                     <Badge tone="accent">
                       <Crown size={12} /> Full Suite
                     </Badge>
-                  )}
+                  ) : null}
                 </div>
                 <div className="mt-2 font-display text-[26px] font-bold text-[var(--growth-green)] tabular-nums">
-                  {p.price}
+                  {p.priceRange}
                 </div>
-                <div className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">{p.renewal}</div>
+                <div className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">{p.renewalLabel}</div>
+
                 <ul className="mt-4 space-y-2 text-[13.5px]">
                   {p.features.map((f) => (
                     <li key={f} className="flex items-start gap-2">
@@ -210,6 +232,31 @@ export function PlanSubscriptionPage() {
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              <div className="space-y-2 pt-3 border-t border-[var(--border-subtle)]">
+                <Button
+                  variant="primary"
+                  className="w-full"
+                  data-testid={`buy_plan_${p.tier.toLowerCase()}_btn`}
+                  onClick={() => handleBuyPlan(p.tier, isCurrent)}
+                >
+                  <MessageSquare size={15} /> {isCurrent ? `Renew ${p.name}` : `Pay / Buy ${p.name}`}
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  data-testid={`select_plan_${p.tier.toLowerCase()}_btn`}
+                  disabled={isCurrent}
+                  onClick={() => {
+                    selectPlan(p.tier, 1);
+                    pushToast({
+                      message: `Switched to ${p.name} (1-Year active). Only ${p.name} features are now visible.`,
+                    });
+                  }}
+                >
+                  {isCurrent ? 'Active on This Device' : `Switch to ${p.name} (1-Year)`}
+                </Button>
               </div>
             </Card>
           );
@@ -224,6 +271,7 @@ export function PlanSubscriptionPage() {
 export function ActiveDevicesPage() {
   const pushToast = useUiStore((s) => s.pushToast);
   const devices = useLiveQuery(() => db.devices.toArray()) || [];
+  const { entitlements } = useSubscription();
 
   const [addOpen, setAddOpen] = useState(false);
   const [name, setName] = useState('');
@@ -231,6 +279,13 @@ export function ActiveDevicesPage() {
 
   const addDevice = async () => {
     if (!name.trim()) return;
+    if (devices.length >= entitlements.maxDevices) {
+      pushToast({
+        message: `${entitlements.name} supports up to ${entitlements.maxDevices} device(s). Upgrade to Gold Plan for unlimited devices.`,
+        tone: 'warning',
+      });
+      return;
+    }
     await db.devices.add({
       ...baseMeta(),
       name: name.trim(),

@@ -26,6 +26,7 @@ import { db, baseMeta, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill, findOrCreateCustomerForBill } from '../../db/repositories';
 import type { FashionVariant, PaymentMode } from '../../db/types';
 import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
+import { useSubscription } from '../../domain/subscription';
 import { useUiStore } from '../../store/uiStore';
 import {
   Badge,
@@ -102,6 +103,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
   const navigate = useNavigate();
   const activeUserId = useUiStore((s) => s.activeUserId);
   const pushToast = useUiStore((s) => s.pushToast);
+  const { entitlements } = useSubscription();
 
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
   const variants = useLiveQuery(() => db.fashion_variants.toArray()) || [];
@@ -260,7 +262,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       ? Math.max(0, Math.min(maxUsablePts, Math.floor(Number(customRedeemPts) || 0)))
       : maxUsablePts;
     const redeemPointsCount =
-      isNamedCustomer && shop?.loyaltyEnabled && redeemLoyalty && availablePts >= minPts
+      isNamedCustomer && entitlements.hasLoyaltyCard && shop?.loyaltyEnabled && redeemLoyalty && availablePts >= minPts
         ? requestedPts
         : 0;
     const loyaltyRedeemPaise = redeemPointsCount * redeemValPaise;
@@ -508,9 +510,11 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
             subtitle="Visual garment counter, size/colour style matrix, garment GST slabs, and hang-tag barcodes."
             actions={
               <>
-                <Button variant="secondary" onClick={() => navigate('/barcodes')}>
-                  <Barcode size={15} /> Hang-Tag Barcodes
-                </Button>
+                {entitlements.hasBarcodeSoftware && (
+                  <Button variant="secondary" onClick={() => navigate('/barcodes')}>
+                    <Barcode size={15} /> Hang-Tag Barcodes
+                  </Button>
+                )}
                 <Button variant="secondary" onClick={() => navigate('/items')}>
                   <Plus size={15} /> Add Item
                 </Button>
@@ -759,7 +763,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                 </div>
               )}
 
-              {isNamedCustomer && shop?.loyaltyEnabled && selectedCustomer && (
+              {isNamedCustomer && entitlements.hasLoyaltyCard && shop?.loyaltyEnabled && selectedCustomer && (
                 <div
                   data-testid="fashion_loyalty_card"
                   className={`p-2.5 rounded-[12px] border text-[12px] sng-transition ${

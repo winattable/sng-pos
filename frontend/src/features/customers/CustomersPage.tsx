@@ -15,6 +15,7 @@ import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import { collectCustomerUdhaar } from '../../db/repositories';
 import type { Customer, PaymentMode } from '../../db/types';
 import { formatDate, formatDateTime, formatInr, nowMs, parseRupeesToPaise, startOfDayMs } from '../../domain/money';
+import { useSubscription } from '../../domain/subscription';
 import { useUiStore } from '../../store/uiStore';
 import {
   Badge,
@@ -38,6 +39,7 @@ export function CustomersPage() {
   const pushToast = useUiStore((s) => s.pushToast);
 
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  const { entitlements } = useSubscription();
   // STRICT: CUSTOMER or BOTH only (zero supplier-only clutter)
   const customers =
     useLiveQuery(() =>
@@ -254,13 +256,15 @@ export function CustomersPage() {
       />
 
       {/* Sleek Pill Banner for WhatsApp Bulk Offers (Customers ONLY — never Suppliers) */}
-      <PillServiceCard
-        onClick={() => navigate('/whatsapp-offers')}
-        icon={<MessageSquare size={18} strokeWidth={2} />}
-        iconBg="bg-[var(--growth-green-soft)] text-[var(--growth-green)]"
-        title="WhatsApp Bulk Offers"
-        subtitle="Send festival deals, weekend promos & new stock alerts to your customers"
-      />
+      {entitlements.hasOwnerPrivatePanel && (
+        <PillServiceCard
+          onClick={() => navigate('/whatsapp-offers')}
+          icon={<MessageSquare size={18} strokeWidth={2} />}
+          iconBg="bg-[var(--growth-green-soft)] text-[var(--growth-green)]"
+          title="WhatsApp Bulk Offers"
+          subtitle="Send festival deals, weekend promos & new stock alerts to your customers"
+        />
+      )}
 
       {/* Soft Fintech KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

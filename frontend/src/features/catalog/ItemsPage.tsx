@@ -19,6 +19,7 @@ import { getBusinessTypeMeta } from '../../domain/businessTypes';
 import type { DietaryType, Item } from '../../db/types';
 import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
 import { generateCodeForPurpose } from '../../domain/barcode';
+import { useSubscription } from '../../domain/subscription';
 import { useUiStore } from '../../store/uiStore';
 import {
   Badge,
@@ -45,6 +46,7 @@ export function ItemsPage() {
 
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
   const bizMeta = getBusinessTypeMeta(shop?.businessType);
+  const { entitlements } = useSubscription();
   const items = useLiveQuery(() => db.items.orderBy('name').toArray()) || [];
   const categories = useLiveQuery(() => db.categories.orderBy('sortOrder').toArray()) || [];
 
@@ -322,14 +324,16 @@ export function ItemsPage() {
         }
       />
 
-      {/* Signature PillServiceCard: Barcodes Quick-Access Banner */}
-      <PillServiceCard
-        onClick={() => navigate('/barcodes')}
-        icon={<Barcode size={18} strokeWidth={2} />}
-        iconBg="bg-[var(--primary-soft)] text-[var(--primary)]"
-        title="Barcodes & Label Printing"
-        subtitle="Create, save & print barcode or QR labels for items, batches, and shelves"
-      />
+      {/* Signature PillServiceCard: Barcodes Quick-Access Banner (Gold Plan only) */}
+      {entitlements.hasBarcodeSoftware && (
+        <PillServiceCard
+          onClick={() => navigate('/barcodes')}
+          icon={<Barcode size={18} strokeWidth={2} />}
+          iconBg="bg-[var(--primary-soft)] text-[var(--primary)]"
+          title="Barcodes & Label Printing"
+          subtitle="Create, save & print barcode or QR labels for items, batches, and shelves"
+        />
+      )}
 
       {/* Floating Segmented Tabs + Summary Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -6,6 +6,14 @@ import {
   saveStaffVisibility,
   summarizeVisibility,
 } from '../staffVisibility';
+import {
+  ONE_YEAR_MS,
+  buildPlanWhatsAppUrl,
+  createYearlySubscription,
+  getDaysRemaining,
+  isRouteAllowedForPlan,
+  isSubscriptionExpired,
+} from '../subscription';
 
 // Simple in-memory localStorage mock for Node Vitest environment
 const memoryStore = new Map<string, string>();
@@ -79,5 +87,38 @@ describe('WhatsApp Bulk Offers & Staff Visibility', () => {
     expect(vis.canViewExpenses).toBe(false);
     expect(vis.canManageSettings).toBe(false);
     expect(summarizeVisibility('KITCHEN', vis)).toBe('Kitchen & Orders only');
+  });
+
+  it('4. enforces strict plan feature gating, exact 1-year expiry, and WhatsApp checkout (+91 73856 29784)', () => {
+    // BASIC blocks Barcodes, Loyalty, Reports, Money In/Out, Staff, Devices, WhatsApp Offers
+    expect(isRouteAllowedForPlan('/new-bill', 'BASIC')).toBe(true);
+    expect(isRouteAllowedForPlan('/barcodes', 'BASIC')).toBe(false);
+    expect(isRouteAllowedForPlan('/settings/loyalty', 'BASIC')).toBe(false);
+    expect(isRouteAllowedForPlan('/reports', 'BASIC')).toBe(false);
+    expect(isRouteAllowedForPlan('/staff', 'BASIC')).toBe(false);
+    expect(isRouteAllowedForPlan('/transactions/money-in', 'BASIC')).toBe(false);
+
+    // SILVER unlocks Loyalty, Reports, Money In/Out, Staff, Devices — still blocks Barcodes
+    expect(isRouteAllowedForPlan('/settings/loyalty', 'SILVER')).toBe(true);
+    expect(isRouteAllowedForPlan('/reports', 'SILVER')).toBe(true);
+    expect(isRouteAllowedForPlan('/staff', 'SILVER')).toBe(true);
+    expect(isRouteAllowedForPlan('/barcodes', 'SILVER')).toBe(false);
+
+    // GOLD unlocks everything including Barcodes
+    expect(isRouteAllowedForPlan('/barcodes', 'GOLD')).toBe(true);
+
+    // Exact 1-year subscription expiry
+    const t0 = Date.UTC(2026, 0, 1, 10, 0, 0);
+    const sub = createYearlySubscription('GOLD', t0, 1);
+    expect(isSubscriptionExpired(sub, t0 + ONE_YEAR_MS - 1)).toBe(false);
+    expect(getDaysRemaining(sub, t0 + ONE_YEAR_MS - 1)).toBe(1);
+    expect(isSubscriptionExpired(sub, t0 + ONE_YEAR_MS)).toBe(true);
+    expect(getDaysRemaining(sub, t0 + ONE_YEAR_MS)).toBe(0);
+
+    // WhatsApp checkout URL points to +91 73856 29784 with pre-filled professional message
+    const url = buildPlanWhatsAppUrl({ plan: 'GOLD', shopName: 'Trendz Fashion Studio' });
+    expect(url).toContain('https://wa.me/917385629784?text=');
+    expect(decodeURIComponent(url)).toContain('Gold Plan');
+    expect(decodeURIComponent(url)).toContain('Trendz Fashion Studio');
   });
 });

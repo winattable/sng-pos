@@ -18,6 +18,7 @@ import { getBusinessTypeMeta } from '../../domain/businessTypes';
 import { calculateLineTax, computeRoundOff } from '../../domain/gst';
 import { buildUpiUri } from '../../domain/billNumber';
 import { formatInr, parseRupeesToPaise } from '../../domain/money';
+import { useSubscription } from '../../domain/subscription';
 import type { Item, PaymentMode } from '../../db/types';
 import { useUiStore } from '../../store/uiStore';
 import { Badge, Button, FilterPill, Input, Modal, Panel, SearchField, Select } from '../../components/ui';
@@ -97,6 +98,7 @@ export function BillingPage() {
   const qtyInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const bizMeta = getBusinessTypeMeta(shop?.businessType);
+  const { entitlements } = useSubscription();
 
   // Load restaurant order if /new-bill/:orderId
   useEffect(() => {
@@ -261,6 +263,7 @@ export function BillingPage() {
       : maxUsablePts;
     const redeemPointsCount =
       isNamedCustomer &&
+      entitlements.hasLoyaltyCard &&
       shop?.loyaltyEnabled &&
       redeemLoyalty &&
       availablePts >= minPts
@@ -666,7 +669,7 @@ export function BillingPage() {
               const walletValue = sel.loyaltyPoints * ptVal;
               return (
                 <div className="space-y-1.5 pt-1">
-                  {shop?.loyaltyEnabled && (
+                  {entitlements.hasLoyaltyCard && shop?.loyaltyEnabled && (
                     <div
                       data-testid="billing_loyalty_card"
                       className={`p-2.5 rounded-[12px] border text-[12px] sng-transition ${

@@ -24,7 +24,6 @@ import {
   ChefHat,
   Menu,
   X,
-  CheckCircle2,
   LogOut,
   ChevronDown,
   Store,
@@ -50,10 +49,18 @@ import {
 import { db, DEFAULT_SHOP_ID } from '../db/database';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
 import { getStaffVisibility } from '../domain/staffVisibility';
+import {
+  PLAN_CATALOG,
+  buildPlanWhatsAppUrl,
+  isRouteAllowedForPlan,
+  requiredPlanForRoute,
+  useSubscription,
+} from '../domain/subscription';
+import { formatDateTime } from '../domain/money';
 import { useUiStore } from '../store/uiStore';
 import { useT } from '../i18n';
 import { CommandPalette } from './CommandPalette';
-import { Modal, ToastHost } from '../components/ui';
+import { Badge, Button, Modal, Panel, ToastHost } from '../components/ui';
 
 const SIDEBAR_ACCORDION_KEY = 'sng_pos_sidebar_open_groups_v11';
 
@@ -175,6 +182,7 @@ export function AppShell() {
   const activeUser = users.find((u) => u.id === activeUserId) || users[0];
   const staffVis = getStaffVisibility(activeUser?.id || 'user_owner', activeUser?.role || 'OWNER');
   const bizMeta = getBusinessTypeMeta(shop?.businessType);
+  const { sub, expired, daysRemaining, entitlements } = useSubscription();
 
   const toggleGroup = (key: string) => {
     setOpenGroups((prev) => {
@@ -300,7 +308,7 @@ export function AppShell() {
           { label: 'Visual Fashion POS', to: '/fashion/catalogue', icon: <Receipt size={16} />, visible: staffVis.canBill },
           { label: 'Purchase Stock-In', to: '/transactions/purchase', icon: <ShoppingBag size={16} />, visible: staffVis.canViewSuppliers },
           { label: 'Returns & Exchanges', to: '/transactions/sale-return', icon: <RotateCcw size={16} />, visible: staffVis.canBill },
-          { label: 'Fashion Reports', to: '/reports', icon: <BarChart3 size={16} />, visible: staffVis.canViewReports },
+          { label: 'Fashion Reports', to: '/reports', icon: <BarChart3 size={16} />, visible: staffVis.canViewReports && entitlements.hasOwnerPrivatePanel },
           { label: 'Fashion Settings', to: '/settings/industry-config', icon: <Sliders size={16} />, visible: staffVis.canManageSettings },
         ]
       : [
@@ -308,7 +316,9 @@ export function AppShell() {
             label: ht.label,
             to: `${bizMeta.hubRoute}?tab=${i}`,
             icon: <Layers size={16} />,
-            visible: ht.label.toLowerCase().includes('report') ? staffVis.canViewReports : true,
+            visible: ht.label.toLowerCase().includes('report')
+              ? staffVis.canViewReports && entitlements.hasOwnerPrivatePanel
+              : true,
           })),
           { label: 'Suppliers & Purchase', to: '/transactions/purchase', icon: <ShoppingBag size={16} />, visible: staffVis.canViewSuppliers },
           { label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} />, visible: staffVis.canManageSettings },
@@ -332,7 +342,7 @@ export function AppShell() {
           { label: 'Purchase Returns', to: '/transactions/purchase-return', icon: <RotateCcw size={16} /> },
         ]
       : []),
-    ...(staffVis.canViewExpenses
+    ...(staffVis.canViewExpenses && entitlements.hasOwnerPrivatePanel
       ? [{ label: 'Expenses', to: '/transactions/expense', icon: <Wallet size={16} /> }]
       : []),
   ];
@@ -342,14 +352,18 @@ export function AppShell() {
       ? [
           { label: 'Inventory & Stock', to: '/inventory', icon: <Boxes size={16} /> },
           { label: 'Low Stock Alerts', to: '/inventory/low-stock', icon: <AlertTriangle size={16} /> },
-          { label: 'Stock Summary Report', to: '/reports/stock-summary', icon: <BarChart3 size={16} /> },
+          ...(entitlements.hasOwnerPrivatePanel
+            ? [{ label: 'Stock Summary Report', to: '/reports/stock-summary', icon: <BarChart3 size={16} /> }]
+            : []),
           { label: 'Items / Menu', to: '/items', icon: <Package size={16} /> },
         ]
       : []),
     ...(staffVis.canViewCustomers
       ? [
           { label: 'Customers', to: '/customers', icon: <Users size={16} /> },
-          { label: 'WhatsApp Offers', to: '/whatsapp-offers', icon: <MessageSquare size={16} /> },
+          ...(entitlements.hasOwnerPrivatePanel
+            ? [{ label: 'WhatsApp Offers', to: '/whatsapp-offers', icon: <MessageSquare size={16} /> }]
+            : []),
         ]
       : []),
     ...(staffVis.canViewSuppliers
@@ -357,29 +371,40 @@ export function AppShell() {
       : []),
   ];
 
-  const paymentItems: SubItem[] = staffVis.canViewExpenses
-    ? [
-        { label: 'Money Received / In', to: '/transactions/money-in', icon: <ArrowDownLeft size={16} /> },
-        { label: 'Money Paid / Out', to: '/transactions/money-out', icon: <ArrowUpRight size={16} /> },
-        { label: 'Cash Drawer & Shifts', to: '/reports/shifts', icon: <Clock size={16} /> },
-      ]
-    : [];
+  const paymentItems: SubItem[] =
+    staffVis.canViewExpenses && entitlements.hasOwnerPrivatePanel
+      ? [
+          { label: 'Money Received / In', to: '/transactions/money-in', icon: <ArrowDownLeft size={16} /> },
+          { label: 'Money Paid / Out', to: '/transactions/money-out', icon: <ArrowUpRight size={16} /> },
+          { label: 'Cash Drawer & Shifts', to: '/reports/shifts', icon: <Clock size={16} /> },
+        ]
+      : [];
 
   const moreToolItems: SubItem[] = [
-    { label: 'Staff & PINs', to: '/staff', icon: <ShieldCheck size={16} /> },
-    { label: 'Festival Greetings', to: '/greetings', icon: <Sparkles size={16} /> },
+    ...(entitlements.hasDualOrMultiAccess
+      ? [{ label: 'Staff & PINs', to: '/staff', icon: <ShieldCheck size={16} /> }]
+      : []),
+    ...(entitlements.hasOwnerPrivatePanel
+      ? [{ label: 'Festival Greetings', to: '/greetings', icon: <Sparkles size={16} /> }]
+      : []),
     { label: 'Plan & Subscription', to: '/premium', icon: <Crown size={16} /> },
-    { label: 'Active Devices', to: '/devices', icon: <Laptop size={16} /> },
+    ...(entitlements.hasDualOrMultiAccess
+      ? [{ label: 'Active Devices', to: '/devices', icon: <Laptop size={16} /> }]
+      : []),
     { label: 'Referrals', to: '/referrals', icon: <Share2 size={16} /> },
   ];
 
   const settingsItems: SubItem[] = [
     { label: 'Shop Profile', to: '/settings/profile', icon: <Store size={16} /> },
-    { label: 'Loyalty & Discounts', to: '/settings/loyalty', icon: <Gift size={16} /> },
+    ...(entitlements.hasLoyaltyCard
+      ? [{ label: 'Loyalty & Discounts', to: '/settings/loyalty', icon: <Gift size={16} /> }]
+      : []),
     { label: 'Billing Options', to: '/settings/billing', icon: <Sliders size={16} /> },
     { label: 'Payments & GST', to: '/settings/payments-gst', icon: <Landmark size={16} /> },
     { label: 'Bill Design & Print', to: '/settings/bill-design', icon: <Receipt size={16} /> },
-    { label: 'Barcode & Labels', to: '/barcodes', icon: <Barcode size={16} /> },
+    ...(entitlements.hasBarcodeSoftware
+      ? [{ label: 'Barcode & Labels', to: '/barcodes', icon: <Barcode size={16} /> }]
+      : []),
     { label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} /> },
     { label: 'Language & Appearance', to: '/settings/appearance', icon: <Languages size={16} /> },
     { label: 'Voice Guidance', to: '/settings/voice', icon: <Volume2 size={16} /> },
@@ -438,12 +463,27 @@ export function AppShell() {
             </div>
           </div>
 
-          <div className="hidden lg:flex mt-3 items-center justify-between px-3 py-1.5 rounded-full bg-[var(--bg-muted)] border border-[var(--border-subtle)]">
+          <button
+            type="button"
+            onClick={() => navigate('/premium')}
+            className="hidden lg:flex w-full mt-3 items-center justify-between px-3 py-1.5 rounded-full bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
+          >
             <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--text-primary)]">
-              <CheckCircle2 size={13} className="text-[var(--growth-green)]" />
-              SNG POS · Offline Ready
+              <Crown size={13} className="text-[var(--primary)]" />
+              {entitlements.name}
             </span>
-          </div>
+            <span
+              className={`text-[10.5px] font-bold tabular-nums ${
+                expired
+                  ? 'text-[var(--danger)]'
+                  : daysRemaining <= 15
+                  ? 'text-[var(--warning)]'
+                  : 'text-[var(--growth-green)]'
+              }`}
+            >
+              {expired ? 'Expired' : `${daysRemaining}d left`}
+            </span>
+          </button>
         </div>
 
         {/* Scrollable Navigation with Expandable Accordions */}
@@ -515,19 +555,19 @@ export function AppShell() {
               currentPath={location.pathname}
             />
           )}
-          {staffVis.canViewBarcodes && (
+          {staffVis.canViewBarcodes && entitlements.hasBarcodeSoftware && (
             <NavLink to="/barcodes" className={navLinkClass} title={`${t('barcodes')} (B)`}>
               <Barcode size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('barcodes')}</span>
             </NavLink>
           )}
 
-          {(staffVis.canViewReports || staffVis.canManageSettings) && (
+          {((staffVis.canViewReports && entitlements.hasOwnerPrivatePanel) || staffVis.canManageSettings) && (
             <div className="border-t border-[var(--border-subtle)] my-2" />
           )}
 
           {/* 7. Reports & 8. Printers */}
-          {staffVis.canViewReports && (
+          {staffVis.canViewReports && entitlements.hasOwnerPrivatePanel && (
             <NavLink to="/reports" className={navLinkClass} title={t('reports')}>
               <BarChart3 size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('reports')}</span>
@@ -672,9 +712,83 @@ export function AppShell() {
           </div>
         </header>
 
-        {/* Page Content */}
+        {/* Page Content with Exact 1-Year Expiry Lock & Strict Plan Feature Gate */}
         <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 lg:px-7 py-2 pb-28 sm:pb-8">
-          <Outlet />
+          {expired && location.pathname !== '/premium' ? (
+            <div className="max-w-lg mx-auto my-12">
+              <Panel className="p-7 text-center space-y-4">
+                <div className="w-14 h-14 mx-auto rounded-full bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center">
+                  <Crown size={26} />
+                </div>
+                <h1 className="font-display text-[22px] font-bold text-[var(--text-primary)]">
+                  Yearly Subscription Expired
+                </h1>
+                <p className="text-[14px] text-[var(--text-secondary)]">
+                  Your <strong>{entitlements.name}</strong> expired on{' '}
+                  <strong className="tabular-nums">{formatDateTime(sub.expiresAt)}</strong>. Renew your
+                  plan to restore full POS access.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                  <Button variant="secondary" onClick={() => navigate('/premium')}>
+                    <Crown size={15} /> Choose Plan
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onClick={() =>
+                      window.open(
+                        buildPlanWhatsAppUrl({ plan: sub.plan, shopName: shop?.name, isRenewal: true }),
+                        '_blank',
+                        'noopener,noreferrer'
+                      )
+                    }
+                  >
+                    <MessageSquare size={15} /> Renew on WhatsApp (+91 73856 29784)
+                  </Button>
+                </div>
+              </Panel>
+            </div>
+          ) : !isRouteAllowedForPlan(location.pathname, sub.plan) ? (
+            (() => {
+              const reqTier = requiredPlanForRoute(location.pathname) || 'GOLD';
+              const reqMeta = PLAN_CATALOG[reqTier];
+              return (
+                <div className="max-w-lg mx-auto my-12">
+                  <Panel className="p-7 text-center space-y-4">
+                    <div className="w-14 h-14 mx-auto rounded-full bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center">
+                      <Crown size={26} />
+                    </div>
+                    <Badge tone="accent">Requires {reqMeta.name}</Badge>
+                    <h1 className="font-display text-[21px] font-bold text-[var(--text-primary)]">
+                      Not Included in {entitlements.name}
+                    </h1>
+                    <p className="text-[14px] text-[var(--text-secondary)]">
+                      This feature is available exclusively on the <strong>{reqMeta.name}</strong>{' '}
+                      ({reqMeta.priceRange}). Upgrade your yearly subscription to unlock it.
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                      <Button variant="secondary" onClick={() => navigate('/premium')}>
+                        Compare Plans
+                      </Button>
+                      <Button
+                        variant="primary"
+                        onClick={() =>
+                          window.open(
+                            buildPlanWhatsAppUrl({ plan: reqTier, shopName: shop?.name }),
+                            '_blank',
+                            'noopener,noreferrer'
+                          )
+                        }
+                      >
+                        <MessageSquare size={15} /> Buy {reqMeta.name} on WhatsApp
+                      </Button>
+                    </div>
+                  </Panel>
+                </div>
+              );
+            })()
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
 
@@ -756,9 +870,12 @@ export function AppShell() {
                 { label: 'Printers', to: '/printers' },
                 { label: 'Staff & PINs', to: '/staff' },
                 { label: 'Backup & Import', to: '/settings/data' },
+                { label: 'Plan & Subscription', to: '/premium' },
                 { label: 'Settings', to: '/settings' },
                 { label: 'Help & Support', to: '/help' },
-              ].map((item) => (
+              ]
+                .filter((item) => isRouteAllowedForPlan(item.to, sub.plan))
+                .map((item) => (
                 <button
                   key={item.to}
                   onClick={() => {
