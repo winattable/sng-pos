@@ -98,7 +98,7 @@ interface FashionCartLine {
   quantity: number;
 }
 
-export function FashionHub() {
+export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = {}) {
   const navigate = useNavigate();
   const activeUserId = useUiStore((s) => s.activeUserId);
   const pushToast = useUiStore((s) => s.pushToast);
@@ -490,34 +490,41 @@ export function FashionHub() {
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="Fashion Retail"
-        subtitle="Visual garment counter, size/colour style matrix, garment GST slabs, and hang-tag barcodes."
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => navigate('/barcodes')}>
-              <Barcode size={15} /> Hang-Tag Barcodes
-            </Button>
-            <Button variant="primary" onClick={() => setAddOpen(true)}>
-              <Plus size={16} /> Add Style
-            </Button>
-          </>
-        }
-      />
+      {!billingOnly && (
+        <>
+          <PageHeader
+            title="Fashion Retail"
+            subtitle="Visual garment counter, size/colour style matrix, garment GST slabs, and hang-tag barcodes."
+            actions={
+              <>
+                <Button variant="secondary" onClick={() => navigate('/barcodes')}>
+                  <Barcode size={15} /> Hang-Tag Barcodes
+                </Button>
+                <Button variant="secondary" onClick={() => navigate('/items')}>
+                  <Plus size={15} /> Add Item
+                </Button>
+                <Button variant="primary" onClick={() => setAddOpen(true)}>
+                  <Plus size={16} /> Add Style
+                </Button>
+              </>
+            }
+          />
 
-      <SegmentedTabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'POS', label: 'Visual Billing POS' },
-          { value: 'CATALOGUE', label: `Style Matrix (${variants.length})` },
-          { value: 'TAX', label: `Garment GST Slabs (${taxRules.length || 2})` },
-          { value: 'ALTERATIONS', label: `Alterations (${alterations.length})` },
-        ]}
-      />
+          <SegmentedTabs
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { value: 'POS', label: 'Visual Billing POS' },
+              { value: 'CATALOGUE', label: `Style Matrix (${variants.length})` },
+              { value: 'TAX', label: `Garment GST Slabs (${taxRules.length || 2})` },
+              { value: 'ALTERATIONS', label: `Alterations (${alterations.length})` },
+            ]}
+          />
+        </>
+      )}
 
       {/* ─── VISUAL BILLING POS (Screenshot-Inspired Architecture, Existing Sidebar Intact) ─── */}
-      {tab === 'POS' && (
+      {(billingOnly || tab === 'POS') && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* LEFT 65% (8 cols): Search + Visual Category Tiles + 4-Col Apparel Photo Grid */}
           <div className="lg:col-span-8 space-y-4">

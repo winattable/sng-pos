@@ -22,6 +22,7 @@ import type { Item, PaymentMode } from '../../db/types';
 import { useUiStore } from '../../store/uiStore';
 import { Badge, Button, FilterPill, Input, Modal, Panel, SearchField, Select } from '../../components/ui';
 import { ReceiptPreviewModal } from './ReceiptPreviewModal';
+import { FashionHub } from '../industries/FashionHub';
 
 interface CartLine {
   key: string;
@@ -415,6 +416,11 @@ export function BillingPage() {
       : 0);
   const changeDuePaise = Math.max(0, paidNowPaise - totals.grandTotal);
   const balanceToUdhaarPaise = Math.max(0, totals.grandTotal - paidNowPaise);
+
+  // In Fashion Retail, /new-bill uses the exact same Visual Fashion POS (pure billing mode)
+  if (!orderId && shop?.businessType === 'FASHION_RETAIL') {
+    return <FashionHub billingOnly />;
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
