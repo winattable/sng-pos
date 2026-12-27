@@ -572,57 +572,92 @@ export function TransactionsPage() {
           </div>
         )}
 
-        {(kind === 'money-in' || kind === 'money-out') && (
-          <div className="overflow-x-auto">
-            {moneyTx.filter((m) => m.direction === (kind === 'money-in' ? 'IN' : 'OUT')).length === 0 ? (
-              <EmptyState
-                icon={<FileText size={18} />}
-                title={`No ${titleMap[kind]} entries`}
-                description="Record standalone cash, UPI, bank, or cheque receipts and payouts."
-                action={
-                  <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
-                    <Plus size={14} /> Add Entry
-                  </Button>
-                }
-              />
-            ) : (
-              <table className="sng-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Party / Label</th>
-                    <th>Mode</th>
-                    <th>Reference</th>
-                    <th className="text-right">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {moneyTx
-                    .filter(
-                      (m) =>
-                        m.direction === (kind === 'money-in' ? 'IN' : 'OUT') &&
-                        m.dateMillis >= minMillis
-                    )
-                    .map((m) => (
-                      <tr key={m.id}>
-                        <td className="tabular-nums text-[var(--text-secondary)]">
-                          {formatDate(m.dateMillis)}
-                        </td>
-                        <td className="font-medium">{m.partyName}</td>
-                        <td>
-                          <Badge>{m.paymentMode}</Badge>
-                        </td>
-                        <td className="text-[var(--text-secondary)]">{m.reference || '—'}</td>
-                        <td className="text-right tabular-nums font-medium">
-                          {formatInr(m.amountPaise)}
-                        </td>
+        {(kind === 'money-in' || kind === 'money-out') && (() => {
+          const dir = kind === 'money-in' ? 'IN' : 'OUT';
+          const filtered = moneyTx.filter((m) => m.direction === dir && m.dateMillis >= minMillis);
+          const totalAmt = filtered.reduce((s, m) => s + m.amountPaise, 0);
+          const cashAmt = filtered
+            .filter((m) => m.paymentMode === 'CASH')
+            .reduce((s, m) => s + m.amountPaise, 0);
+          const digitalAmt = totalAmt - cashAmt;
+          return (
+            <div>
+              <div className="p-4 border-b border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[var(--bg-subtle)]/40">
+                <div>
+                  <div className="text-[12px] font-semibold text-[var(--text-secondary)]">
+                    Total {kind === 'money-in' ? 'Money Received' : 'Money Paid'} ({filtered.length} entries)
+                  </div>
+                  <div
+                    className={`font-display text-[22px] font-bold tabular-nums mt-0.5 ${
+                      kind === 'money-in' ? 'text-[var(--growth-green)]' : 'text-[var(--danger)]'
+                    }`}
+                  >
+                    {formatInr(totalAmt)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[12px] font-semibold text-[var(--text-secondary)]">UPI / Bank / Card</div>
+                  <div className="font-display text-[18px] font-bold tabular-nums mt-0.5 text-[var(--text-primary)]">
+                    {formatInr(digitalAmt)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[12px] font-semibold text-[var(--text-secondary)]">Cash</div>
+                  <div className="font-display text-[18px] font-bold tabular-nums mt-0.5 text-[var(--text-primary)]">
+                    {formatInr(cashAmt)}
+                  </div>
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                {filtered.length === 0 ? (
+                  <EmptyState
+                    icon={<FileText size={18} />}
+                    title={`No ${titleMap[kind]} entries`}
+                    description="Record standalone cash, UPI, bank, or cheque receipts and payouts."
+                    action={
+                      <Button variant="primary" size="sm" onClick={openCreateModal}>
+                        <Plus size={14} /> Add Entry
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <table className="sng-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Party / Label</th>
+                        <th>Mode</th>
+                        <th>Reference</th>
+                        <th className="text-right">Amount</th>
                       </tr>
-                    ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        )}
+                    </thead>
+                    <tbody>
+                      {filtered.map((m) => (
+                        <tr key={m.id}>
+                          <td className="tabular-nums text-[var(--text-secondary)]">
+                            {formatDate(m.dateMillis)}
+                          </td>
+                          <td className="font-medium">{m.partyName}</td>
+                          <td>
+                            <Badge>{m.paymentMode}</Badge>
+                          </td>
+                          <td className="text-[var(--text-secondary)]">{m.reference || '—'}</td>
+                          <td
+                            className={`text-right tabular-nums font-semibold ${
+                              kind === 'money-in' ? 'text-[var(--growth-green)]' : 'text-[var(--danger)]'
+                            }`}
+                          >
+                            {formatInr(m.amountPaise)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {(kind === 'sale-return' || kind === 'purchase-return') && (
           <div className="overflow-x-auto">

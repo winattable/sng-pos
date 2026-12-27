@@ -1154,6 +1154,7 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
       db.estimates,
       db.purchases,
       db.purchase_lines,
+      db.money_transactions,
       db.fashion_styles,
       db.fashion_variants,
       db.fashion_alteration_jobs,
@@ -1199,6 +1200,7 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
         db.estimates.clear(),
         db.purchases.clear(),
         db.purchase_lines.clear(),
+        db.money_transactions.clear(),
         db.fashion_styles.clear(),
         db.fashion_variants.clear(),
         db.fashion_alteration_jobs.clear(),
@@ -1363,6 +1365,47 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
         await db.bill_lines.bulkPut(historicalLines);
         await db.payments.bulkPut(historicalPayments);
       }
+
+      // Seed 24 months of Money Received (IN) & Money Paid (OUT) history across the past 2 years
+      const historicalMoneyTx: T.MoneyTransaction[] = [];
+      const inParties = ['Aarav Kulkarni', 'Sneha Deshmukh', 'Counter Collections'];
+      const outParties = ['Metro Wholesale Suppliers', 'Apex Packaging & Logistics', 'Store Utilities & Rent'];
+      const txModes: T.PaymentMode[] = ['UPI', 'BANK', 'CASH'];
+      for (let monthsAgo = 1; monthsAgo <= 24; monthsAgo++) {
+        const inDate = new Date(nowDate.getFullYear(), nowDate.getMonth() - monthsAgo, 18, 16, 0, 0).getTime();
+        const outDate = new Date(nowDate.getFullYear(), nowDate.getMonth() - monthsAgo, 22, 12, 30, 0).getTime();
+        const baseVal = (demoItems[monthsAgo % demoItems.length]?.salePricePaise || 50000) * (2 + (monthsAgo % 4));
+        const inAmt = Math.max(150000, baseVal);
+        const outAmt = Math.max(100000, Math.round(inAmt * 0.65));
+
+        historicalMoneyTx.push(
+          {
+            ...baseMeta(),
+            createdAt: inDate,
+            updatedAt: inDate,
+            direction: 'IN',
+            partyName: inParties[monthsAgo % inParties.length],
+            amountPaise: inAmt,
+            paymentMode: txModes[monthsAgo % txModes.length],
+            reference: `RCV-${String(25 - monthsAgo).padStart(3, '0')}`,
+            note: 'Customer collection / receipt',
+            dateMillis: inDate,
+          },
+          {
+            ...baseMeta(),
+            createdAt: outDate,
+            updatedAt: outDate,
+            direction: 'OUT',
+            partyName: outParties[monthsAgo % outParties.length],
+            amountPaise: outAmt,
+            paymentMode: txModes[(monthsAgo + 1) % txModes.length],
+            reference: `PAY-${String(25 - monthsAgo).padStart(3, '0')}`,
+            note: 'Supplier payout / settlement',
+            dateMillis: outDate,
+          }
+        );
+      }
+      await db.money_transactions.bulkPut(historicalMoneyTx);
 
       // Seed 3 business-relevant saved barcodes
       const first = demoItems[0];
