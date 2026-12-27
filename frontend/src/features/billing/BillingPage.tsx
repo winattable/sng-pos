@@ -11,6 +11,7 @@ import {
   Star,
   User as UserIcon,
   Coins,
+  Tag,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill, findOrCreateCustomerForBill } from '../../db/repositories';
@@ -76,6 +77,8 @@ export function BillingPage() {
   const [customerId, setCustomerId] = useState<string>('customer_cash_sale');
   const [customerNameInput, setCustomerNameInput] = useState('');
   const [customerPhoneInput, setCustomerPhoneInput] = useState('');
+  const [discountOpen, setDiscountOpen] = useState(false);
+  const [discountMode, setDiscountMode] = useState<'FLAT' | 'PERCENT'>('FLAT');
   const [billDiscountStr, setBillDiscountStr] = useState('');
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [customRedeemPts, setCustomRedeemPts] = useState('');
@@ -253,10 +256,15 @@ export function BillingPage() {
         ? Math.floor((linesGross * (shop.autoDiscountPercent ?? 0)) / 100)
         : 0;
 
+    const manualDiscountPaise =
+      discountMode === 'PERCENT'
+        ? Math.floor((linesGross * Math.min(99, Math.max(0, Number(billDiscountStr) || 0))) / 100)
+        : Math.min(linesGross, parseRupeesToPaise(billDiscountStr));
+
     const minPts = shop?.loyaltyMinPointsToRedeem ?? 1;
     const redeemValPaise = shop?.loyaltyRedeemPaisePerPoint || 100;
     const availablePts = selectedCustomer?.loyaltyPoints ?? 0;
-    const afterAutoDisc = Math.max(0, linesGross - autoDiscountPaise - parseRupeesToPaise(billDiscountStr));
+    const afterAutoDisc = Math.max(0, linesGross - autoDiscountPaise - manualDiscountPaise);
     const maxUsablePts = Math.min(availablePts, Math.floor(afterAutoDisc / redeemValPaise));
     const requestedPts = customRedeemPts.trim()
       ? Math.max(0, Math.min(maxUsablePts, Math.floor(Number(customRedeemPts) || 0)))
@@ -271,7 +279,7 @@ export function BillingPage() {
         : 0;
     const loyaltyRedeemPaise = redeemPointsCount * redeemValPaise;
 
-    const rawDiscount = parseRupeesToPaise(billDiscountStr) + autoDiscountPaise + loyaltyRedeemPaise;
+    const rawDiscount = manualDiscountPaise + autoDiscountPaise + loyaltyRedeemPaise;
     const maxDiscPct = activeUser?.maxDiscountPercent ?? 100;
     const maxAllowedDisc = Math.floor((linesGross * maxDiscPct) / 100);
     const discountPaise = Math.min(rawDiscount, Math.max(maxAllowedDisc, autoDiscountPaise + loyaltyRedeemPaise));
@@ -297,6 +305,7 @@ export function BillingPage() {
     return {
       subtotal,
       discountPaise,
+      manualDiscountPaise,
       autoDiscountPaise,
       redeemPointsCount,
       maxUsablePts,
@@ -311,7 +320,7 @@ export function BillingPage() {
       roundOffPaise,
       grandTotal: roundedPaise,
     };
-  }, [cart, billDiscountStr, isInterState, shop, activeUser, customers, customerId, redeemLoyalty, customRedeemPts]);
+  }, [cart, billDiscountStr, discountMode, isInterState, shop, activeUser, customers, customerId, redeemLoyalty, customRedeemPts, entitlements.hasLoyaltyCard]);
 
   const openPaymentModal = () => {
     setPayMode('CASH');
@@ -822,13 +831,8 @@ export function BillingPage() {
 
         {/* Totals & Checkout Footer */}
         <div className="p-3.5 border-t border-[var(--border-default)] bg-[var(--bg-subtle)] space-y-2.5">
-          <div className="grid grid-cols-2 gap-2">
-            <Input
-              placeholder="Discount (₹)"
-              value={billDiscountStr}
-              onChange={(e) => setBillDiscountStr(e.target.value)}
-            />
-            <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)] px-2 cursor-pointer">
+          <div className="flex items-center justify-end">
+            <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={isInterState}
@@ -872,6 +876,97 @@ export function BillingPage() {
                 {formatInr(totals.grandTotal)}
               </span>
             </div>
+          </div>
+
+          {/* Optional Discount Button Right Below Total Amount */}
+          <div className="space-y-2">
+            <button
+              type="button"
+              data-testid="billing_toggle_discount_btn"
+              onClick={() => setDiscountOpen((v) => !v)}
+              className={`w-full h-9 px-3 rounded-[10px] border text-[12.5px] font-semibold flex items-center justify-between sng-transition cursor-pointer ${
+                totals.manualDiscountPaise > 0
+                  ? 'bg-[var(--growth-green-soft)]/50 border-[var(--growth-green)]/40 text-[var(--growth-green)]'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Tag size={13} />
+                {totals.manualDiscountPaise > 0
+                  ? `Discount Applied (−${formatInr(totals.manualDiscountPaise)})`
+                  : '+ Add Discount (Optional)'}
+              </span>
+              <span>{discountOpen ? 'Hide' : 'Edit'}</span>
+            </button>
+
+            {discountOpen && (
+              <div className="p-2.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2">
+                <div className="flex items-center gap-1.5">
+                  <div className="inline-flex rounded-[8px] border border-[var(--border-subtle)] overflow-hidden shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setDiscountMode('FLAT')}
+                      className={`px-2.5 h-8 text-[12px] font-bold cursor-pointer ${
+                        discountMode === 'FLAT'
+                          ? 'bg-[var(--primary)] text-white'
+                          : 'bg-[var(--bg-muted)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      ₹
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDiscountMode('PERCENT')}
+                      className={`px-2.5 h-8 text-[12px] font-bold cursor-pointer ${
+                        discountMode === 'PERCENT'
+                          ? 'bg-[var(--primary)] text-white'
+                          : 'bg-[var(--bg-muted)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      %
+                    </button>
+                  </div>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder={discountMode === 'PERCENT' ? 'e.g. 10' : 'e.g. 100'}
+                    value={billDiscountStr}
+                    data-testid="billing_discount_input"
+                    onChange={(e) => setBillDiscountStr(e.target.value)}
+                    className="flex-1 min-w-0 h-8 px-2.5 rounded-[8px] bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[13px] font-mono-code font-bold tabular-nums focus:border-[var(--primary)] focus:outline-none"
+                  />
+                  {billDiscountStr && (
+                    <button
+                      type="button"
+                      onClick={() => setBillDiscountStr('')}
+                      className="text-[11.5px] font-semibold text-[var(--danger)] px-1.5 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[
+                    { label: '5%', mode: 'PERCENT' as const, val: '5' },
+                    { label: '10%', mode: 'PERCENT' as const, val: '10' },
+                    { label: '₹50', mode: 'FLAT' as const, val: '50' },
+                    { label: '₹100', mode: 'FLAT' as const, val: '100' },
+                  ].map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() => {
+                        setDiscountMode(chip.mode);
+                        setBillDiscountStr(chip.val);
+                      }}
+                      className="px-2.5 h-7 rounded-full text-[11.5px] font-semibold bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--primary)] text-[var(--text-primary)] cursor-pointer"
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <Button

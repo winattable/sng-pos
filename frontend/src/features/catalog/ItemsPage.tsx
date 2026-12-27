@@ -79,6 +79,7 @@ export function ItemsPage() {
   const [lowStockAlert, setLowStockAlert] = useState('5');
   const [dietaryType, setDietaryType] = useState<DietaryType>('NONE');
   const [isFavourite, setIsFavourite] = useState(false);
+  const [photoDataUrl, setPhotoDataUrl] = useState<string>('');
 
   // Stock Adjustment Modal
   const [adjustItem, setAdjustItem] = useState<Item | null>(null);
@@ -141,6 +142,7 @@ export function ItemsPage() {
     setLowStockAlert('5');
     setDietaryType('NONE');
     setIsFavourite(false);
+    setPhotoDataUrl('');
     setMoreOpen(false);
     setDrawerOpen(true);
   };
@@ -164,6 +166,7 @@ export function ItemsPage() {
     setLowStockAlert(String(it.lowStockAlert));
     setDietaryType(it.dietaryType);
     setIsFavourite(it.isFavourite);
+    setPhotoDataUrl(it.photoDataUrl || '');
     setMoreOpen(false);
     setDrawerOpen(true);
   };
@@ -195,6 +198,7 @@ export function ItemsPage() {
       dietaryType,
       isFavourite,
       isAvailable,
+      photoDataUrl: photoDataUrl || undefined,
       updatedAt: ts,
     };
 
@@ -597,6 +601,52 @@ export function ItemsPage() {
             />
             Available for billing
           </label>
+
+          {/* Product Photo Upload */}
+          <div className="p-3.5 rounded-[14px] bg-[var(--bg-muted)]/60 border border-[var(--border-subtle)] space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
+                Product Photo (Optional)
+              </span>
+              {photoDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => setPhotoDataUrl('')}
+                  className="text-[11.5px] font-semibold text-[var(--danger)] hover:underline cursor-pointer"
+                >
+                  Remove photo
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              {photoDataUrl && (
+                <img
+                  src={photoDataUrl}
+                  alt="Item preview"
+                  className="w-14 h-14 rounded-[10px] object-cover border border-[var(--border-subtle)] bg-white shrink-0"
+                />
+              )}
+              <label className="flex-1 flex items-center justify-center gap-2 h-10 px-3 rounded-[10px] bg-[var(--bg-surface)] border border-dashed border-[var(--primary)]/50 text-[12.5px] font-semibold text-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sng-transition cursor-pointer">
+                <Upload size={14} />
+                <span>{photoDataUrl ? 'Change Photo' : 'Upload Item Photo'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  data-testid="item_photo_upload"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') setPhotoDataUrl(reader.result);
+                    };
+                    reader.readAsDataURL(f);
+                  }}
+                />
+              </label>
+            </div>
+          </div>
 
           {/* Collapsible More Details */}
           <div className="border border-[var(--border-subtle)] rounded-[16px] overflow-hidden">

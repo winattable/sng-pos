@@ -665,12 +665,14 @@ export async function syncItemToFashionVariantIfNeeded(item: T.Item): Promise<vo
       salePaise: item.salePricePaise || existing.salePaise,
       mrpPaise: item.mrpPaise || existing.mrpPaise,
       barcode: item.barcode || existing.barcode,
+      imageUrl: item.photoDataUrl || existing.imageUrl,
       updatedAt: ts,
     });
     return;
   }
 
   const inferred = inferFashionMeta(item.name);
+  const resolvedImg = item.photoDataUrl || inferred.imageUrl;
   const styleId = baseMeta().id;
   await db.fashion_styles.add({
     ...baseMeta(),
@@ -684,14 +686,14 @@ export async function syncItemToFashionVariantIfNeeded(item: T.Item): Promise<vo
     mrpPaise: item.mrpPaise || item.salePricePaise,
     salePaise: item.salePricePaise,
     costPaise: item.costPricePaise || 0,
-    imageUrl: inferred.imageUrl,
+    imageUrl: resolvedImg,
   });
   await db.fashion_variants.add({
     ...baseMeta(),
     styleId,
     styleName: item.name,
     category: inferred.category,
-    imageUrl: inferred.imageUrl,
+    imageUrl: resolvedImg,
     size: 'L',
     colour: 'Standard',
     fit: 'Regular',

@@ -21,6 +21,7 @@ import {
   Scissors,
   Trash2,
   Coins,
+  Upload,
 } from 'lucide-react';
 import { db, baseMeta, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill, findOrCreateCustomerForBill } from '../../db/repositories';
@@ -123,6 +124,9 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
   const [customerPhoneInput, setCustomerPhoneInput] = useState('');
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [customRedeemPts, setCustomRedeemPts] = useState('');
+  const [discountOpen, setDiscountOpen] = useState(false);
+  const [discountMode, setDiscountMode] = useState<'FLAT' | 'PERCENT'>('FLAT');
+  const [discountInput, setDiscountInput] = useState('');
   const [payMode, setPayMode] = useState<PaymentMode>('CASH');
   const [paying, setPaying] = useState(false);
   const [receiptBillId, setReceiptBillId] = useState<string | null>(null);
@@ -138,6 +142,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
   const [priceStr, setPriceStr] = useState('999');
   const [stockStr, setStockStr] = useState('12');
   const [imageFile, setImageFile] = useState('shirt-plaid.jpg');
+  const [customPhotoDataUrl, setCustomPhotoDataUrl] = useState<string>('');
 
   // Alteration Job Modal
   const [altOpen, setAltOpen] = useState(false);
@@ -254,10 +259,16 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       }
     }
 
+    const manualDiscountPaise =
+      discountMode === 'PERCENT'
+        ? Math.floor((grossPaise * Math.min(99, Math.max(0, Number(discountInput) || 0))) / 100)
+        : Math.min(grossPaise, parseRupeesToPaise(discountInput));
+    const afterManualDisc = Math.max(0, grossPaise - manualDiscountPaise);
+
     const minPts = shop?.loyaltyMinPointsToRedeem ?? 1;
     const redeemValPaise = shop?.loyaltyRedeemPaisePerPoint || 100;
     const availablePts = selectedCustomer?.loyaltyPoints ?? 0;
-    const maxUsablePts = Math.min(availablePts, Math.floor(grossPaise / redeemValPaise));
+    const maxUsablePts = Math.min(availablePts, Math.floor(afterManualDisc / redeemValPaise));
     const requestedPts = customRedeemPts.trim()
       ? Math.max(0, Math.min(maxUsablePts, Math.floor(Number(customRedeemPts) || 0)))
       : maxUsablePts;
@@ -266,7 +277,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
         ? requestedPts
         : 0;
     const loyaltyRedeemPaise = redeemPointsCount * redeemValPaise;
-    const totalPaise = Math.max(0, grossPaise - loyaltyRedeemPaise);
+    const totalPaise = Math.max(0, afterManualDisc - loyaltyRedeemPaise);
     const earnPaisePerPt = shop?.loyaltyEarnPaisePerPoint || 10000;
     const willEarnPts =
       isNamedCustomer &&
@@ -280,13 +291,14 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       subtotalPaise,
       gstPaise,
       grossPaise,
+      manualDiscountPaise,
       redeemPointsCount,
       maxUsablePts,
       loyaltyRedeemPaise,
       willEarnPts,
       totalPaise,
     };
-  }, [cart, priceIncludesGst, shop, selectedCustomer, isNamedCustomer, redeemLoyalty, customRedeemPts]);
+  }, [cart, priceIncludesGst, shop, selectedCustomer, isNamedCustomer, redeemLoyalty, customRedeemPts, discountMode, discountInput, entitlements.hasLoyaltyCard]);
 
   const handlePayNow = async () => {
     if (cart.length === 0) return;
@@ -323,7 +335,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
             priceIncludesGst,
           };
         }),
-        billDiscountPaise: cartSummary.loyaltyRedeemPaise,
+        billDiscountPaise: cartSummary.manualDiscountPaise + cartSummary.loyaltyRedeemPaise,
         redeemPoints: cartSummary.redeemPointsCount,
         isInterState: false,
         payments: [{ mode: payMode, amountPaise: cartSummary.totalPaise }],
@@ -353,6 +365,8 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       setCustomerPhoneInput('');
       setRedeemLoyalty(false);
       setCustomRedeemPts('');
+      setDiscountInput('');
+      setDiscountOpen(false);
       setLastBillId(bill.id);
       setReceiptBillId(bill.id);
       pushToast({
@@ -383,6 +397,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
     const styleCode = `FSH-${Date.now().toString().slice(-4)}`;
     const sku = `${styleCode}-${size.replace(/\s+/g, '')}`;
 
+    const finalPhoto = customPhotoDataUrl || imageFile;
     const style = {
       ...baseMeta(),
       styleCode,
@@ -394,7 +409,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       mrpPaise: salePaise,
       salePaise,
       costPaise: 0,
-      imageUrl: imageFile,
+      imageUrl: finalPhoto,
     };
 
     await db.transaction(
@@ -407,7 +422,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
           styleId: style.id,
           styleName: style.name,
           category,
-          imageUrl: imageFile,
+          imageUrl: finalPhoto,
           size,
           colour,
           fit,
@@ -445,7 +460,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
           dietaryType: 'NONE' as const,
           isFavourite: false,
           isAvailable: true,
-          photoDataUrl: imgSrc(imageFile),
+          photoDataUrl: imgSrc(finalPhoto),
         };
         await db.items.add(newItem);
         if (stockQty > 0) {
@@ -462,6 +477,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       }
     );
     setStyleName('');
+    setCustomPhotoDataUrl('');
     setAddOpen(false);
     pushToast({ message: `Added "${style.name}" to Fashion POS & Inventory.` });
   };
@@ -903,6 +919,16 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                   {formatInr(cartSummary.gstPaise)}
                 </span>
               </div>
+              {cartSummary.manualDiscountPaise > 0 && (
+                <div className="flex justify-between text-[13.5px] text-[var(--growth-green)]">
+                  <span className="font-semibold">
+                    Discount {discountMode === 'PERCENT' && discountInput ? `(${discountInput}%)` : ''}
+                  </span>
+                  <span className="font-bold tabular-nums">
+                    −{formatInr(cartSummary.manualDiscountPaise)}
+                  </span>
+                </div>
+              )}
               {cartSummary.loyaltyRedeemPaise > 0 && (
                 <div className="flex justify-between text-[13.5px] text-[var(--growth-green)]">
                   <span className="font-semibold">
@@ -922,6 +948,97 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                   {formatInr(cartSummary.totalPaise)}
                 </span>
               </HighlightCard>
+
+              {/* Optional Discount Toggle Button Right Below Total Amount */}
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  data-testid="fashion_toggle_discount_btn"
+                  onClick={() => setDiscountOpen((v) => !v)}
+                  className={`w-full h-9 px-3 rounded-[12px] border text-[12.5px] font-semibold flex items-center justify-between sng-transition cursor-pointer ${
+                    cartSummary.manualDiscountPaise > 0
+                      ? 'bg-[var(--growth-green-soft)]/50 border-[var(--growth-green)]/40 text-[var(--growth-green)]'
+                      : 'bg-[var(--bg-muted)]/70 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Tag size={13} />
+                    {cartSummary.manualDiscountPaise > 0
+                      ? `Discount Applied (−${formatInr(cartSummary.manualDiscountPaise)})`
+                      : '+ Add Discount (Optional)'}
+                  </span>
+                  <span>{discountOpen ? 'Hide' : 'Edit'}</span>
+                </button>
+
+                {discountOpen && (
+                  <div className="p-2.5 rounded-[12px] bg-[var(--bg-muted)]/60 border border-[var(--border-subtle)] space-y-2">
+                    <div className="flex items-center gap-1.5">
+                      <div className="inline-flex rounded-[8px] border border-[var(--border-subtle)] overflow-hidden shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setDiscountMode('FLAT')}
+                          className={`px-2.5 h-8 text-[12px] font-bold cursor-pointer ${
+                            discountMode === 'FLAT'
+                              ? 'bg-[var(--primary)] text-white'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          ₹
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiscountMode('PERCENT')}
+                          className={`px-2.5 h-8 text-[12px] font-bold cursor-pointer ${
+                            discountMode === 'PERCENT'
+                              ? 'bg-[var(--primary)] text-white'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          %
+                        </button>
+                      </div>
+                      <input
+                        type="number"
+                        min={0}
+                        placeholder={discountMode === 'PERCENT' ? 'e.g. 10' : 'e.g. 100'}
+                        value={discountInput}
+                        data-testid="fashion_discount_input"
+                        onChange={(e) => setDiscountInput(e.target.value)}
+                        className="flex-1 min-w-0 h-8 px-2.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[13px] font-mono-code font-bold tabular-nums focus:border-[var(--primary)] focus:outline-none"
+                      />
+                      {discountInput && (
+                        <button
+                          type="button"
+                          onClick={() => setDiscountInput('')}
+                          className="text-[11.5px] font-semibold text-[var(--danger)] px-1.5 cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {[
+                        { label: '5%', mode: 'PERCENT' as const, val: '5' },
+                        { label: '10%', mode: 'PERCENT' as const, val: '10' },
+                        { label: '₹50', mode: 'FLAT' as const, val: '50' },
+                        { label: '₹100', mode: 'FLAT' as const, val: '100' },
+                      ].map((chip) => (
+                        <button
+                          key={chip.label}
+                          type="button"
+                          onClick={() => {
+                            setDiscountMode(chip.mode);
+                            setDiscountInput(chip.val);
+                          }}
+                          className="px-2.5 h-7 rounded-full text-[11.5px] font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--primary)] text-[var(--text-primary)] cursor-pointer"
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* 3 Large Visual Payment Mode Tiles: Cash, UPI, Card */}
               <div className="grid grid-cols-3 gap-2 pt-1">
@@ -1254,6 +1371,50 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
             onChange={(e) => setStyleName(e.target.value)}
             autoFocus
           />
+          {/* Upload Own Photo OR Pick Preset */}
+          <div className="p-3.5 rounded-[14px] bg-[var(--bg-muted)]/60 border border-[var(--border-subtle)] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
+                Style Photo (Upload your own or choose preset)
+              </span>
+              {customPhotoDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => setCustomPhotoDataUrl('')}
+                  className="text-[11.5px] font-semibold text-[var(--danger)] hover:underline cursor-pointer"
+                >
+                  Remove upload
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <img
+                src={imgSrc(customPhotoDataUrl || imageFile)}
+                alt="Style preview"
+                className="w-16 h-16 rounded-[12px] object-cover border border-[var(--border-subtle)] bg-white shrink-0"
+              />
+              <label className="flex-1 flex items-center justify-center gap-2 h-11 px-3 rounded-[12px] bg-[var(--bg-surface)] border border-dashed border-[var(--primary)]/50 text-[13px] font-semibold text-[var(--primary)] hover:bg-[var(--primary-soft)]/50 sng-transition cursor-pointer">
+                <Upload size={15} />
+                <span>{customPhotoDataUrl ? 'Change Uploaded Photo' : 'Upload Your Own Photo'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  data-testid="fashion_style_photo_upload"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') setCustomPhotoDataUrl(reader.result);
+                    };
+                    reader.readAsDataURL(f);
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <Select label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
               {FASHION_CATEGORIES.filter((c) => c.key !== 'ALL').map((c) => (
@@ -1262,7 +1423,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                 </option>
               ))}
             </Select>
-            <Select label="Product Photo" value={imageFile} onChange={(e) => setImageFile(e.target.value)}>
+            <Select label="Preset Photo" value={imageFile} onChange={(e) => setImageFile(e.target.value)}>
               <option value="shirt-plaid.jpg">Checked Shirt</option>
               <option value="shirt-formal.jpg">Formal Shirt</option>
               <option value="tshirt-white.jpg">White T-Shirt</option>
