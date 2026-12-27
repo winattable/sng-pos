@@ -239,21 +239,30 @@ export function FashionHub() {
     if (cart.length === 0) return;
     setPaying(true);
     try {
+      const allItems = await db.items.toArray();
       const bill = await completeBill({
         customerId,
         staffId: activeUserId,
-        lines: cart.map((c) => ({
-          itemName: `${c.variant.styleName} (${c.variant.size})`,
-          sku: c.variant.sku,
-          hsnCode: '6205',
-          quantity: c.quantity,
-          unit: 'pcs',
-          unitPricePaise: c.variant.salePaise,
-          mrpPaise: c.variant.mrpPaise,
-          discountPaise: 0,
-          gstRateBps: c.variant.salePaise <= 100000 ? 500 : 1200,
-          priceIncludesGst,
-        })),
+        lines: cart.map((c) => {
+          const matchedItem = allItems.find(
+            (it) =>
+              (c.variant.barcode && it.barcode.trim() === c.variant.barcode.trim()) ||
+              it.name.trim().toLowerCase() === c.variant.styleName.trim().toLowerCase()
+          );
+          return {
+            itemId: matchedItem?.id,
+            itemName: `${c.variant.styleName} (${c.variant.size})`,
+            sku: c.variant.sku,
+            hsnCode: '6205',
+            quantity: c.quantity,
+            unit: 'pcs',
+            unitPricePaise: c.variant.salePaise,
+            mrpPaise: c.variant.mrpPaise,
+            discountPaise: 0,
+            gstRateBps: c.variant.salePaise <= 100000 ? 500 : 1200,
+            priceIncludesGst,
+          };
+        }),
         billDiscountPaise: 0,
         isInterState: false,
         payments: [{ mode: payMode, amountPaise: cartSummary.totalPaise }],

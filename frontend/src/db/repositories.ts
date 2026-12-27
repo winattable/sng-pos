@@ -560,6 +560,79 @@ export async function voidBill(billId: string, reason: string, restoreStock: boo
   );
 }
 
+function inferFashionMeta(name: string): { category: string; imageUrl: string } {
+  const n = name.toLowerCase();
+  if (n.includes('t-shirt') || n.includes('tshirt') || n.includes('tee')) return { category: 'T-Shirt', imageUrl: 'tshirt-white.jpg' };
+  if (n.includes('polo')) return { category: 'Polo', imageUrl: 'polo.jpg' };
+  if (n.includes('formal shirt')) return { category: 'Shirt', imageUrl: 'shirt-formal.jpg' };
+  if (n.includes('shirt')) return { category: 'Shirt', imageUrl: 'shirt-plaid.jpg' };
+  if (n.includes('jeans') || n.includes('denim')) return { category: 'Jeans', imageUrl: 'jeans-blue.jpg' };
+  if (n.includes('shoe') || n.includes('sneaker')) return { category: 'Shoes', imageUrl: 'shoes-casual.jpg' };
+  if (n.includes('sandal') || n.includes('slipper')) return { category: 'Sandal', imageUrl: 'sandals.jpg' };
+  if (n.includes('jacket') || n.includes('blazer') || n.includes('coat')) return { category: 'Jacket', imageUrl: 'jacket-leather.jpg' };
+  if (n.includes('sweatshirt') || n.includes('hoodie')) return { category: 'Sweatshirt', imageUrl: 'sweatshirt.jpg' };
+  if (n.includes('track')) return { category: 'Track Suit', imageUrl: 'tracksuit.jpg' };
+  if (n.includes('kurti') || n.includes('saree') || n.includes('lehenga')) return { category: 'Shirt', imageUrl: 'kurti.jpg' };
+  return { category: 'Shirt', imageUrl: 'shirt-plaid.jpg' };
+}
+
+async function syncItemToFashionVariantIfNeeded(item: T.Item): Promise<void> {
+  const shop = await db.shops.get(DEFAULT_SHOP_ID);
+  if (shop?.businessType !== 'FASHION_RETAIL') return;
+
+  const ts = nowMs();
+  const variants = await db.fashion_variants.toArray();
+  const existing = variants.find(
+    (v) =>
+      (item.barcode && v.barcode.trim() === item.barcode.trim()) ||
+      v.styleName.trim().toLowerCase() === item.name.trim().toLowerCase()
+  );
+
+  if (existing) {
+    await db.fashion_variants.update(existing.id, {
+      stockQty: item.stockQuantity,
+      salePaise: item.salePricePaise || existing.salePaise,
+      mrpPaise: item.mrpPaise || existing.mrpPaise,
+      barcode: item.barcode || existing.barcode,
+      updatedAt: ts,
+    });
+    return;
+  }
+
+  const inferred = inferFashionMeta(item.name);
+  const styleId = baseMeta().id;
+  await db.fashion_styles.add({
+    ...baseMeta(),
+    id: styleId,
+    styleCode: item.sku || `FSH-${ts.toString().slice(-4)}`,
+    name: item.name,
+    brand: 'SNG Studio',
+    category: inferred.category,
+    fabric: 'Cotton Blend',
+    hsnCode: item.hsnCode || '6205',
+    mrpPaise: item.mrpPaise || item.salePricePaise,
+    salePaise: item.salePricePaise,
+    costPaise: item.costPricePaise || 0,
+    imageUrl: inferred.imageUrl,
+  });
+  await db.fashion_variants.add({
+    ...baseMeta(),
+    styleId,
+    styleName: item.name,
+    category: inferred.category,
+    imageUrl: inferred.imageUrl,
+    size: 'L',
+    colour: 'Standard',
+    fit: 'Regular',
+    sku: item.sku || `SKU-${ts.toString().slice(-4)}`,
+    barcode: item.barcode,
+    mrpPaise: item.mrpPaise || item.salePricePaise,
+    salePaise: item.salePricePaise,
+    stockQty: item.stockQuantity,
+    reorderLevel: item.lowStockAlert || 3,
+  });
+}
+
 /**
  * Ensure an Inventory item exists for a barcode.
  * 1. If linkedItemId matches an existing item, updates its barcode if non-empty & changed.
@@ -580,7 +653,7 @@ export async function ensureItemForBarcode(params: {
   const unit = params.unit?.trim() || 'pcs';
   const ts = nowMs();
 
-  return db.transaction('rw', [db.items, db.categories], async () => {
+  const result = await db.transaction('rw', [db.items, db.categories, db.shops], async () => {
     if (params.linkedItemId) {
       const existingById = await db.items.get(params.linkedItemId);
       if (existingById) {
@@ -613,6 +686,12 @@ export async function ensureItemForBarcode(params: {
       await db.categories.add(generalCat);
     }
 
+    const shop = await db.shops.get(DEFAULT_SHOP_ID);
+    const fashionPhoto =
+      shop?.businessType === 'FASHION_RETAIL'
+        ? `${import.meta.env.BASE_URL}images/clothes/${inferFashionMeta(cleanName).imageUrl}`
+        : undefined;
+
     const newItem: T.Item = {
       ...baseMeta(),
       name: cleanName,
@@ -632,10 +711,14 @@ export async function ensureItemForBarcode(params: {
       dietaryType: 'NONE',
       isFavourite: false,
       isAvailable: true,
+      photoDataUrl: fashionPhoto,
     };
     await db.items.add(newItem);
     return { item: newItem, created: true };
   });
+
+  await syncItemToFashionVariantIfNeeded(result.item);
+  return result;
 }
 
 /**
@@ -657,32 +740,33 @@ export async function addStockFromBarcodePrint(params: {
   const copies = Math.max(0, Math.floor(params.printedCopies || 0));
   const trimmedBarcode = params.barcode.trim();
 
-  return db.transaction(
-    'rw',
-    [db.items, db.categories, db.stock_movements, db.saved_barcodes],
-    async () => {
-      const { item, created } = await ensureItemForBarcode({
-        linkedItemId: params.linkedItemId,
-        name: params.name,
-        barcode: trimmedBarcode,
-        pricePaise: params.pricePaise,
-        mrpPaise: params.mrpPaise,
-        skuOrTag: params.skuOrTag,
-        unit: params.unit,
-      });
+  const ensured = await ensureItemForBarcode({
+    linkedItemId: params.linkedItemId,
+    name: params.name,
+    barcode: trimmedBarcode,
+    pricePaise: params.pricePaise,
+    mrpPaise: params.mrpPaise,
+    skuOrTag: params.skuOrTag,
+    unit: params.unit,
+  });
 
+  const result = await db.transaction(
+    'rw',
+    [db.items, db.stock_movements, db.saved_barcodes],
+    async () => {
       const ts = nowMs();
-      let updatedItem = item;
+      const fresh = (await db.items.get(ensured.item.id)) || ensured.item;
+      let updatedItem = fresh;
 
       if (copies > 0) {
-        const nextQty = Number((item.stockQuantity + copies).toFixed(3));
-        await db.items.update(item.id, { stockQuantity: nextQty, updatedAt: ts });
-        updatedItem = { ...item, stockQuantity: nextQty, updatedAt: ts };
+        const nextQty = Number((fresh.stockQuantity + copies).toFixed(3));
+        await db.items.update(fresh.id, { stockQuantity: nextQty, updatedAt: ts });
+        updatedItem = { ...fresh, stockQuantity: nextQty, updatedAt: ts };
 
         await db.stock_movements.add({
           ...baseMeta(),
-          itemId: item.id,
-          itemName: item.name,
+          itemId: fresh.id,
+          itemName: fresh.name,
           movementType: 'BARCODE_PRINT',
           quantityDelta: copies,
           balanceAfter: nextQty,
@@ -698,9 +782,12 @@ export async function addStockFromBarcodePrint(params: {
         });
       }
 
-      return { item: updatedItem, created, addedQty: copies };
+      return { item: updatedItem, created: ensured.created, addedQty: copies };
     }
   );
+
+  await syncItemToFashionVariantIfNeeded(result.item);
+  return result;
 }
 
 /**
