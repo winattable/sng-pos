@@ -1,0 +1,27 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.cache/
+*.local
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+backend/config/config.php
+
+# Unrelated workspace folders & scratch
+apk-src/
+.freebuff/
+.cloud-attachments/
+yt-parse.cjs
+deploy-profreehost/
+*.zip
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+
+portfolio/
