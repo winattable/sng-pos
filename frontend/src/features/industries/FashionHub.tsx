@@ -526,8 +526,8 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       {/* ─── VISUAL BILLING POS (Screenshot-Inspired Architecture, Existing Sidebar Intact) ─── */}
       {(billingOnly || tab === 'POS') && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT 65% (8 cols): Search + Visual Category Tiles + 4-Col Apparel Photo Grid */}
-          <div className="lg:col-span-8 space-y-4">
+          {/* LEFT: Search + Visual Category Tiles + Visual Apparel Photo Grid (full width on catalogue, 8 cols on New Bill) */}
+          <div className={billingOnly ? 'lg:col-span-8 space-y-4' : 'lg:col-span-12 space-y-4'}>
             <SearchField
               data-page-search="true"
               value={search}
@@ -577,14 +577,20 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                 No garments match this filter. Try selecting "All" or click "+ Add Style".
               </Panel>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              <div
+                className={
+                  billingOnly
+                    ? 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5'
+                    : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5'
+                }
+              >
                 {filteredVariants.map((v) => {
-                  const inCart = cart.find((c) => c.variant.id === v.id);
+                  const inCart = billingOnly ? cart.find((c) => c.variant.id === v.id) : undefined;
                   return (
                     <button
                       key={v.id}
                       type="button"
-                      onClick={() => addToCart(v)}
+                      onClick={() => (billingOnly ? addToCart(v) : navigate('/new-bill'))}
                       className={`sng-card p-3 text-left flex flex-col justify-between group hover:border-[var(--primary)] sng-transition sng-press cursor-pointer relative ${
                         inCart ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]/20' : ''
                       }`}
@@ -627,7 +633,8 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
             )}
           </div>
 
-          {/* RIGHT 35% (4 cols): Sticky Current Bill Panel */}
+          {/* RIGHT 35% (4 cols): Sticky Current Bill Panel (ONLY on /new-bill) */}
+          {billingOnly && (
           <Panel className="lg:col-span-4 lg:sticky lg:top-[72px] p-5 flex flex-col max-h-[calc(100vh-96px)]">
             {/* Header */}
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
@@ -909,6 +916,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
               </div>
             </div>
           </Panel>
+          )}
         </div>
       )}
 
