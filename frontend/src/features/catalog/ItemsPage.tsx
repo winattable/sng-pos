@@ -554,6 +554,23 @@ export function ItemsPage() {
             ))}
           </Select>
 
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Current / Opening Stock"
+              type="number"
+              step="any"
+              value={stockQuantity}
+              onChange={(e) => setStockQuantity(e.target.value)}
+            />
+            <Input
+              label="Low Stock Alert"
+              type="number"
+              step="any"
+              value={lowStockAlert}
+              onChange={(e) => setLowStockAlert(e.target.value)}
+            />
+          </div>
+
           <label className="flex items-center gap-2.5 text-[14px] font-medium cursor-pointer">
             <input
               type="checkbox"
@@ -631,18 +648,6 @@ export function ItemsPage() {
                     <option value="NON_VEG">Non-Veg</option>
                     <option value="EGG">Egg</option>
                   </Select>
-                  <Input
-                    label="Opening Stock"
-                    type="number"
-                    value={stockQuantity}
-                    onChange={(e) => setStockQuantity(e.target.value)}
-                  />
-                  <Input
-                    label="Low Stock Alert"
-                    type="number"
-                    value={lowStockAlert}
-                    onChange={(e) => setLowStockAlert(e.target.value)}
-                  />
                 </div>
 
                 <div className="flex items-center gap-4 pt-1">

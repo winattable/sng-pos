@@ -9,6 +9,7 @@ import { useUiStore } from '../store/uiStore';
 import { HomePage } from '../features/dashboard/HomePage';
 import { BillingPage } from '../features/billing/BillingPage';
 import { ItemsPage } from '../features/catalog/ItemsPage';
+import { InventoryPage } from '../features/inventory/InventoryPage';
 import { BarcodesPage } from '../features/barcodes/BarcodesPage';
 import { CustomersPage } from '../features/customers/CustomersPage';
 import { SuppliersPage } from '../features/suppliers/SuppliersPage';
@@ -109,7 +110,9 @@ export function AppRouter() {
             <Route path="/new-bill" element={<BillingPage />} />
             <Route path="/new-bill/:orderId" element={<BillingPage />} />
             <Route path="/items" element={<ItemsPage />} />
-            <Route path="/items/low-stock" element={<ItemsPage />} />
+            <Route path="/items/low-stock" element={<InventoryPage />} />
+            <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/inventory/low-stock" element={<InventoryPage />} />
             <Route path="/barcodes" element={<BarcodesPage />} />
             <Route path="/barcode-studio" element={<Navigate to="/barcodes" replace />} />
             <Route path="/customers" element={<CustomersPage />} />

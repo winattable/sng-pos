@@ -5,6 +5,7 @@ import { calculateLineTax, computeRoundOff } from '../domain/gst';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
 import { newId, nowMs, todayDateKey } from '../domain/money';
 import { generateCodeForPurpose } from '../domain/barcode';
+import { computeStockAdjustment, type StockAdjustMode } from '../domain/inventory';
 
 export interface BillCartInputLine {
   itemId?: string;
@@ -243,8 +244,8 @@ export async function completeBill(input: CompleteBillInput): Promise<T.Bill> {
           movementType: 'SALE',
           quantityDelta: -l.quantity,
           balanceAfter: nextQty,
-          referenceId: billId,
-          reason: `Bill ${billNumber}`,
+          referenceId: billNumber,
+          reason: `Sold on ${billNumber}`,
         });
       }
 
@@ -538,11 +539,11 @@ export async function voidBill(billId: string, reason: string, restoreStock: boo
             ...baseMeta(),
             itemId: item.id,
             itemName: item.name,
-            movementType: 'VOID_RESTORE',
+            movementType: 'CANCEL',
             quantityDelta: l.quantity,
             balanceAfter: nextQty,
-            referenceId: billId,
-            reason: `Void ${bill.billNumber}: ${reason}`,
+            referenceId: bill.billNumber,
+            reason: `Cancelled ${bill.billNumber}: ${reason}`,
           });
         }
       }
@@ -557,6 +558,92 @@ export async function voidBill(billId: string, reason: string, restoreStock: boo
       });
     }
   );
+}
+
+/**
+ * Atomic Manual Stock Adjustment (+ Add / - Deduct / = Set Exact).
+ */
+export async function adjustItemStock(params: {
+  itemId: string;
+  mode: StockAdjustMode;
+  quantity: number;
+  note?: string;
+}): Promise<{ itemName: string; unit: string; nextQty: number; delta: number }> {
+  return db.transaction('rw', [db.items, db.stock_movements], async () => {
+    const item = await db.items.get(params.itemId);
+    if (!item) throw new Error('Item not found.');
+    const adj = computeStockAdjustment(item.stockQuantity, params.mode, params.quantity, params.note);
+    const ts = nowMs();
+    await db.items.update(item.id, { stockQuantity: adj.nextQty, updatedAt: ts });
+    await db.stock_movements.add({
+      ...baseMeta(),
+      itemId: item.id,
+      itemName: item.name,
+      movementType: adj.movementType,
+      quantityDelta: adj.delta,
+      balanceAfter: adj.nextQty,
+      reason: adj.note,
+    });
+    return { itemName: item.name, unit: item.unit, nextQty: adj.nextQty, delta: adj.delta };
+  });
+}
+
+/**
+ * Atomic Sale Return / Purchase Return with Stock Movement.
+ */
+export async function recordReturnWithStock(params: {
+  returnType: 'SALE_RETURN' | 'PURCHASE_RETURN';
+  partyId: string;
+  partyName: string;
+  itemId?: string;
+  quantity: number;
+  totalPaise: number;
+  refundMode: T.PaymentMode;
+  restockItems: boolean;
+  reason: string;
+}): Promise<T.ReturnRecord> {
+  return db.transaction('rw', [db.returns, db.items, db.stock_movements], async () => {
+    const isSale = params.returnType === 'SALE_RETURN';
+    const count = await db.returns.count();
+    const returnNumber = `${isSale ? 'SR' : 'PR'}-${String(count + 1).padStart(4, '0')}`;
+    const ts = nowMs();
+
+    const record: T.ReturnRecord = {
+      ...baseMeta(),
+      returnType: params.returnType,
+      returnNumber,
+      partyId: params.partyId || 'customer_cash_sale',
+      partyName: params.partyName || 'Walk-in',
+      totalPaise: params.totalPaise,
+      refundMode: params.refundMode,
+      restockItems: params.restockItems,
+      reason: params.reason || 'Return',
+      linesJson: JSON.stringify([{ itemId: params.itemId, quantity: params.quantity }]),
+    };
+
+    await db.returns.add(record);
+
+    if (params.itemId && params.quantity > 0 && (params.restockItems || !isSale)) {
+      const item = await db.items.get(params.itemId);
+      if (item) {
+        const delta = isSale ? params.quantity : -params.quantity;
+        const nextQty = Math.max(0, Number((item.stockQuantity + delta).toFixed(3)));
+        await db.items.update(item.id, { stockQuantity: nextQty, updatedAt: ts });
+        await db.stock_movements.add({
+          ...baseMeta(),
+          itemId: item.id,
+          itemName: item.name,
+          movementType: isSale ? 'SALE_RETURN' : 'PURCHASE_RETURN',
+          quantityDelta: delta,
+          balanceAfter: nextQty,
+          referenceId: returnNumber,
+          reason: `${isSale ? 'Sale return' : 'Purchase return'} ${returnNumber}: ${params.reason || 'Return'}`,
+        });
+      }
+    }
+
+    return record;
+  });
 }
 
 /**

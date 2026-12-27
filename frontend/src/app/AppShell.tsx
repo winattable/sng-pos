@@ -44,6 +44,8 @@ import {
   Layers,
   Clock,
   Wand2,
+  AlertTriangle,
+  Boxes,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../db/database';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
@@ -61,7 +63,15 @@ function loadOpenGroups(): Record<string, boolean> {
   } catch {
     // ignore
   }
-  return { business: true, transactions: false, payments: false, tools: false, settings: false, help: false };
+  return {
+    business: true,
+    inventory: true,
+    transactions: false,
+    payments: false,
+    tools: false,
+    settings: false,
+    help: false,
+  };
 }
 
 interface SubItem {
@@ -180,6 +190,15 @@ export function AppShell() {
     const autoOpen: string[] = [];
     if (p.startsWith('/transactions/money-') || p === '/reports/shifts') autoOpen.push('payments');
     else if (p.startsWith('/transactions/')) autoOpen.push('transactions');
+    if (
+      p.startsWith('/inventory') ||
+      p === '/reports/stock-summary' ||
+      p === '/items' ||
+      p === '/customers' ||
+      p === '/suppliers'
+    ) {
+      autoOpen.push('inventory');
+    }
     if (p.startsWith('/settings/') || p === '/industry-config') autoOpen.push('settings');
     if (['/staff', '/greetings', '/premium', '/devices', '/referrals'].includes(p)) autoOpen.push('tools');
     if (['/help', '/feedback'].includes(p)) autoOpen.push('help');
@@ -297,6 +316,15 @@ export function AppShell() {
     { label: 'Sale Returns', to: '/transactions/sale-return', icon: <RotateCcw size={16} /> },
     { label: 'Purchase Returns', to: '/transactions/purchase-return', icon: <RotateCcw size={16} /> },
     { label: 'Quotes & Estimates', to: '/transactions/estimate', icon: <FileText size={16} /> },
+  ];
+
+  const inventoryPeopleItems: SubItem[] = [
+    { label: 'Inventory & Stock', to: '/inventory', icon: <Boxes size={16} /> },
+    { label: 'Low Stock Alerts', to: '/inventory/low-stock', icon: <AlertTriangle size={16} /> },
+    { label: 'Stock Summary Report', to: '/reports/stock-summary', icon: <BarChart3 size={16} /> },
+    { label: 'Items / Menu', to: '/items', icon: <Package size={16} /> },
+    { label: 'Customers', to: '/customers', icon: <Users size={16} /> },
+    { label: 'Suppliers', to: '/suppliers', icon: <Truck size={16} /> },
   ];
 
   const paymentItems: SubItem[] = [
@@ -433,22 +461,16 @@ export function AppShell() {
 
           <div className="border-t border-[var(--border-subtle)] my-2" />
 
-          {/* 6. People & Catalog (Customers & Suppliers STRICTLY separate) */}
-          <div className="hidden lg:block px-3.5 pt-1 pb-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-            People & Catalog
-          </div>
-          <NavLink to="/customers" className={navLinkClass} title={`${t('customers')} (C)`}>
-            <Users size={18} strokeWidth={1.75} className="shrink-0" />
-            <span className="hidden lg:inline truncate">{t('customers')}</span>
-          </NavLink>
-          <NavLink to="/suppliers" className={navLinkClass} title={`${t('suppliers')} (S)`}>
-            <Truck size={18} strokeWidth={1.75} className="shrink-0" />
-            <span className="hidden lg:inline truncate">{t('suppliers')}</span>
-          </NavLink>
-          <NavLink to="/items" className={navLinkClass} title="Items / Menu">
-            <Package size={18} strokeWidth={1.75} className="shrink-0" />
-            <span className="hidden lg:inline truncate">Items / Menu</span>
-          </NavLink>
+          {/* 6. Inventory, Customers & Suppliers Dropdown (Customers & Suppliers STRICTLY separate) */}
+          <SidebarAccordion
+            id="inventory"
+            label="Inventory, Customers & Suppliers"
+            icon={<Boxes size={18} strokeWidth={1.75} />}
+            open={Boolean(openGroups.inventory)}
+            onToggle={() => toggleGroup('inventory')}
+            items={inventoryPeopleItems}
+            currentPath={location.pathname}
+          />
           <NavLink to="/barcodes" className={navLinkClass} title={`${t('barcodes')} (B)`}>
             <Barcode size={18} strokeWidth={1.75} className="shrink-0" />
             <span className="hidden lg:inline truncate">{t('barcodes')}</span>

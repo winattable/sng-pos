@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import Papa from 'papaparse';
 import { Download, Printer, ChevronDown, ChevronRight, Lock, Unlock } from 'lucide-react';
@@ -60,10 +61,22 @@ const MORE_REPORTS: Array<{ code: ReportCode; group: string; label: string }> = 
 ];
 
 export function ReportsPage() {
+  const { reportType } = useParams();
   const activeUserId = useUiStore((s) => s.activeUserId);
   const pushToast = useUiStore((s) => s.pushToast);
 
-  const [selected, setSelected] = useState<ReportCode>('BUSINESS_REPORT');
+  const [selected, setSelected] = useState<ReportCode>(
+    reportType === 'stock-summary'
+      ? 'STOCK_SUMMARY'
+      : reportType === 'shifts'
+      ? 'DAY_CUT_OFF'
+      : 'BUSINESS_REPORT'
+  );
+
+  useEffect(() => {
+    if (reportType === 'stock-summary') setSelected('STOCK_SUMMARY');
+    else if (reportType === 'shifts') setSelected('DAY_CUT_OFF');
+  }, [reportType]);
   const [moreOpen, setMoreOpen] = useState(false);
   const [range, setRange] = useState<'TODAY' | 'MONTH' | 'ALL'>('ALL');
   const [shiftModal, setShiftModal] = useState<'OPEN' | 'CLOSE' | null>(null);

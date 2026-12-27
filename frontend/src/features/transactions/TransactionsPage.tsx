@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Plus, Printer, Ban, ArrowRightLeft, FileText } from 'lucide-react';
 import { db, baseMeta } from '../../db/database';
-import { completeBill, recordPurchase, voidBill } from '../../db/repositories';
+import { completeBill, recordPurchase, recordReturnWithStock, voidBill } from '../../db/repositories';
 import type { PaymentMode } from '../../db/types';
 import { formatDate, formatDateTime, formatInr, nowMs, parseRupeesToPaise, startOfDayMs } from '../../domain/money';
 import { useUiStore } from '../../store/uiStore';
@@ -57,6 +57,7 @@ export function TransactionsPage() {
   const [paidStr, setPaidStr] = useState('');
   const [mode, setMode] = useState<PaymentMode>('CASH');
   const [category, setCategory] = useState(EXPENSE_CATS[0]);
+  const [restockReturn, setRestockReturn] = useState(true);
   const [note, setNote] = useState('');
 
   const minMillis = useMemo(() => {
@@ -171,20 +172,24 @@ export function TransactionsPage() {
       } else if (kind === 'sale-return' || kind === 'purchase-return') {
         const isSale = kind === 'sale-return';
         const p = (isSale ? customers : suppliers).find((x) => x.id === partyId);
-        const count = await db.returns.count();
-        await db.returns.add({
-          ...baseMeta(),
+        await recordReturnWithStock({
           returnType: isSale ? 'SALE_RETURN' : 'PURCHASE_RETURN',
-          returnNumber: `${isSale ? 'SR' : 'PR'}-${String(count + 1).padStart(4, '0')}`,
           partyId: p?.id || 'customer_cash_sale',
           partyName: p?.name || 'Walk-in',
+          itemId: itemId || undefined,
+          quantity: qty,
           totalPaise: amtPaise,
           refundMode: mode,
-          restockItems: true,
+          restockItems: isSale ? restockReturn : true,
           reason: note.trim() || 'Return',
-          linesJson: '[]',
         });
-        pushToast({ message: 'Return recorded.' });
+        pushToast({
+          message: isSale
+            ? restockReturn && itemId
+              ? 'Sale return saved & stock restored.'
+              : 'Sale return recorded.'
+            : 'Purchase return saved & stock deducted.',
+        });
       }
       setCreateOpen(false);
       setAmountStr('');
@@ -638,17 +643,17 @@ export function TransactionsPage() {
             </Select>
           )}
 
-          {(kind === 'purchase' || kind === 'estimate') && (
+          {(kind === 'purchase' || kind === 'estimate' || kind === 'sale-return' || kind === 'purchase-return') && (
             <>
               <Select label="Item (optional)" value={itemId} onChange={(e) => setItemId(e.target.value)}>
                 <option value="">Manual item</option>
                 {items.map((it) => (
                   <option key={it.id} value={it.id}>
-                    {it.name}
+                    {it.name} (Stock: {it.stockQuantity} {it.unit})
                   </option>
                 ))}
               </Select>
-              {!itemId && (
+              {!itemId && (kind === 'purchase' || kind === 'estimate') && (
                 <Input
                   label="Item Name"
                   value={itemName}
@@ -661,6 +666,16 @@ export function TransactionsPage() {
                 value={qtyStr}
                 onChange={(e) => setQtyStr(e.target.value)}
               />
+              {kind === 'sale-return' && (
+                <label className="flex items-center gap-2 text-[13px] font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={restockReturn}
+                    onChange={(e) => setRestockReturn(e.target.checked)}
+                  />
+                  Restock returned item quantity back into inventory
+                </label>
+              )}
             </>
           )}
 

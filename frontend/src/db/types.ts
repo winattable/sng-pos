@@ -256,7 +256,20 @@ export interface CreditEntry extends BaseEntity {
   note?: string;
 }
 
-export type StockMovementType = 'SALE' | 'PURCHASE' | 'RETURN' | 'ADJUST_IN' | 'ADJUST_OUT' | 'SET_EXACT' | 'VOID_RESTORE';
+export type StockMovementType =
+  | 'SALE'
+  | 'CANCEL'
+  | 'SALE_RETURN'
+  | 'PURCHASE'
+  | 'PURCHASE_RETURN'
+  | 'ADJUST_ADD'
+  | 'ADJUST_REMOVE'
+  | 'STOCK_COUNT'
+  | 'RETURN'
+  | 'ADJUST_IN'
+  | 'ADJUST_OUT'
+  | 'SET_EXACT'
+  | 'VOID_RESTORE';
 
 export interface StockMovement extends BaseEntity {
   itemId: string;
