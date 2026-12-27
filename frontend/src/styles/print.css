@@ -1,0 +1,78 @@
+/* Precision @media print rules for Receipts & Barcode Labels */
+#print-surface {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #print-surface,
+  #print-surface * {
+    visibility: visible !important;
+  }
+
+  #print-surface {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* A4 3x8 Barcode Label Grid (24 labels per page) */
+  .print-grid-a4-3x8 {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+    width: 100%;
+  }
+
+  .print-label-cell {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 0.25mm dashed #d4d4d8;
+    padding: 2mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .print-page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  /* Thermal Roll Receipt */
+  .print-receipt-58mm {
+    width: 58mm;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.35;
+    padding: 2mm;
+  }
+
+  .print-receipt-80mm {
+    width: 80mm;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 3mm;
+  }
+
+  .print-receipt-a4 {
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 8mm;
+  }
+}

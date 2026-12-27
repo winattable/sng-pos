@@ -1,0 +1,919 @@
+import { db, DEFAULT_SHOP_ID, baseMeta } from './database';
+import type * as T from './types';
+import { formatBillNumber } from '../domain/billNumber';
+import { calculateLineTax, computeRoundOff } from '../domain/gst';
+import { getBusinessTypeMeta } from '../domain/businessTypes';
+import { newId, nowMs, todayDateKey } from '../domain/money';
+import { generateCodeForPurpose } from '../domain/barcode';
+
+export interface BillCartInputLine {
+  itemId?: string;
+  itemName: string;
+  hsnCode?: string;
+  sku?: string;
+  quantity: number;
+  unit: string;
+  unitPricePaise: number;
+  mrpPaise: number;
+  discountPaise: number;
+  gstRateBps: number;
+  priceIncludesGst: boolean;
+}
+
+export interface CompleteBillInput {
+  customerId: string;
+  staffId: string;
+  lines: BillCartInputLine[];
+  billDiscountPaise: number;
+  isInterState: boolean;
+  payments: Array<{ mode: T.PaymentMode; amountPaise: number; reference?: string }>;
+  notes?: string;
+  orderId?: string;
+  extraDeductionPaise?: number; // e.g. Old Gold / Trade-In deduction
+}
+
+export async function logAudit(
+  staffId: string,
+  staffName: string,
+  action: string,
+  entityType: string,
+  entityId: string,
+  details: string
+) {
+  await db.audit_logs.add({
+    ...baseMeta(),
+    staffId,
+    staffName,
+    action,
+    entityType,
+    entityId,
+    details,
+  });
+}
+
+/**
+ * Atomic checkout transaction:
+ * 1. Increments device.lastBillSequence -> sequential invoice number
+ * 2. Inserts bills, bill_lines, payments
+ * 3. Decrements items.stockQuantity + inserts stock_movements
+ * 4. If unpaid/CREDIT balance -> increments customer.creditBalancePaise + inserts credit_entries (DEBIT)
+ * 5. Updates open shift expectedCashPaise for CASH payments
+ * 6. Closes linked restaurant order & frees dining table if applicable
+ */
+export async function completeBill(input: CompleteBillInput): Promise<T.Bill> {
+  if (input.lines.length === 0) {
+    throw new Error('Add at least one item to complete the bill.');
+  }
+
+  return db.transaction(
+    'rw',
+    [
+      db.shops,
+      db.devices,
+      db.users,
+      db.customers,
+      db.items,
+      db.bills,
+      db.bill_lines,
+      db.payments,
+      db.stock_movements,
+      db.credit_entries,
+      db.shifts,
+      db.orders,
+      db.dining_tables,
+    ],
+    async () => {
+      const shop = await db.shops.get(DEFAULT_SHOP_ID);
+      if (!shop) throw new Error('Shop not initialized.');
+
+      const device =
+        (await db.devices.where('isCurrent').equals(1 as unknown as number).first()) ||
+        (await db.devices.toCollection().first());
+      if (!device) throw new Error('Device not initialized.');
+
+      const staff = (await db.users.get(input.staffId)) || (await db.users.get('user_owner'));
+      const customer =
+        (await db.customers.get(input.customerId)) || (await db.customers.get('customer_cash_sale'));
+      if (!customer) throw new Error('Customer not found.');
+
+      // Validate stock if allowNegativeStock is false
+      for (const line of input.lines) {
+        if (line.itemId && !shop.allowNegativeStock) {
+          const item = await db.items.get(line.itemId);
+          if (item && item.stockQuantity < line.quantity) {
+            throw new Error(
+              `Insufficient stock for ${item.name} (Available: ${item.stockQuantity}, Requested: ${line.quantity}).`
+            );
+          }
+        }
+      }
+
+      const nextSeq = device.lastBillSequence + 1;
+      const meta = getBusinessTypeMeta(shop.businessType);
+      const billNumber = formatBillNumber(meta.invoiceSeries, shop.financialYear, nextSeq);
+
+      const ts = nowMs();
+      const billId = newId();
+
+      let subtotalPaise = 0;
+      let totalTaxable = 0;
+      let totalCgst = 0;
+      let totalSgst = 0;
+      let totalIgst = 0;
+      let totalTax = 0;
+      let linesGrossTotal = 0;
+
+      const billLines: T.BillLine[] = [];
+
+      for (const l of input.lines) {
+        const gross = Math.max(0, Math.round(l.unitPricePaise * l.quantity) - Math.max(0, l.discountPaise));
+        subtotalPaise += Math.round(l.unitPricePaise * l.quantity);
+        const effGst = shop.isGstRegistered ? l.gstRateBps : 0;
+        const taxCalc = calculateLineTax(gross, effGst, l.priceIncludesGst, input.isInterState);
+
+        totalTaxable += taxCalc.taxablePaise;
+        totalCgst += taxCalc.cgstPaise;
+        totalSgst += taxCalc.sgstPaise;
+        totalIgst += taxCalc.igstPaise;
+        totalTax += taxCalc.taxPaise;
+        linesGrossTotal += taxCalc.totalPaise;
+
+        billLines.push({
+          ...baseMeta(),
+          billId,
+          itemId: l.itemId,
+          itemName: l.itemName,
+          hsnCode: l.hsnCode,
+          sku: l.sku,
+          quantity: l.quantity,
+          unit: l.unit || 'pcs',
+          unitPricePaise: l.unitPricePaise,
+          mrpPaise: l.mrpPaise || l.unitPricePaise,
+          discountPaise: l.discountPaise,
+          taxablePaise: taxCalc.taxablePaise,
+          gstRateBps: effGst,
+          taxPaise: taxCalc.taxPaise,
+          lineTotalPaise: taxCalc.totalPaise,
+        });
+      }
+
+      const discountPaise = Math.max(0, input.billDiscountPaise);
+      const extraDeduct = Math.max(0, input.extraDeductionPaise || 0);
+      const afterDiscount = Math.max(0, linesGrossTotal - discountPaise - extraDeduct);
+      const serviceChargePaise =
+        shop.serviceChargeBps > 0 ? Math.floor((afterDiscount * shop.serviceChargeBps) / 10000) : 0;
+      const preRound = afterDiscount + serviceChargePaise;
+      const { roundOffPaise, roundedPaise } = computeRoundOff(preRound, shop.roundOffEnabled);
+
+      const nonCreditPayments = input.payments.filter((p) => p.mode !== 'CREDIT' && p.amountPaise > 0);
+      const paidPaise = nonCreditPayments.reduce((s, p) => s + p.amountPaise, 0);
+      const appliedPaid = Math.min(paidPaise, roundedPaise);
+      const balancePaise = Math.max(0, roundedPaise - appliedPaid);
+
+      if (balancePaise > 0 && customer.id === 'customer_cash_sale') {
+        throw new Error('Select a named customer to put a balance on Credit (Udhaar).');
+      }
+
+      const status: T.BillStatus =
+        balancePaise === 0 ? 'PAID' : appliedPaid > 0 ? 'PARTIAL' : 'UNPAID';
+
+      const modes = new Set<string>();
+      for (const p of nonCreditPayments) modes.add(p.mode);
+      if (balancePaise > 0) modes.add('CREDIT');
+      const paymentSummary = Array.from(modes).join(' + ') || 'CASH';
+
+      const bill: T.Bill = {
+        id: billId,
+        shopId: DEFAULT_SHOP_ID,
+        createdAt: ts,
+        updatedAt: ts,
+        syncStatus: 'LOCAL_ONLY',
+        billNumber,
+        orderId: input.orderId,
+        customerId: customer.id,
+        customerName: customer.name,
+        customerPhone: customer.phone || undefined,
+        staffId: staff?.id || 'user_owner',
+        staffName: staff?.name || 'Owner',
+        subtotalPaise,
+        discountPaise,
+        serviceChargePaise,
+        taxablePaise: totalTaxable,
+        cgstPaise: totalCgst,
+        sgstPaise: totalSgst,
+        igstPaise: totalIgst,
+        taxPaise: totalTax,
+        roundOffPaise,
+        grandTotalPaise: roundedPaise,
+        paidPaise: appliedPaid,
+        balancePaise,
+        paymentSummary,
+        status,
+        notes: input.notes,
+        isInterState: input.isInterState,
+      };
+
+      await db.devices.update(device.id, { lastBillSequence: nextSeq, updatedAt: ts });
+      await db.bills.add(bill);
+      await db.bill_lines.bulkAdd(billLines);
+
+      const paymentRecords: T.Payment[] = nonCreditPayments.map((p) => ({
+        ...baseMeta(),
+        billId,
+        mode: p.mode,
+        amountPaise: p.amountPaise,
+        reference: p.reference,
+      }));
+      if (paymentRecords.length > 0) {
+        await db.payments.bulkAdd(paymentRecords);
+      }
+
+      // Decrement inventory & write stock_movements
+      for (const l of input.lines) {
+        if (!l.itemId) continue;
+        const item = await db.items.get(l.itemId);
+        if (!item) continue;
+        const nextQty = item.stockQuantity - l.quantity;
+        await db.items.update(item.id, { stockQuantity: nextQty, updatedAt: ts });
+        await db.stock_movements.add({
+          ...baseMeta(),
+          itemId: item.id,
+          itemName: item.name,
+          movementType: 'SALE',
+          quantityDelta: -l.quantity,
+          balanceAfter: nextQty,
+          referenceId: billId,
+          reason: `Bill ${billNumber}`,
+        });
+      }
+
+      // Update customer lastBillAt & Udhaar balance
+      const customerUpdates: Partial<T.Customer> = { lastBillAt: ts, updatedAt: ts };
+      if (balancePaise > 0) {
+        customerUpdates.creditBalancePaise = customer.creditBalancePaise + balancePaise;
+        await db.credit_entries.add({
+          ...baseMeta(),
+          customerId: customer.id,
+          customerName: customer.name,
+          entryType: 'DEBIT',
+          amountPaise: balancePaise,
+          billId,
+          note: `Unpaid balance on ${billNumber}`,
+        });
+      }
+      await db.customers.update(customer.id, customerUpdates);
+
+      // Update open shift expectedCashPaise for Cash collected (capped at bill amount to ignore returned change)
+      const cashRaw = nonCreditPayments
+        .filter((p) => p.mode === 'CASH')
+        .reduce((s, p) => s + p.amountPaise, 0);
+      const nonCash = paidPaise - cashRaw;
+      const effectiveCash = Math.max(0, Math.min(cashRaw, roundedPaise - nonCash));
+      if (effectiveCash > 0) {
+        const openShift = await db.shifts.where('status').equals('OPEN').first();
+        if (openShift) {
+          await db.shifts.update(openShift.id, {
+            expectedCashPaise: openShift.expectedCashPaise + effectiveCash,
+            updatedAt: ts,
+          });
+        }
+      }
+
+      // Close linked restaurant order & free dining table
+      if (input.orderId) {
+        const order = await db.orders.get(input.orderId);
+        if (order) {
+          await db.orders.update(order.id, { status: 'BILLED', updatedAt: ts });
+          if (order.tableId) {
+            await db.dining_tables.update(order.tableId, {
+              status: 'FREE',
+              activeOrderId: undefined,
+              guestCount: undefined,
+              openedAt: undefined,
+              updatedAt: ts,
+            });
+          }
+        }
+      }
+
+      return bill;
+    }
+  );
+}
+
+/**
+ * Atomic Customer Udhaar Collection:
+ * Decrements creditBalancePaise, inserts credit_entries (COLLECTION),
+ * increments open shift expectedCashPaise if paymentMode === 'CASH'.
+ */
+export async function collectCustomerUdhaar(params: {
+  customerId: string;
+  amountPaise: number;
+  paymentMode: T.PaymentMode;
+  note?: string;
+}): Promise<void> {
+  if (params.amountPaise <= 0) throw new Error('Enter an amount greater than 0.');
+  await db.transaction('rw', [db.customers, db.credit_entries, db.shifts], async () => {
+    const c = await db.customers.get(params.customerId);
+    if (!c) throw new Error('Customer not found.');
+    const ts = nowMs();
+    const nextBalance = Math.max(0, c.creditBalancePaise - params.amountPaise);
+    await db.customers.update(c.id, { creditBalancePaise: nextBalance, updatedAt: ts });
+    await db.credit_entries.add({
+      ...baseMeta(),
+      customerId: c.id,
+      customerName: c.name,
+      entryType: 'COLLECTION',
+      amountPaise: params.amountPaise,
+      paymentMode: params.paymentMode,
+      note: params.note || 'Udhaar collected',
+    });
+    if (params.paymentMode === 'CASH') {
+      const openShift = await db.shifts.where('status').equals('OPEN').first();
+      if (openShift) {
+        await db.shifts.update(openShift.id, {
+          expectedCashPaise: openShift.expectedCashPaise + params.amountPaise,
+          updatedAt: ts,
+        });
+      }
+    }
+  });
+}
+
+/**
+ * Atomic Supplier Payment:
+ * Decrements payableBalancePaise, inserts credit_entries (SUPPLIER_PAYMENT),
+ * decrements open shift expectedCashPaise if paymentMode === 'CASH'.
+ */
+export async function recordSupplierPayment(params: {
+  supplierId: string;
+  amountPaise: number;
+  paymentMode: T.PaymentMode;
+  reference?: string;
+  note?: string;
+}): Promise<void> {
+  if (params.amountPaise <= 0) throw new Error('Enter an amount greater than 0.');
+  await db.transaction('rw', [db.customers, db.credit_entries, db.shifts], async () => {
+    const s = await db.customers.get(params.supplierId);
+    if (!s) throw new Error('Supplier not found.');
+    const ts = nowMs();
+    const nextPayable = Math.max(0, s.payableBalancePaise - params.amountPaise);
+    await db.customers.update(s.id, { payableBalancePaise: nextPayable, updatedAt: ts });
+    await db.credit_entries.add({
+      ...baseMeta(),
+      customerId: s.id,
+      customerName: s.name,
+      entryType: 'SUPPLIER_PAYMENT',
+      amountPaise: params.amountPaise,
+      paymentMode: params.paymentMode,
+      reference: params.reference,
+      note: params.note || 'Supplier payment',
+    });
+    if (params.paymentMode === 'CASH') {
+      const openShift = await db.shifts.where('status').equals('OPEN').first();
+      if (openShift) {
+        await db.shifts.update(openShift.id, {
+          expectedCashPaise: Math.max(0, openShift.expectedCashPaise - params.amountPaise),
+          updatedAt: ts,
+        });
+      }
+    }
+  });
+}
+
+/**
+ * Atomic Purchase Stock-In:
+ * Inserts purchase + purchase_lines, increments item stock + stock_movements,
+ * adds unpaid balance to supplier payableBalancePaise, adjusts shift cash if Cash paid.
+ */
+export async function recordPurchase(params: {
+  supplierId: string;
+  lines: Array<{ itemId?: string; itemName: string; quantity: number; costPaise: number; gstRateBps: number }>;
+  paidPaise: number;
+  paymentMode: T.PaymentMode;
+  note?: string;
+}): Promise<T.Purchase> {
+  if (params.lines.length === 0) throw new Error('Add at least one item.');
+  return db.transaction(
+    'rw',
+    [db.purchases, db.purchase_lines, db.items, db.stock_movements, db.customers, db.credit_entries, db.shifts],
+    async () => {
+      const supplier = await db.customers.get(params.supplierId);
+      if (!supplier) throw new Error('Select a supplier.');
+      const ts = nowMs();
+      const purchaseId = newId();
+      const count = await db.purchases.count();
+      const purchaseNumber = `PO-${String(count + 1).padStart(4, '0')}`;
+
+      let subtotal = 0;
+      let tax = 0;
+      const pLines: T.PurchaseLine[] = [];
+
+      for (const l of params.lines) {
+        const base = Math.round(l.costPaise * l.quantity);
+        const t = Math.floor((base * l.gstRateBps) / 10000);
+        subtotal += base;
+        tax += t;
+        pLines.push({
+          ...baseMeta(),
+          purchaseId,
+          itemId: l.itemId,
+          itemName: l.itemName,
+          quantity: l.quantity,
+          costPaise: l.costPaise,
+          gstRateBps: l.gstRateBps,
+          lineTotalPaise: base + t,
+        });
+      }
+
+      const grandTotal = subtotal + tax;
+      const paid = Math.min(Math.max(0, params.paidPaise), grandTotal);
+      const balance = Math.max(0, grandTotal - paid);
+      const status: T.Purchase['status'] = balance === 0 ? 'PAID' : paid > 0 ? 'PARTIAL' : 'CREDIT';
+
+      const purchase: T.Purchase = {
+        ...baseMeta(),
+        id: purchaseId,
+        purchaseNumber,
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        supplierGstin: supplier.gstin,
+        subtotalPaise: subtotal,
+        taxPaise: tax,
+        grandTotalPaise: grandTotal,
+        paidPaise: paid,
+        balancePaise: balance,
+        paymentMode: params.paymentMode,
+        status,
+        note: params.note,
+      };
+
+      await db.purchases.add(purchase);
+      await db.purchase_lines.bulkAdd(pLines);
+
+      for (const l of params.lines) {
+        if (!l.itemId) continue;
+        const item = await db.items.get(l.itemId);
+        if (!item) continue;
+        const nextQty = item.stockQuantity + l.quantity;
+        await db.items.update(item.id, { stockQuantity: nextQty, costPricePaise: l.costPaise, updatedAt: ts });
+        await db.stock_movements.add({
+          ...baseMeta(),
+          itemId: item.id,
+          itemName: item.name,
+          movementType: 'PURCHASE',
+          quantityDelta: l.quantity,
+          balanceAfter: nextQty,
+          referenceId: purchaseId,
+          reason: `Purchase ${purchaseNumber}`,
+        });
+      }
+
+      if (balance > 0) {
+        await db.customers.update(supplier.id, {
+          payableBalancePaise: supplier.payableBalancePaise + balance,
+          updatedAt: ts,
+        });
+        await db.credit_entries.add({
+          ...baseMeta(),
+          customerId: supplier.id,
+          customerName: supplier.name,
+          entryType: 'SUPPLIER_CREDIT',
+          amountPaise: balance,
+          purchaseId,
+          note: `Unpaid balance on ${purchaseNumber}`,
+        });
+      }
+
+      if (paid > 0 && params.paymentMode === 'CASH') {
+        const openShift = await db.shifts.where('status').equals('OPEN').first();
+        if (openShift) {
+          await db.shifts.update(openShift.id, {
+            expectedCashPaise: Math.max(0, openShift.expectedCashPaise - paid),
+            updatedAt: ts,
+          });
+        }
+      }
+
+      return purchase;
+    }
+  );
+}
+
+/**
+ * Atomic Void Bill with optional stock restoration + audit log.
+ */
+export async function voidBill(billId: string, reason: string, restoreStock: boolean, staffId: string) {
+  await db.transaction(
+    'rw',
+    [db.bills, db.bill_lines, db.items, db.stock_movements, db.audit_logs, db.users],
+    async () => {
+      const bill = await db.bills.get(billId);
+      if (!bill || bill.status === 'VOID') return;
+      const staff = await db.users.get(staffId);
+      const ts = nowMs();
+      await db.bills.update(billId, { status: 'VOID', voidReason: reason, updatedAt: ts });
+      if (restoreStock) {
+        const lines = await db.bill_lines.where('billId').equals(billId).toArray();
+        for (const l of lines) {
+          if (!l.itemId) continue;
+          const item = await db.items.get(l.itemId);
+          if (!item) continue;
+          const nextQty = item.stockQuantity + l.quantity;
+          await db.items.update(item.id, { stockQuantity: nextQty, updatedAt: ts });
+          await db.stock_movements.add({
+            ...baseMeta(),
+            itemId: item.id,
+            itemName: item.name,
+            movementType: 'VOID_RESTORE',
+            quantityDelta: l.quantity,
+            balanceAfter: nextQty,
+            referenceId: billId,
+            reason: `Void ${bill.billNumber}: ${reason}`,
+          });
+        }
+      }
+      await db.audit_logs.add({
+        ...baseMeta(),
+        staffId: staff?.id || staffId,
+        staffName: staff?.name || 'Owner',
+        action: 'VOID_BILL',
+        entityType: 'bill',
+        entityId: billId,
+        details: `Voided ${bill.billNumber} (${reason})`,
+      });
+    }
+  );
+}
+
+/**
+ * Atomic Gym Member Registration (creates member + bill + payment when paidPaise > 0).
+ */
+export async function registerGymMember(params: {
+  name: string;
+  phone: string;
+  emergencyContact: string;
+  planId: string;
+  trainerId?: string;
+  paidPaise: number;
+  paymentMode: T.PaymentMode;
+  lockerNo?: string;
+  notes?: string;
+  staffId: string;
+}): Promise<T.GymMember> {
+  return db.transaction(
+    'rw',
+    [db.gym_plans, db.gym_trainers, db.gym_members, db.shops, db.devices, db.bills, db.bill_lines, db.payments, db.shifts],
+    async () => {
+      const plan = await db.gym_plans.get(params.planId);
+      if (!plan) throw new Error('Select a valid gym plan.');
+      const trainer = params.trainerId ? await db.gym_trainers.get(params.trainerId) : undefined;
+      const count = await db.gym_members.count();
+      const memberCode = `MEM-${String(count + 101).padStart(4, '0')}`;
+      const startMillis = nowMs();
+      const endMillis = startMillis + plan.durationDays * 86400000;
+      const totalFee = plan.pricePaise + plan.registrationFeePaise;
+      const balancePaise = Math.max(0, totalFee - params.paidPaise);
+
+      const member: T.GymMember = {
+        ...baseMeta(),
+        memberCode,
+        name: params.name.trim(),
+        phone: params.phone.trim(),
+        emergencyContact: params.emergencyContact.trim(),
+        planId: plan.id,
+        planName: plan.name,
+        trainerId: trainer?.id,
+        trainerName: trainer?.name,
+        startMillis,
+        endMillis,
+        feePaidPaise: params.paidPaise,
+        balancePaise,
+        lockerNo: params.lockerNo || '',
+        notes: params.notes || '',
+        qrCode: memberCode,
+        isFrozen: false,
+      };
+
+      await db.gym_members.add(member);
+
+      if (params.paidPaise > 0) {
+        const shop = await db.shops.get(DEFAULT_SHOP_ID);
+        const device = await db.devices.toCollection().first();
+        if (shop && device) {
+          const nextSeq = device.lastBillSequence + 1;
+          const meta = getBusinessTypeMeta(shop.businessType);
+          const billNumber = formatBillNumber(meta.invoiceSeries, shop.financialYear, nextSeq);
+          const billId = newId();
+          await db.devices.update(device.id, { lastBillSequence: nextSeq, updatedAt: startMillis });
+          await db.bills.add({
+            ...baseMeta(),
+            id: billId,
+            billNumber,
+            customerId: 'customer_cash_sale',
+            customerName: member.name,
+            customerPhone: member.phone,
+            staffId: params.staffId,
+            staffName: 'Owner',
+            subtotalPaise: totalFee,
+            discountPaise: 0,
+            serviceChargePaise: 0,
+            taxablePaise: params.paidPaise,
+            cgstPaise: 0,
+            sgstPaise: 0,
+            igstPaise: 0,
+            taxPaise: 0,
+            roundOffPaise: 0,
+            grandTotalPaise: params.paidPaise,
+            paidPaise: params.paidPaise,
+            balancePaise: 0,
+            paymentSummary: params.paymentMode,
+            status: 'PAID',
+            isInterState: false,
+          });
+          await db.bill_lines.add({
+            ...baseMeta(),
+            billId,
+            itemName: `Gym Plan: ${plan.name} (${member.memberCode})`,
+            quantity: 1,
+            unit: 'plan',
+            unitPricePaise: params.paidPaise,
+            mrpPaise: totalFee,
+            discountPaise: 0,
+            taxablePaise: params.paidPaise,
+            gstRateBps: 0,
+            taxPaise: 0,
+            lineTotalPaise: params.paidPaise,
+          });
+          await db.payments.add({
+            ...baseMeta(),
+            billId,
+            mode: params.paymentMode,
+            amountPaise: params.paidPaise,
+          });
+          if (params.paymentMode === 'CASH') {
+            const openShift = await db.shifts.where('status').equals('OPEN').first();
+            if (openShift) {
+              await db.shifts.update(openShift.id, {
+                expectedCashPaise: openShift.expectedCashPaise + params.paidPaise,
+                updatedAt: startMillis,
+              });
+            }
+          }
+        }
+      }
+
+      return member;
+    }
+  );
+}
+
+/**
+ * Gym Attendance Check-In with Duplicate Same-Day Open Check-In Guard.
+ */
+export async function checkInGymMember(
+  memberId: string,
+  method: 'MANUAL' | 'QR' | 'BARCODE' = 'MANUAL'
+): Promise<{ ok: boolean; message: string }> {
+  const member = await db.gym_members.get(memberId);
+  if (!member) return { ok: false, message: 'Member not found.' };
+  const dateKey = todayDateKey();
+  const todays = await db.gym_attendance
+    .where('memberId')
+    .equals(memberId)
+    .filter((a) => a.dateKey === dateKey && !a.checkOutMillis)
+    .toArray();
+  if (todays.length > 0) {
+    return { ok: false, message: `${member.name} is already checked in` };
+  }
+  await db.gym_attendance.add({
+    ...baseMeta(),
+    memberId: member.id,
+    memberName: member.name,
+    memberCode: member.memberCode,
+    dateKey,
+    checkInMillis: nowMs(),
+    method,
+  });
+  return { ok: true, message: `${member.name} checked in` };
+}
+
+/**
+ * Atomic Footwear Exchange / Return:
+ * Always increments restockVariantId (+1), and when exchangeType !== 'RETURN',
+ * decrements deductVariantId (-1, clamped >= 0).
+ */
+export async function recordFootwearExchange(params: {
+  exchangeType: T.FwExchange['exchangeType'];
+  customerName: string;
+  restockVariantId: string;
+  deductVariantId?: string;
+  priceDiffPaise: number;
+  note?: string;
+}): Promise<T.FwExchange> {
+  return db.transaction('rw', [db.fw_variants, db.fw_exchanges], async () => {
+    const restock = await db.fw_variants.get(params.restockVariantId);
+    if (!restock) throw new Error('Returned variant not found.');
+    const ts = nowMs();
+
+    await db.fw_variants.update(restock.id, {
+      stockQty: restock.stockQty + 1,
+      updatedAt: ts,
+    });
+
+    let deductLabel: string | undefined;
+    if (params.exchangeType !== 'RETURN' && params.deductVariantId) {
+      const deduct = await db.fw_variants.get(params.deductVariantId);
+      if (!deduct) throw new Error('Replacement variant not found.');
+      await db.fw_variants.update(deduct.id, {
+        stockQty: Math.max(0, deduct.stockQty - 1),
+        updatedAt: ts,
+      });
+      deductLabel = `${deduct.sizeSystem} ${deduct.sizeLabel} · ${deduct.colour}`;
+    }
+
+    const record: T.FwExchange = {
+      ...baseMeta(),
+      exchangeType: params.exchangeType,
+      customerName: params.customerName.trim() || 'Walk-in',
+      restockVariantId: restock.id,
+      restockLabel: `${restock.sizeSystem} ${restock.sizeLabel} · ${restock.colour}`,
+      deductVariantId: params.exchangeType !== 'RETURN' ? params.deductVariantId : undefined,
+      deductLabel,
+      priceDiffPaise: params.priceDiffPaise,
+      note: params.note || '',
+    };
+
+    await db.fw_exchanges.add(record);
+    return record;
+  });
+}
+
+/**
+ * Export entire 81-table IndexedDB database to JSON string for local backup.
+ */
+export async function exportFullDatabaseJson(): Promise<string> {
+  const payload: Record<string, unknown[]> = {};
+  for (const table of db.tables) {
+    payload[table.name] = await table.toArray();
+  }
+  return JSON.stringify(
+    {
+      schema: 'sng_pos_v11',
+      exportedAt: new Date().toISOString(),
+      tableCount: db.tables.length,
+      tables: payload,
+    },
+    null,
+    2
+  );
+}
+
+/**
+ * Import/Restore full JSON backup into IndexedDB.
+ */
+export async function importFullDatabaseJson(rawJson: string): Promise<{ tablesRestored: number; rowsRestored: number }> {
+  const parsed = JSON.parse(rawJson);
+  if (!parsed || parsed.schema !== 'sng_pos_v11' || typeof parsed.tables !== 'object') {
+    throw new Error('Invalid SNG POS v11 backup file.');
+  }
+  let tablesRestored = 0;
+  let rowsRestored = 0;
+  await db.transaction('rw', db.tables, async () => {
+    for (const table of db.tables) {
+      const rows = parsed.tables[table.name];
+      if (Array.isArray(rows)) {
+        await table.clear();
+        if (rows.length > 0) {
+          await table.bulkPut(rows);
+          rowsRestored += rows.length;
+        }
+        tablesRestored += 1;
+      }
+    }
+  });
+  return { tablesRestored, rowsRestored };
+}
+
+/**
+ * Explicit opt-in Demo Sample Loader (ONLY triggered from Settings -> Diagnostics/Setup).
+ */
+export async function loadDemoSample(): Promise<void> {
+  const ts = nowMs();
+  await db.transaction(
+    'rw',
+    [db.categories, db.items, db.customers, db.saved_barcodes, db.dining_areas, db.dining_tables],
+    async () => {
+      const cat1 = { ...baseMeta(), name: 'Essentials', sortOrder: 1, isActive: true };
+      const cat2 = { ...baseMeta(), name: 'Beverages', sortOrder: 2, isActive: true };
+      await db.categories.bulkPut([cat1, cat2]);
+
+      const item1: T.Item = {
+        ...baseMeta(),
+        name: 'Basmati Rice 1 kg',
+        categoryId: cat1.id,
+        categoryName: cat1.name,
+        salePricePaise: 14500,
+        mrpPaise: 16000,
+        costPricePaise: 11800,
+        priceIncludesGst: true,
+        gstRateBps: 500,
+        hsnCode: '1006',
+        sku: 'RICE-1KG',
+        barcode: generateCodeForPurpose('PRODUCT_ITEM', 'CODE_128'),
+        unit: 'pkt',
+        stockQuantity: 42,
+        lowStockAlert: 10,
+        dietaryType: 'VEG',
+        isFavourite: true,
+        isAvailable: true,
+      };
+      const item2: T.Item = {
+        ...baseMeta(),
+        name: 'Filter Coffee 250 g',
+        categoryId: cat2.id,
+        categoryName: cat2.name,
+        salePricePaise: 19500,
+        mrpPaise: 21000,
+        costPricePaise: 15000,
+        priceIncludesGst: true,
+        gstRateBps: 500,
+        hsnCode: '0901',
+        sku: 'COF-250G',
+        barcode: generateCodeForPurpose('PRODUCT_ITEM', 'EAN_13'),
+        unit: 'pkt',
+        stockQuantity: 4,
+        lowStockAlert: 8,
+        dietaryType: 'VEG',
+        isFavourite: true,
+        isAvailable: true,
+      };
+      await db.items.bulkPut([item1, item2]);
+
+      await db.customers.bulkPut([
+        {
+          ...baseMeta(),
+          name: 'Aarav Kulkarni',
+          phone: '9820112233',
+          partyType: 'CUSTOMER',
+          gstin: '',
+          groupName: 'Regular',
+          address: 'MG Road, Pune',
+          deliveryAddress: '',
+          birthday: '14/08',
+          notes: '',
+          isStarred: true,
+          isRegularTableCustomer: false,
+          creditBalancePaise: 125000,
+          payableBalancePaise: 0,
+          loyaltyPoints: 45,
+          lastBillAt: ts - 86400000,
+        },
+        {
+          ...baseMeta(),
+          name: 'Deccan Wholesale Traders',
+          phone: '9823445566',
+          partyType: 'SUPPLIER',
+          gstin: '27AABCU9603R1ZM',
+          groupName: 'Wholesale',
+          address: 'Market Yard, Pune',
+          deliveryAddress: '',
+          birthday: '',
+          notes: 'Net 15 days terms',
+          isStarred: true,
+          isRegularTableCustomer: false,
+          creditBalancePaise: 0,
+          payableBalancePaise: 340000,
+          loyaltyPoints: 0,
+        },
+      ]);
+
+      await db.saved_barcodes.put({
+        ...baseMeta(),
+        purpose: 'PRODUCT_ITEM',
+        symbology: 'CODE_128',
+        codeValue: item1.barcode,
+        title: item1.name,
+        skuOrTag: item1.sku,
+        extraLine: '1 kg pack',
+        pricePaise: item1.salePricePaise,
+        mrpPaise: item1.mrpPaise,
+        paperLayout: 'ROLL_50X25MM',
+        linkedItemId: item1.id,
+        showShopName: true,
+        showPrice: true,
+        showMrp: true,
+        showCodeText: true,
+        showPurposeBadge: true,
+      });
+
+      const hall = { ...baseMeta(), name: 'Main Hall', sortOrder: 1 };
+      await db.dining_areas.put(hall);
+      await db.dining_tables.bulkPut([
+        { ...baseMeta(), areaId: hall.id, name: 'T1', capacity: 4, status: 'FREE' },
+        { ...baseMeta(), areaId: hall.id, name: 'T2', capacity: 4, status: 'FREE' },
+        { ...baseMeta(), areaId: hall.id, name: 'T3', capacity: 6, status: 'FREE' },
+      ]);
+    }
+  );
+}

@@ -1,0 +1,254 @@
+import { useEffect, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import QRCode from 'qrcode';
+import { Printer, MessageSquare, FileText } from 'lucide-react';
+import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
+import { formatDateTime, formatInr } from '../../domain/money';
+import { buildUpiUri } from '../../domain/billNumber';
+import { Button, Modal } from '../../components/ui';
+
+export function ReceiptPreviewModal({
+  billId,
+  duplicate = false,
+  onClose,
+}: {
+  billId: string;
+  duplicate?: boolean;
+  onClose: () => void;
+}) {
+  const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  const bill = useLiveQuery(() => db.bills.get(billId), [billId]);
+  const lines = useLiveQuery(() => db.bill_lines.where('billId').equals(billId).toArray(), [billId]) || [];
+  const [upiQrSvg, setUpiQrSvg] = useState<string>('');
+  const [paperMode, setPaperMode] = useState<'58MM' | '80MM' | 'A4'>('80MM');
+
+  useEffect(() => {
+    if (shop?.receiptPaperSize) setPaperMode(shop.receiptPaperSize);
+  }, [shop?.receiptPaperSize]);
+
+  useEffect(() => {
+    if (!shop?.upiId || !bill || !shop.receiptShowUpiQr) {
+      setUpiQrSvg('');
+      return;
+    }
+    const uri = buildUpiUri({
+      upiId: shop.upiId,
+      shopName: shop.name || 'SNG POS',
+      amountPaise: bill.grandTotalPaise,
+      invoiceNo: bill.billNumber,
+    });
+    if (!uri) return;
+    QRCode.toString(uri, { type: 'svg', margin: 1, width: 120 })
+      .then(setUpiQrSvg)
+      .catch(() => setUpiQrSvg(''));
+  }, [shop, bill]);
+
+  if (!bill || !shop) return null;
+
+  const totalMrpSavings = lines.reduce(
+    (s, l) => s + Math.max(0, (l.mrpPaise - l.unitPricePaise) * l.quantity),
+    0
+  );
+
+  const handlePrint = async (mode: '58MM' | '80MM' | 'A4') => {
+    setPaperMode(mode);
+    const surface = document.getElementById('print-surface');
+    const source = document.getElementById('receipt-printable-content');
+    if (surface && source) {
+      const cls =
+        mode === '58MM'
+          ? 'print-receipt-58mm'
+          : mode === '80MM'
+          ? 'print-receipt-80mm'
+          : 'print-receipt-a4';
+      surface.innerHTML = `<div class="${cls}">${source.innerHTML}</div>`;
+    }
+    await db.print_jobs.add({
+      ...baseMeta(),
+      printerName: mode === 'A4' ? 'System PDF / A4' : `Thermal ${mode}`,
+      jobType: 'RECEIPT',
+      referenceNo: bill.billNumber,
+      status: 'PRINTED',
+      previewText: `${bill.billNumber} · ${bill.customerName} · ${formatInr(bill.grandTotalPaise)}`,
+    });
+    window.print();
+  };
+
+  const handleWhatsApp = () => {
+    const text = encodeURIComponent(
+      `Receipt from ${shop.name || 'SNG POS'}\nInvoice: ${bill.billNumber}\nTotal: ${formatInr(
+        bill.grandTotalPaise
+      )}\nPayment: ${bill.paymentSummary}\nThank you!`
+    );
+    const phone = bill.customerPhone ? bill.customerPhone.replace(/\D/g, '') : '';
+    window.open(`https://wa.me/${phone}?text=${text}`, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <Modal
+      open={true}
+      onClose={onClose}
+      title={`Receipt · ${bill.billNumber}`}
+      maxWidth="max-w-[460px]"
+      footer={
+        <>
+          <Button variant="secondary" size="sm" onClick={handleWhatsApp}>
+            <MessageSquare size={14} /> WhatsApp
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => handlePrint('A4')}>
+            <FileText size={14} /> Print / PDF (A4)
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => handlePrint(paperMode === '58MM' ? '58MM' : '80MM')}>
+            <Printer size={14} /> Print Thermal
+          </Button>
+        </>
+      }
+    >
+      <div
+        id="receipt-printable-content"
+        className="bg-white text-black p-4 rounded-[6px] border border-[var(--border-default)] font-mono-code text-[12px] leading-[1.45]"
+      >
+        <div className="text-center border-b border-dashed border-zinc-400 pb-2.5 mb-2.5">
+          {shop.receiptShowLogo && shop.logoDataUrl && (
+            <img
+              src={shop.logoDataUrl}
+              alt="Logo"
+              className="h-10 mx-auto mb-1.5 object-contain"
+            />
+          )}
+          <div className="font-bold text-[14px]">{shop.name || 'SNG POS'}</div>
+          {shop.receiptShowAddress && shop.address && (
+            <div className="text-[11px]">{shop.address}</div>
+          )}
+          {shop.receiptShowPhone && shop.phone && (
+            <div className="text-[11px]">Ph: {shop.phone}</div>
+          )}
+          {shop.receiptShowGstin && shop.gstin && (
+            <div className="text-[11px]">GSTIN: {shop.gstin}</div>
+          )}
+          {duplicate && (
+            <div className="mt-1 text-[10px] font-bold tracking-widest uppercase">
+              *** DUPLICATE COPY ***
+            </div>
+          )}
+        </div>
+
+        <div className="flex justify-between text-[11px] mb-1">
+          <span>Bill: {bill.billNumber}</span>
+          <span>{formatDateTime(bill.createdAt)}</span>
+        </div>
+        {shop.receiptShowCustomer && (
+          <div className="text-[11px] mb-1">
+            Customer: {bill.customerName}
+            {bill.customerPhone ? ` (${bill.customerPhone})` : ''}
+          </div>
+        )}
+        {shop.receiptShowCashier && (
+          <div className="text-[11px] mb-2">Cashier: {bill.staffName}</div>
+        )}
+
+        <table className="w-full border-t border-b border-dashed border-zinc-400 py-1 my-1.5 text-[11px]">
+          <thead>
+            <tr className="text-left border-b border-dashed border-zinc-300">
+              <th className="py-1">Item</th>
+              <th className="py-1 text-right">Qty</th>
+              <th className="py-1 text-right">Amt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((l) => (
+              <tr key={l.id}>
+                <td className="py-1 pr-2">
+                  <div>{l.itemName}</div>
+                  {shop.receiptShowHsn && l.hsnCode && (
+                    <div className="text-[10px] text-zinc-600">HSN: {l.hsnCode}</div>
+                  )}
+                </td>
+                <td className="py-1 text-right tabular-nums">{l.quantity}</td>
+                <td className="py-1 text-right tabular-nums">{formatInr(l.lineTotalPaise)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="space-y-0.5 text-[11.5px] mt-2">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span className="tabular-nums">{formatInr(bill.subtotalPaise)}</span>
+          </div>
+          {bill.discountPaise > 0 && (
+            <div className="flex justify-between">
+              <span>Discount</span>
+              <span className="tabular-nums">-{formatInr(bill.discountPaise)}</span>
+            </div>
+          )}
+          {shop.receiptShowTaxSplit && bill.taxPaise > 0 && (
+            <>
+              {bill.isInterState ? (
+                <div className="flex justify-between">
+                  <span>IGST</span>
+                  <span className="tabular-nums">{formatInr(bill.igstPaise)}</span>
+                </div>
+              ) : (
+                <>
+                  <div className="flex justify-between">
+                    <span>CGST</span>
+                    <span className="tabular-nums">{formatInr(bill.cgstPaise)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>SGST</span>
+                    <span className="tabular-nums">{formatInr(bill.sgstPaise)}</span>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+          {bill.roundOffPaise !== 0 && (
+            <div className="flex justify-between">
+              <span>Round Off</span>
+              <span className="tabular-nums">
+                {bill.roundOffPaise > 0 ? '+' : ''}
+                {formatInr(bill.roundOffPaise)}
+              </span>
+            </div>
+          )}
+          <div className="flex justify-between font-bold text-[14px] border-t border-dashed border-zinc-400 pt-1.5 mt-1.5">
+            <span>GRAND TOTAL</span>
+            <span className="tabular-nums">{formatInr(bill.grandTotalPaise)}</span>
+          </div>
+          <div className="flex justify-between text-[11px]">
+            <span>Paid ({bill.paymentSummary})</span>
+            <span className="tabular-nums">{formatInr(bill.paidPaise)}</span>
+          </div>
+          {bill.balancePaise > 0 && (
+            <div className="flex justify-between text-[11px] font-bold">
+              <span>Balance (Udhaar)</span>
+              <span className="tabular-nums">{formatInr(bill.balancePaise)}</span>
+            </div>
+          )}
+          {shop.receiptShowMrpSavings && totalMrpSavings > 0 && (
+            <div className="text-center text-[11px] pt-1 font-semibold">
+              You saved {formatInr(totalMrpSavings)} on MRP!
+            </div>
+          )}
+        </div>
+
+        {upiQrSvg && (
+          <div className="mt-3 pt-2 border-t border-dashed border-zinc-400 flex flex-col items-center">
+            <div className="text-[10px] mb-1">Scan & Pay via UPI</div>
+            <div
+              className="w-[110px] h-[110px]"
+              dangerouslySetInnerHTML={{ __html: upiQrSvg }}
+            />
+          </div>
+        )}
+
+        {shop.receiptFooter && (
+          <div className="mt-3 pt-2 border-t border-dashed border-zinc-400 text-center text-[11px]">
+            {shop.receiptFooter}
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}

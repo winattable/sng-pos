@@ -1,0 +1,104 @@
+import React, { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, DEFAULT_SHOP_ID, ensureInitialized } from '../db/database';
+import { AppShell } from './AppShell';
+import { OnboardingPage } from '../features/onboarding/OnboardingPage';
+import { HomePage } from '../features/dashboard/HomePage';
+import { BillingPage } from '../features/billing/BillingPage';
+import { ItemsPage } from '../features/catalog/ItemsPage';
+import { BarcodesPage } from '../features/barcodes/BarcodesPage';
+import { CustomersPage } from '../features/customers/CustomersPage';
+import { SuppliersPage } from '../features/suppliers/SuppliersPage';
+import { TransactionsPage } from '../features/transactions/TransactionsPage';
+import { ReportsPage } from '../features/reports/ReportsPage';
+import { PrintersPage } from '../features/printers/PrintersPage';
+import { StaffPage } from '../features/staff/StaffPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
+import { KitchenDisplayPage, TablesPage, TakeOrderPage } from '../features/restaurant/RestaurantPages';
+import { BakeryHub, ElectronicsHub, GeneralStoreHub, SalonHub } from '../features/industries/FirstWaveHubs';
+import { BooksHub, FootwearHub, GymHub, JewelleryHub } from '../features/industries/ExpansionHubs';
+import { FashionHub } from '../features/industries/FashionHub';
+
+function BootGate({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    ensureInitialized().then(() => setReady(true));
+  }, []);
+
+  const shop = useLiveQuery(() => (ready ? db.shops.get(DEFAULT_SHOP_ID) : undefined), [ready]);
+
+  if (!ready || !shop) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center text-[13px] text-[var(--text-secondary)]">
+        Loading SNG POS…
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+function RequireOnboarding({ children }: { children: React.ReactNode }) {
+  const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  if (!shop) return null;
+  if (!shop.onboardingCompleted) {
+    return <Navigate to="/onboarding" replace />;
+  }
+  return <>{children}</>;
+}
+
+export function AppRouter() {
+  return (
+    <BrowserRouter>
+      <BootGate>
+        <Routes>
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route
+            element={
+              <RequireOnboarding>
+                <AppShell />
+              </RequireOnboarding>
+            }
+          >
+            <Route path="/" element={<HomePage />} />
+            <Route path="/new-bill" element={<BillingPage />} />
+            <Route path="/new-bill/:orderId" element={<BillingPage />} />
+            <Route path="/items" element={<ItemsPage />} />
+            <Route path="/items/low-stock" element={<ItemsPage />} />
+            <Route path="/barcodes" element={<BarcodesPage />} />
+            <Route path="/barcode-studio" element={<Navigate to="/barcodes" replace />} />
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/suppliers" element={<SuppliersPage />} />
+            <Route path="/transactions/:kind" element={<TransactionsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/reports/:reportType" element={<ReportsPage />} />
+            <Route path="/printers" element={<PrintersPage />} />
+            <Route path="/staff" element={<StaffPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/industry-config" element={<SettingsPage />} />
+
+            {/* Restaurant */}
+            <Route path="/tables" element={<TablesPage />} />
+            <Route path="/order/:orderId" element={<TakeOrderPage />} />
+            <Route path="/kitchen" element={<KitchenDisplayPage />} />
+
+            {/* Industry Hubs */}
+            <Route path="/general-store" element={<GeneralStoreHub />} />
+            <Route path="/bakery" element={<BakeryHub />} />
+            <Route path="/salon" element={<SalonHub />} />
+            <Route path="/electronics" element={<ElectronicsHub />} />
+            <Route path="/gym" element={<GymHub />} />
+            <Route path="/jewellery" element={<JewelleryHub />} />
+            <Route path="/books" element={<BooksHub />} />
+            <Route path="/footwear" element={<FootwearHub />} />
+            <Route path="/fashion/*" element={<FashionHub />} />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BootGate>
+    </BrowserRouter>
+  );
+}

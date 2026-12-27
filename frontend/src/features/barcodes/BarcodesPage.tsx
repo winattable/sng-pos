@@ -1,0 +1,993 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import QRCode from 'qrcode';
+import {
+  Barcode as BarcodeIcon,
+  Plus,
+  Printer,
+  Edit3,
+  Trash2,
+  ScanLine,
+  RefreshCw,
+  ChevronDown,
+  ChevronRight,
+  Layers,
+  Search,
+} from 'lucide-react';
+import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
+import type { SavedBarcode } from '../../db/types';
+import {
+  BARCODE_PURPOSES,
+  PAPER_LAYOUTS,
+  generateCodeForPurpose,
+  getPurposePreset,
+  render1DBarcodeSvg,
+  validateBarcodeValue,
+  type BarcodePurpose,
+  type BarcodeSymbology,
+  type PaperLayout,
+} from '../../domain/barcode';
+import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
+import { useUiStore } from '../../store/uiStore';
+import {
+  Badge,
+  Button,
+  Drawer,
+  EmptyState,
+  Input,
+  Modal,
+  PageHeader,
+  Panel,
+  Select,
+} from '../../components/ui';
+
+function BarcodeGraphic({
+  symbology,
+  value,
+  height = 46,
+}: {
+  symbology: BarcodeSymbology;
+  value: string;
+  height?: number;
+}) {
+  const [qrSvg, setQrSvg] = useState('');
+
+  useEffect(() => {
+    if (symbology !== 'QR_CODE' || !value) {
+      setQrSvg('');
+      return;
+    }
+    QRCode.toString(value, { type: 'svg', margin: 0, width: height + 24 })
+      .then(setQrSvg)
+      .catch(() => setQrSvg(''));
+  }, [symbology, value, height]);
+
+  if (symbology === 'QR_CODE') {
+    return (
+      <div
+        className="inline-block"
+        style={{ width: height + 16, height: height + 16 }}
+        dangerouslySetInnerHTML={{ __html: qrSvg }}
+      />
+    );
+  }
+
+  const svg = render1DBarcodeSvg(symbology, value, height);
+  return <div className="max-w-full overflow-hidden" dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+
+export function BarcodesPage() {
+  const pushToast = useUiStore((s) => s.pushToast);
+  const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  const savedBarcodes =
+    useLiveQuery(() => db.saved_barcodes.orderBy('createdAt').reverse().toArray()) || [];
+  const items = useLiveQuery(() => db.items.orderBy('name').toArray()) || [];
+
+  const [search, setSearch] = useState('');
+  const [purposeFilter, setPurposeFilter] = useState<BarcodePurpose | 'ALL'>('ALL');
+
+  // Create / Edit Drawer
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [editing, setEditing] = useState<SavedBarcode | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const [purpose, setPurpose] = useState<BarcodePurpose>('PRODUCT_ITEM');
+  const [symbology, setSymbology] = useState<BarcodeSymbology>('CODE_128');
+  const [codeValue, setCodeValue] = useState('');
+  const [title, setTitle] = useState('');
+  const [titleErr, setTitleErr] = useState('');
+  const [priceStr, setPriceStr] = useState('');
+  const [mrpStr, setMrpStr] = useState('');
+  const [skuOrTag, setSkuOrTag] = useState('');
+  const [extraLine, setExtraLine] = useState('');
+  const [paperLayout, setPaperLayout] = useState<PaperLayout>('ROLL_50X25MM');
+  const [linkedItemId, setLinkedItemId] = useState<string>('');
+  const [saveBackToItem, setSaveBackToItem] = useState(true);
+  const [showShopName, setShowShopName] = useState(true);
+  const [showPurposeBadge, setShowPurposeBadge] = useState(true);
+  const [showCodeText, setShowCodeText] = useState(true);
+  const [showPrice, setShowPrice] = useState(true);
+  const [showMrp, setShowMrp] = useState(true);
+
+  // Quick Print Modal
+  const [printTarget, setPrintTarget] = useState<SavedBarcode | null>(null);
+  const [printLayout, setPrintLayout] = useState<PaperLayout>('ROLL_50X25MM');
+  const [copies, setCopies] = useState(1);
+
+  // Batch Print Queue Drawer
+  const [queueOpen, setQueueOpen] = useState(false);
+  const [batchQueue, setBatchQueue] = useState<Array<{ barcode: SavedBarcode; copies: number }>>([]);
+
+  // Scanner Test Modal
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [scanInput, setScanInput] = useState('');
+  const [scanResult, setScanResult] = useState<{ matched: boolean; label: string } | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return savedBarcodes.filter((b) => {
+      if (purposeFilter !== 'ALL' && b.purpose !== purposeFilter) return false;
+      if (!q) return true;
+      return (
+        b.title.toLowerCase().includes(q) ||
+        b.codeValue.toLowerCase().includes(q) ||
+        b.skuOrTag.toLowerCase().includes(q)
+      );
+    });
+  }, [savedBarcodes, purposeFilter, search]);
+
+  const codeValidation = useMemo(
+    () => validateBarcodeValue(symbology, codeValue),
+    [symbology, codeValue]
+  );
+
+  const applyPurposeDefaults = (nextPurpose: BarcodePurpose, regenerate = true) => {
+    const preset = getPurposePreset(nextPurpose);
+    setPurpose(nextPurpose);
+    setSymbology(preset.defaultSymbology);
+    setShowPrice(preset.defaultShowPrice);
+    setShowMrp(preset.defaultShowMrp);
+    if (regenerate) {
+      setCodeValue(generateCodeForPurpose(nextPurpose, preset.defaultSymbology));
+    }
+  };
+
+  const openCreate = () => {
+    setEditing(null);
+    setTitle('');
+    setTitleErr('');
+    setPriceStr('');
+    setMrpStr('');
+    setSkuOrTag('');
+    setExtraLine('');
+    setLinkedItemId('');
+    setSaveBackToItem(true);
+    setPaperLayout('ROLL_50X25MM');
+    setShowShopName(true);
+    setShowPurposeBadge(true);
+    setShowCodeText(true);
+    setMoreOpen(false);
+    applyPurposeDefaults('PRODUCT_ITEM', true);
+    setDrawerOpen(true);
+  };
+
+  const openEdit = (b: SavedBarcode) => {
+    setEditing(b);
+    setPurpose(b.purpose);
+    setSymbology(b.symbology);
+    setCodeValue(b.codeValue);
+    setTitle(b.title);
+    setTitleErr('');
+    setPriceStr(b.pricePaise ? (b.pricePaise / 100).toString() : '');
+    setMrpStr(b.mrpPaise ? (b.mrpPaise / 100).toString() : '');
+    setSkuOrTag(b.skuOrTag);
+    setExtraLine(b.extraLine);
+    setPaperLayout(b.paperLayout);
+    setLinkedItemId(b.linkedItemId || '');
+    setSaveBackToItem(Boolean(b.linkedItemId));
+    setShowShopName(b.showShopName);
+    setShowPurposeBadge(b.showPurposeBadge);
+    setShowCodeText(b.showCodeText);
+    setShowPrice(b.showPrice);
+    setShowMrp(b.showMrp);
+    setMoreOpen(false);
+    setDrawerOpen(true);
+  };
+
+  const handlePickExistingItem = (itemId: string) => {
+    setLinkedItemId(itemId);
+    const it = items.find((i) => i.id === itemId);
+    if (!it) return;
+    setTitle(it.name);
+    setTitleErr('');
+    setPriceStr((it.salePricePaise / 100).toString());
+    setMrpStr(it.mrpPaise ? (it.mrpPaise / 100).toString() : '');
+    setSkuOrTag(it.sku);
+    setExtraLine(it.unit ? `Unit: ${it.unit}` : '');
+    if (it.barcode) {
+      setCodeValue(it.barcode);
+    } else {
+      setCodeValue(generateCodeForPurpose(purpose, symbology));
+    }
+    setSaveBackToItem(true);
+  };
+
+  const saveBarcode = async (andPrint: boolean) => {
+    if (!title.trim()) {
+      setTitleErr('Enter a name for this label.');
+      return;
+    }
+    if (!codeValidation.valid) return;
+
+    const finalCode = codeValidation.normalized;
+    const payload = {
+      purpose,
+      symbology,
+      codeValue: finalCode,
+      title: title.trim(),
+      skuOrTag: skuOrTag.trim(),
+      extraLine: extraLine.trim(),
+      pricePaise: parseRupeesToPaise(priceStr),
+      mrpPaise: parseRupeesToPaise(mrpStr),
+      paperLayout,
+      linkedItemId: linkedItemId || undefined,
+      showShopName,
+      showPrice,
+      showMrp,
+      showCodeText,
+      showPurposeBadge,
+      updatedAt: nowMs(),
+    };
+
+    let savedRecord: SavedBarcode;
+    await db.transaction('rw', [db.saved_barcodes, db.items], async () => {
+      if (editing) {
+        await db.saved_barcodes.update(editing.id, payload);
+        savedRecord = { ...editing, ...payload };
+      } else {
+        savedRecord = { ...baseMeta(), ...payload };
+        await db.saved_barcodes.add(savedRecord);
+      }
+
+      if (linkedItemId && saveBackToItem) {
+        await db.items.update(linkedItemId, { barcode: finalCode, updatedAt: nowMs() });
+      }
+    });
+
+    setDrawerOpen(false);
+    pushToast({ message: `Saved barcode "${payload.title}"` });
+    if (andPrint) {
+      setPrintTarget(savedRecord!);
+      setPrintLayout(savedRecord!.paperLayout);
+      setCopies(1);
+    }
+  };
+
+  const deleteBarcode = async (b: SavedBarcode) => {
+    await db.saved_barcodes.delete(b.id);
+    pushToast({
+      message: `Deleted "${b.title}"`,
+      undoLabel: 'Undo',
+      onUndo: async () => {
+        await db.saved_barcodes.put(b);
+      },
+    });
+  };
+
+  const executePrintLabels = async (
+    entries: Array<{ barcode: SavedBarcode; copies: number }>,
+    layout: PaperLayout
+  ) => {
+    const surface = document.getElementById('print-surface');
+    if (!surface) return;
+
+    const layoutMeta = PAPER_LAYOUTS.find((l) => l.code === layout)!;
+
+    // Inject dynamic @page rule
+    let styleEl = document.getElementById('sng-dynamic-page-style');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'sng-dynamic-page-style';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `@media print { ${layoutMeta.pageCss} }`;
+
+    const expanded: SavedBarcode[] = [];
+    for (const e of entries) {
+      for (let i = 0; i < Math.min(100, Math.max(1, e.copies)); i++) {
+        expanded.push(e.barcode);
+      }
+    }
+
+    const labelHtmlPromises = expanded.map(async (b, idx) => {
+      const preset = getPurposePreset(b.purpose);
+      const graphic =
+        b.symbology === 'QR_CODE'
+          ? await QRCode.toString(b.codeValue, { type: 'svg', margin: 0, width: 64 })
+          : render1DBarcodeSvg(b.symbology, b.codeValue, 34);
+
+      const breakClass =
+        layout === 'A4_GRID_3X8' && (idx + 1) % 24 === 0 && idx + 1 < expanded.length
+          ? 'print-page-break'
+          : '';
+
+      return `
+        <div class="print-label-cell ${breakClass}" style="font-family: Inter, sans-serif; color: #000;">
+          ${b.showShopName && shop?.name ? `<div style="font-size:8px;font-weight:600;">${shop.name}</div>` : ''}
+          <div style="font-size:9.5px;font-weight:600;line-height:1.2;margin-top:1px;">
+            ${b.showPurposeBadge ? `<span style="font-size:7px;border:1px solid #000;padding:0 2px;margin-right:3px;">${preset.badge}</span>` : ''}
+            ${b.title}
+          </div>
+          ${b.extraLine ? `<div style="font-size:7.5px;color:#333;">${b.extraLine}</div>` : ''}
+          <div style="margin:2px 0;max-width:100%;">${graphic}</div>
+          ${b.showCodeText ? `<div style="font-size:8px;font-family:'JetBrains Mono',monospace;">${b.codeValue}</div>` : ''}
+          <div style="font-size:9px;font-weight:700;margin-top:1px;">
+            ${b.showPrice && b.pricePaise > 0 ? formatInr(b.pricePaise) : ''}
+            ${b.showMrp && b.mrpPaise > 0 ? `<span style="font-size:7.5px;font-weight:400;margin-left:4px;">MRP ${formatInr(b.mrpPaise)}</span>` : ''}
+          </div>
+        </div>
+      `;
+    });
+
+    const cells = await Promise.all(labelHtmlPromises);
+    if (layout === 'A4_GRID_3X8') {
+      surface.innerHTML = `<div class="print-grid-a4-3x8">${cells.join('')}</div>`;
+    } else {
+      surface.innerHTML = `<div style="display:flex;flex-direction:column;gap:2mm;">${cells.join('')}</div>`;
+    }
+
+    await db.print_jobs.add({
+      ...baseMeta(),
+      printerName: layoutMeta.label,
+      jobType: 'BARCODE',
+      referenceNo: `${expanded.length} label(s)`,
+      status: 'PRINTED',
+      previewText: `${expanded[0]?.title || 'Labels'} × ${expanded.length}`,
+    });
+
+    window.print();
+  };
+
+  const handleScanTest = (val: string) => {
+    const q = val.trim();
+    if (!q) return;
+    const matchBc = savedBarcodes.find((b) => b.codeValue.toLowerCase() === q.toLowerCase());
+    if (matchBc) {
+      setScanResult({ matched: true, label: `${matchBc.title} (${matchBc.codeValue})` });
+      return;
+    }
+    const matchIt = items.find((i) => i.barcode.toLowerCase() === q.toLowerCase());
+    if (matchIt) {
+      setScanResult({ matched: true, label: `${matchIt.name} · ${formatInr(matchIt.salePricePaise)}` });
+      return;
+    }
+    setScanResult({ matched: false, label: `Unknown code: ${q}` });
+  };
+
+  const currentPreset = getPurposePreset(purpose);
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Barcodes"
+        subtitle="Create, save, and print scannable Code 128, EAN-13, Code 39, and QR labels."
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setQueueOpen(true)}>
+              <Layers size={15} /> Batch Queue ({batchQueue.length})
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setScanInput('');
+                setScanResult(null);
+                setScannerOpen(true);
+              }}
+            >
+              <ScanLine size={15} /> Scanner Test
+            </Button>
+            <Button variant="primary" onClick={openCreate} data-testid="create_barcode_btn">
+              <Plus size={15} /> Create barcode
+            </Button>
+          </>
+        }
+      />
+
+      {/* Search & Purpose Filter Chips */}
+      <Panel className="overflow-hidden">
+        <div className="p-3 border-b border-[var(--border-default)] space-y-2.5">
+          <div className="relative max-w-md">
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+            />
+            <input
+              data-page-search="true"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search saved barcodes by name, code, or SKU…"
+              className="w-full h-8 pl-8 pr-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[13px] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <button
+              onClick={() => setPurposeFilter('ALL')}
+              className={`px-2.5 h-7 rounded-full text-[12px] font-medium whitespace-nowrap cursor-pointer ${
+                purposeFilter === 'ALL'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+              }`}
+            >
+              All ({savedBarcodes.length})
+            </button>
+            {BARCODE_PURPOSES.map((p) => (
+              <button
+                key={p.code}
+                onClick={() => setPurposeFilter(p.code)}
+                className={`px-2.5 h-7 rounded-full text-[12px] font-medium whitespace-nowrap cursor-pointer ${
+                  purposeFilter === p.code
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                }`}
+              >
+                {p.label.split(' / ')[0]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {filtered.length === 0 ? (
+          <EmptyState
+            icon={<BarcodeIcon size={18} />}
+            title="No barcodes yet"
+            description="Create your first barcode or QR label in seconds."
+            action={
+              <Button variant="primary" size="sm" onClick={openCreate}>
+                <Plus size={14} /> Create barcode
+              </Button>
+            }
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="sng-table">
+              <thead>
+                <tr>
+                  <th>Preview</th>
+                  <th>Name & Purpose</th>
+                  <th>Code</th>
+                  <th className="text-right">Price</th>
+                  <th>Paper</th>
+                  <th className="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((b) => {
+                  const preset = getPurposePreset(b.purpose);
+                  const layoutMeta = PAPER_LAYOUTS.find((l) => l.code === b.paperLayout);
+                  return (
+                    <tr key={b.id}>
+                      <td className="w-[140px]">
+                        <div className="bg-white p-1 rounded border border-[var(--border-default)] inline-flex items-center justify-center max-w-[125px]">
+                          <BarcodeGraphic symbology={b.symbology} value={b.codeValue} height={28} />
+                        </div>
+                      </td>
+                      <td>
+                        <div className="font-medium text-[13.5px]">{b.title}</div>
+                        <div className="mt-0.5 flex items-center gap-1.5">
+                          <Badge tone="accent">{preset.badge}</Badge>
+                          <span className="text-[11.5px] text-[var(--text-secondary)]">
+                            {b.symbology.replace('_', ' ')}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="font-mono-code text-[12.5px] whitespace-nowrap">{b.codeValue}</td>
+                      <td className="text-right tabular-nums whitespace-nowrap">
+                        {b.pricePaise > 0 ? formatInr(b.pricePaise) : '—'}
+                      </td>
+                      <td className="text-[12.5px] text-[var(--text-secondary)] whitespace-nowrap">
+                        {layoutMeta?.label || b.paperLayout}
+                      </td>
+                      <td className="text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => {
+                              setPrintTarget(b);
+                              setPrintLayout(b.paperLayout);
+                              setCopies(1);
+                            }}
+                          >
+                            <Printer size={13} /> Print
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setBatchQueue((prev) => {
+                                const ex = prev.find((x) => x.barcode.id === b.id);
+                                if (ex) {
+                                  return prev.map((x) =>
+                                    x.barcode.id === b.id ? { ...x, copies: x.copies + 1 } : x
+                                  );
+                                }
+                                return [...prev, { barcode: b, copies: 4 }];
+                              });
+                              pushToast({ message: `Added "${b.title}" to Batch Queue` });
+                            }}
+                          >
+                            + Queue
+                          </Button>
+                          <button
+                            onClick={() => openEdit(b)}
+                            aria-label="Edit barcode"
+                            className="p-1.5 rounded hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] cursor-pointer"
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            onClick={() => deleteBarcode(b)}
+                            aria-label="Delete barcode"
+                            className="p-1.5 rounded hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--danger-fg)] cursor-pointer"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
+      {/* Simple Create / Edit Barcode Drawer */}
+      <Drawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title={editing ? 'Edit Barcode' : 'Create Barcode'}
+        subtitle="Live print preview updates as you type."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDrawerOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="secondary" onClick={() => saveBarcode(false)} data-testid="save_barcode_btn">
+              Save
+            </Button>
+            <Button variant="primary" onClick={() => saveBarcode(true)}>
+              <Printer size={14} /> Save & Print
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          {/* Live Printable SVG Preview Pinned at Top */}
+          <div className="p-3.5 rounded-[8px] bg-white text-black border border-[var(--border-strong)] flex flex-col items-center text-center">
+            {showShopName && shop?.name && (
+              <div className="text-[10px] font-semibold tracking-wide uppercase text-zinc-700">
+                {shop.name}
+              </div>
+            )}
+            <div className="text-[13px] font-semibold mt-0.5 flex items-center gap-1.5">
+              {showPurposeBadge && (
+                <span className="text-[9px] font-bold px-1 py-0.2 border border-black rounded-[2px]">
+                  {currentPreset.badge}
+                </span>
+              )}
+              <span>{title.trim() || 'Label Name'}</span>
+            </div>
+            {extraLine && <div className="text-[10.5px] text-zinc-600">{extraLine}</div>}
+            <div className="my-2">
+              {codeValidation.valid ? (
+                <BarcodeGraphic symbology={symbology} value={codeValidation.normalized} height={44} />
+              ) : (
+                <div className="text-[11.5px] text-red-600 py-3">{codeValidation.error}</div>
+              )}
+            </div>
+            {showCodeText && codeValidation.valid && (
+              <div className="font-mono-code text-[11px]">{codeValidation.normalized}</div>
+            )}
+            <div className="text-[12.5px] font-bold mt-0.5 tabular-nums">
+              {showPrice && parseRupeesToPaise(priceStr) > 0
+                ? formatInr(parseRupeesToPaise(priceStr))
+                : ''}
+              {showMrp && parseRupeesToPaise(mrpStr) > 0 && (
+                <span className="text-[10.5px] font-normal text-zinc-600 ml-1.5">
+                  MRP {formatInr(parseRupeesToPaise(mrpStr))}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* 1. What is it for? */}
+          <div>
+            <div className="text-[12px] font-medium text-[var(--text-secondary)] mb-1.5">
+              1. What is this barcode for?
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {BARCODE_PURPOSES.map((p) => (
+                <button
+                  key={p.code}
+                  type="button"
+                  onClick={() => applyPurposeDefaults(p.code, true)}
+                  className={`px-2.5 h-7 rounded-full text-[11.5px] font-medium border cursor-pointer sng-transition ${
+                    purpose === p.code
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--border-default)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {p.label.split(' / ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 2. Pick from existing items (optional) */}
+          {items.length > 0 && (
+            <Select
+              label="2. Pick an existing item (optional)"
+              value={linkedItemId}
+              onChange={(e) => handlePickExistingItem(e.target.value)}
+            >
+              <option value="">— Enter manually —</option>
+              {items.map((it) => (
+                <option key={it.id} value={it.id}>
+                  {it.name} ({formatInr(it.salePricePaise)})
+                </option>
+              ))}
+            </Select>
+          )}
+
+          {/* 3. Essentials ONLY */}
+          <Input
+            label="Name *"
+            placeholder="e.g. Cotton Shirt · Size L"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setTitleErr('');
+            }}
+            error={titleErr}
+          />
+
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <Input
+                label="Barcode number / QR text"
+                value={codeValue}
+                onChange={(e) => setCodeValue(e.target.value)}
+                error={!codeValidation.valid ? codeValidation.error : undefined}
+                className="font-mono-code"
+              />
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setCodeValue(generateCodeForPurpose(purpose, symbology))}
+            >
+              <RefreshCw size={13} /> New
+            </Button>
+          </div>
+
+          <Input
+            label="Price (₹) — optional"
+            placeholder="0.00"
+            value={priceStr}
+            onChange={(e) => setPriceStr(e.target.value)}
+          />
+
+          {/* 4. More options (COLLAPSED BY DEFAULT) */}
+          <div className="border border-[var(--border-default)] rounded-[8px]">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((v) => !v)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between text-[13px] font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+            >
+              <span>More options (Format, Paper size, MRP, Toggles)</span>
+              {moreOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+            </button>
+            {moreOpen && (
+              <div className="px-3.5 pb-3.5 pt-2 border-t border-[var(--border-default)] space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <Select
+                    label="Format / Symbology"
+                    value={symbology}
+                    onChange={(e) => {
+                      const next = e.target.value as BarcodeSymbology;
+                      setSymbology(next);
+                      setCodeValue(generateCodeForPurpose(purpose, next));
+                    }}
+                  >
+                    <option value="CODE_128">Code 128</option>
+                    <option value="EAN_13">EAN-13 (GS1)</option>
+                    <option value="CODE_39">Code 39</option>
+                    <option value="QR_CODE">QR Code</option>
+                  </Select>
+                  <Select
+                    label="Paper Size"
+                    value={paperLayout}
+                    onChange={(e) => setPaperLayout(e.target.value as PaperLayout)}
+                  >
+                    {PAPER_LAYOUTS.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.label}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+
+                <Input
+                  label="Extra detail line"
+                  placeholder={currentPreset.extraHint}
+                  value={extraLine}
+                  onChange={(e) => setExtraLine(e.target.value)}
+                />
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    label="MRP (₹)"
+                    placeholder="0.00"
+                    value={mrpStr}
+                    onChange={(e) => setMrpStr(e.target.value)}
+                  />
+                  <Input
+                    label="SKU / Tag #"
+                    placeholder="SKU-001"
+                    value={skuOrTag}
+                    onChange={(e) => setSkuOrTag(e.target.value)}
+                  />
+                </div>
+
+                {linkedItemId && (
+                  <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={saveBackToItem}
+                      onChange={(e) => setSaveBackToItem(e.target.checked)}
+                    />
+                    Save this barcode back to linked item
+                  </label>
+                )}
+
+                <div className="grid grid-cols-2 gap-2 pt-1 text-[12.5px]">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showShopName}
+                      onChange={(e) => setShowShopName(e.target.checked)}
+                    />
+                    Show shop name
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showPurposeBadge}
+                      onChange={(e) => setShowPurposeBadge(e.target.checked)}
+                    />
+                    Show purpose badge
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showCodeText}
+                      onChange={(e) => setShowCodeText(e.target.checked)}
+                    />
+                    Show code text
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showPrice}
+                      onChange={(e) => setShowPrice(e.target.checked)}
+                    />
+                    Show sale price
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showMrp}
+                      onChange={(e) => setShowMrp(e.target.checked)}
+                    />
+                    Show MRP
+                  </label>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </Drawer>
+
+      {/* Quick Print Modal */}
+      <Modal
+        open={Boolean(printTarget)}
+        onClose={() => setPrintTarget(null)}
+        title={`Print · ${printTarget?.title || ''}`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPrintTarget(null)}>
+              Close
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                printTarget && executePrintLabels([{ barcode: printTarget, copies }], printLayout)
+              }
+            >
+              Thermal Print
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() =>
+                printTarget && executePrintLabels([{ barcode: printTarget, copies }], printLayout)
+              }
+            >
+              <Printer size={14} /> Print / Save PDF
+            </Button>
+          </>
+        }
+      >
+        {printTarget && (
+          <div className="space-y-4">
+            <div className="p-3 bg-white text-black border border-[var(--border-default)] rounded-[8px] flex flex-col items-center">
+              <div className="font-semibold text-[13px] mb-1">{printTarget.title}</div>
+              <BarcodeGraphic
+                symbology={printTarget.symbology}
+                value={printTarget.codeValue}
+                height={42}
+              />
+              <div className="font-mono-code text-[11px] mt-1">{printTarget.codeValue}</div>
+            </div>
+
+            <Select
+              label="Paper Layout"
+              value={printLayout}
+              onChange={(e) => setPrintLayout(e.target.value as PaperLayout)}
+            >
+              {PAPER_LAYOUTS.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </Select>
+
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-medium">Copies (1–100)</span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setCopies((c) => Math.max(1, c - 1))}
+                >
+                  −
+                </Button>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={copies}
+                  onChange={(e) =>
+                    setCopies(Math.min(100, Math.max(1, parseInt(e.target.value, 10) || 1)))
+                  }
+                  className="w-16 h-8 text-center rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] tabular-nums"
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setCopies((c) => Math.min(100, c + 1))}
+                >
+                  +
+                </Button>
+              </div>
+            </div>
+
+            {printLayout === 'A4_GRID_3X8' && (
+              <div className="text-[12px] text-[var(--text-secondary)]">
+                {Math.ceil(copies / 24)} A4 page(s) · 24 labels per sheet
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      {/* Batch Print Queue Drawer */}
+      <Drawer
+        open={queueOpen}
+        onClose={() => setQueueOpen(false)}
+        title="Batch Print Queue"
+        subtitle="Combine multiple barcodes onto one A4 3×8 sheet or roll."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setBatchQueue([])}>
+              Clear Queue
+            </Button>
+            <Button
+              variant="primary"
+              disabled={batchQueue.length === 0}
+              onClick={() => executePrintLabels(batchQueue, 'A4_GRID_3X8')}
+            >
+              <Printer size={14} /> Print All (A4 3×8)
+            </Button>
+          </>
+        }
+      >
+        {batchQueue.length === 0 ? (
+          <div className="py-10 text-center text-[13px] text-[var(--text-muted)]">
+            Click "+ Queue" on any saved barcode to batch print multiple items together.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {batchQueue.map((entry) => (
+              <div
+                key={entry.barcode.id}
+                className="p-3 rounded-[8px] border border-[var(--border-default)] flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <div className="text-[13px] font-medium truncate">{entry.barcode.title}</div>
+                  <div className="text-[11.5px] font-mono-code text-[var(--text-secondary)]">
+                    {entry.barcode.codeValue}
+                  </div>
+                </div>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={entry.copies}
+                  onChange={(e) => {
+                    const n = Math.min(100, Math.max(1, parseInt(e.target.value, 10) || 1));
+                    setBatchQueue((prev) =>
+                      prev.map((x) =>
+                        x.barcode.id === entry.barcode.id ? { ...x, copies: n } : x
+                      )
+                    );
+                  }}
+                  className="w-16 h-8 text-center rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] tabular-nums"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </Drawer>
+
+      {/* Scanner Test Modal */}
+      <Modal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        title="Barcode Scanner Test Mode"
+      >
+        <div className="space-y-3">
+          <p className="text-[13px] text-[var(--text-secondary)]">
+            Aim your USB HID barcode scanner at a printed label or type a code and press Enter.
+          </p>
+          <Input
+            autoFocus
+            placeholder="Scan barcode here…"
+            value={scanInput}
+            onChange={(e) => setScanInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleScanTest(scanInput);
+                setScanInput('');
+              }
+            }}
+          />
+          {scanResult && (
+            <div
+              className={`p-3 rounded-[8px] border text-[13px] font-medium ${
+                scanResult.matched
+                  ? 'bg-[var(--positive-bg)] text-[var(--positive-fg)] border-[var(--positive-fg)]/30'
+                  : 'bg-[var(--danger-bg)] text-[var(--danger-fg)] border-[var(--danger-fg)]/30'
+              }`}
+            >
+              {scanResult.matched ? 'Matched: ' : 'Not found: '}
+              {scanResult.label}
+            </div>
+          )}
+        </div>
+      </Modal>
+    </div>
+  );
+}
