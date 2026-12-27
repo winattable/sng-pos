@@ -54,14 +54,11 @@ export function getDefaultVisibilityForRole(role: StaffRole): StaffVisibility {
       return {
         ...ALL_FALSE,
         canBill: true,
-        canViewBarcodes: true,
-        canViewCustomers: true,
       };
     case 'CAPTAIN':
       return {
         ...ALL_FALSE,
         canBill: true,
-        canViewCustomers: true,
       };
     case 'KITCHEN':
       return { ...ALL_FALSE };

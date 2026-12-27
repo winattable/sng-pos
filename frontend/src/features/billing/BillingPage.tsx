@@ -20,6 +20,7 @@ import { calculateLineTax, computeRoundOff } from '../../domain/gst';
 import { buildUpiUri } from '../../domain/billNumber';
 import { formatInr, parseRupeesToPaise } from '../../domain/money';
 import { useSubscription } from '../../domain/subscription';
+import { announcePaymentVoice } from '../../domain/voice';
 import type { Item, PaymentMode } from '../../db/types';
 import { useUiStore } from '../../store/uiStore';
 import { Badge, Button, FilterPill, Input, Modal, Panel, SearchField, Select } from '../../components/ui';
@@ -380,15 +381,13 @@ export function BillingPage() {
         redeemPoints: totals.redeemPointsCount,
       });
 
-      if (shop?.voiceFeedbackEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(
-          `Bill saved. Total ${Math.round(bill.grandTotalPaise / 100)} rupees.`
-        );
-        u.lang = 'en-IN';
-        u.rate = shop.voiceRate || 1.0;
-        window.speechSynthesis.speak(u);
-      }
+      announcePaymentVoice({
+        amountPaise: bill.grandTotalPaise,
+        paymentMode: payMode,
+        language: useUiStore.getState().language,
+        rate: shop?.voiceRate || 1.0,
+        enabled: shop?.voiceFeedbackEnabled !== false,
+      });
 
       setPayModalOpen(false);
       setCart([]);

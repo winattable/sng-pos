@@ -38,11 +38,14 @@ export function HomePage() {
   const navigate = useNavigate();
   const amountsHidden = useUiStore((s) => s.amountsHidden);
   const toggleAmountsHidden = useUiStore((s) => s.toggleAmountsHidden);
+  const activeUserId = useUiStore((s) => s.activeUserId);
 
   const [previewBillId, setPreviewBillId] = useState<string | null>(null);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
 
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  const activeUser = useLiveQuery(() => db.users.get(activeUserId), [activeUserId]);
+  const isOwner = (activeUser?.role || 'OWNER') === 'OWNER';
   const bills = useLiveQuery(() => db.bills.orderBy('createdAt').reverse().limit(50).toArray()) || [];
   const billLines = useLiveQuery(() => db.bill_lines.toArray()) || [];
   const parties = useLiveQuery(() => db.customers.toArray()) || [];
@@ -113,6 +116,36 @@ export function HomePage() {
 
   const showDay1Checklist = bills.length === 0 && items.length === 0;
   const topOne = stats.topItems[0];
+
+  // Strict Staff Counter View: zero sales, zero transactions, zero supplier/customer dues, zero amounts
+  if (!isOwner) {
+    return (
+      <div className="max-w-lg mx-auto my-10">
+        <Panel className="p-8 text-center space-y-5">
+          <div className="w-14 h-14 mx-auto rounded-full bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center">
+            <Receipt size={26} />
+          </div>
+          <div>
+            <h1 className="font-display text-[22px] font-bold text-[var(--text-primary)]">
+              {shop?.name || 'SNG POS'} · Billing Counter
+            </h1>
+            <p className="text-[13.5px] text-[var(--text-secondary)] mt-1">
+              Logged in as <strong>{activeUser?.name || 'Staff'}</strong> ({activeUser?.role}). Sales, transactions, suppliers, and financial amounts are hidden in Staff Mode.
+            </p>
+          </div>
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full"
+            onClick={() => navigate('/new-bill')}
+            data-testid="staff_start_new_bill_btn"
+          >
+            <Plus size={18} /> Create New Bill (N)
+          </Button>
+        </Panel>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

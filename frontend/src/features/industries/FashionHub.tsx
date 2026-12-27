@@ -28,6 +28,7 @@ import { completeBill, findOrCreateCustomerForBill } from '../../db/repositories
 import type { FashionVariant, PaymentMode } from '../../db/types';
 import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
 import { useSubscription } from '../../domain/subscription';
+import { announcePaymentVoice } from '../../domain/voice';
 import { useUiStore } from '../../store/uiStore';
 import {
   Badge,
@@ -369,6 +370,13 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
       setDiscountOpen(false);
       setLastBillId(bill.id);
       setReceiptBillId(bill.id);
+      announcePaymentVoice({
+        amountPaise: bill.grandTotalPaise,
+        paymentMode: payMode,
+        language: useUiStore.getState().language,
+        rate: shop?.voiceRate || 1.0,
+        enabled: shop?.voiceFeedbackEnabled !== false,
+      });
       pushToast({
         message:
           resolved.created

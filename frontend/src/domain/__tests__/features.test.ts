@@ -55,8 +55,9 @@ describe('WhatsApp Bulk Offers & Staff Visibility', () => {
   it('2. applies StaffVisibility presets per role, persists custom overrides per userId, and locks OWNER to full access', () => {
     const cashierPreset = getDefaultVisibilityForRole('CASHIER');
     expect(cashierPreset.canBill).toBe(true);
-    expect(cashierPreset.canViewBarcodes).toBe(true);
-    expect(cashierPreset.canViewCustomers).toBe(true);
+    expect(cashierPreset.canViewBarcodes).toBe(false);
+    expect(cashierPreset.canViewCustomers).toBe(false);
+    expect(cashierPreset.canViewSuppliers).toBe(false);
     expect(cashierPreset.canViewReports).toBe(false);
     expect(cashierPreset.canManageSettings).toBe(false);
 
