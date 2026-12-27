@@ -29,12 +29,14 @@ interface UiState {
   language: LanguageCode;
   activeUserId: string;
   commandPaletteOpen: boolean;
+  amountsHidden: boolean;
   toasts: ToastItem[];
   setTheme: (theme: ThemeMode) => void;
   setDensity: (density: TableDensity) => void;
   setLanguage: (lang: LanguageCode) => void;
   setActiveUserId: (id: string) => void;
   setCommandPaletteOpen: (open: boolean) => void;
+  toggleAmountsHidden: () => void;
   pushToast: (toast: Omit<ToastItem, 'id'>) => void;
   dismissToast: (id: string) => void;
 }
@@ -74,6 +76,7 @@ export function applyThemeToDom(theme: ThemeMode) {
     window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
   document.documentElement.classList.toggle('dark', isDark);
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 }
 
 const initial = loadPrefs();
@@ -85,6 +88,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   language: initial.language,
   activeUserId: 'user_owner',
   commandPaletteOpen: false,
+  amountsHidden: false,
   toasts: [],
 
   setTheme: (theme) => {
@@ -106,6 +110,8 @@ export const useUiStore = create<UiState>((set, get) => ({
   setActiveUserId: (activeUserId) => set({ activeUserId }),
 
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
+
+  toggleAmountsHidden: () => set((s) => ({ amountsHidden: !s.amountsHidden })),
 
   pushToast: (toast) => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;

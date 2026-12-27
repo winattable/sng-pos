@@ -12,7 +12,6 @@ import {
   ChevronDown,
   ChevronRight,
   Layers,
-  Search,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import type { SavedBarcode } from '../../db/types';
@@ -34,10 +33,13 @@ import {
   Button,
   Drawer,
   EmptyState,
+  FilterPill,
+  HeaderActionPill,
   Input,
   Modal,
   PageHeader,
   Panel,
+  SearchField,
   Select,
 } from '../../components/ui';
 
@@ -373,11 +375,10 @@ export function BarcodesPage() {
         subtitle="Create, save, and print scannable Code 128, EAN-13, Code 39, and QR labels."
         actions={
           <>
-            <Button variant="secondary" onClick={() => setQueueOpen(true)}>
+            <HeaderActionPill onClick={() => setQueueOpen(true)}>
               <Layers size={15} /> Batch Queue ({batchQueue.length})
-            </Button>
-            <Button
-              variant="secondary"
+            </HeaderActionPill>
+            <HeaderActionPill
               onClick={() => {
                 setScanInput('');
                 setScanResult(null);
@@ -385,57 +386,41 @@ export function BarcodesPage() {
               }}
             >
               <ScanLine size={15} /> Scanner Test
-            </Button>
+            </HeaderActionPill>
             <Button variant="primary" onClick={openCreate} data-testid="create_barcode_btn">
-              <Plus size={15} /> Create barcode
+              <Plus size={16} /> Create barcode
             </Button>
           </>
         }
       />
 
-      {/* Search & Purpose Filter Chips */}
-      <Panel className="overflow-hidden">
-        <div className="p-3 border-b border-[var(--border-default)] space-y-2.5">
-          <div className="relative max-w-md">
-            <Search
-              size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-            />
-            <input
-              data-page-search="true"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search saved barcodes by name, code, or SKU…"
-              className="w-full h-8 pl-8 pr-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[13px] focus:border-[var(--accent)] focus:outline-none"
-            />
-          </div>
+      {/* SearchField & Purpose FilterPills */}
+      <div className="space-y-3">
+        <SearchField
+          data-page-search="true"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search saved barcodes by name, code, or SKU…"
+          className="max-w-md"
+        />
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <button
-              onClick={() => setPurposeFilter('ALL')}
-              className={`px-2.5 h-7 rounded-full text-[12px] font-medium whitespace-nowrap cursor-pointer ${
-                purposeFilter === 'ALL'
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
-              }`}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <FilterPill active={purposeFilter === 'ALL'} onClick={() => setPurposeFilter('ALL')}>
+            All ({savedBarcodes.length})
+          </FilterPill>
+          {BARCODE_PURPOSES.map((p) => (
+            <FilterPill
+              key={p.code}
+              active={purposeFilter === p.code}
+              onClick={() => setPurposeFilter(p.code)}
             >
-              All ({savedBarcodes.length})
-            </button>
-            {BARCODE_PURPOSES.map((p) => (
-              <button
-                key={p.code}
-                onClick={() => setPurposeFilter(p.code)}
-                className={`px-2.5 h-7 rounded-full text-[12px] font-medium whitespace-nowrap cursor-pointer ${
-                  purposeFilter === p.code
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
-                }`}
-              >
-                {p.label.split(' / ')[0]}
-              </button>
-            ))}
-          </div>
+              {p.shortLabel}
+            </FilterPill>
+          ))}
         </div>
+      </div>
+
+      <Panel className="overflow-hidden">
 
         {filtered.length === 0 ? (
           <EmptyState

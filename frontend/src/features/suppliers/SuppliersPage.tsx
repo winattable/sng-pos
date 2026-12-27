@@ -4,7 +4,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Truck,
   Plus,
-  Search,
   Star,
   Copy,
   ShoppingBag,
@@ -26,6 +25,8 @@ import {
   Modal,
   PageHeader,
   Panel,
+  SearchField,
+  SegmentedTabs,
   Select,
 } from '../../components/ui';
 
@@ -234,70 +235,56 @@ export function SuppliersPage() {
         }
       />
 
-      {/* Top KPI Bar */}
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[8px] grid grid-cols-3 divide-x divide-[var(--border-default)]">
-        <div className="p-3.5">
-          <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+      {/* Soft Fintech KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Panel className="p-4">
+          <div className="text-[13px] font-semibold text-[var(--text-secondary)]">
             Active Vendors
           </div>
-          <div className="mt-1 text-[22px] font-semibold tabular-nums">{kpis.activeVendors}</div>
-        </div>
-        <div className="p-3.5">
-          <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+          <div className="mt-1 font-display text-[28px] font-bold tracking-[-0.025em] tabular-nums">
+            {kpis.activeVendors}
+          </div>
+        </Panel>
+        <Panel className="p-4">
+          <div className="text-[13px] font-semibold text-[var(--text-secondary)]">
             You Must Pay ({kpis.toPayCount})
           </div>
-          <div className="mt-1 text-[22px] font-semibold tabular-nums text-[var(--danger-fg)]">
+          <div className="mt-1 font-display text-[28px] font-bold tracking-[-0.025em] tabular-nums text-[var(--danger)]">
             {formatInr(kpis.payableTotal)}
           </div>
-        </div>
-        <div className="p-3.5">
-          <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+        </Panel>
+        <Panel className="p-4">
+          <div className="text-[13px] font-semibold text-[var(--text-secondary)]">
             Paid This Month
           </div>
-          <div className="mt-1 text-[22px] font-semibold tabular-nums">
+          <div className="mt-1 font-display text-[28px] font-bold tracking-[-0.025em] tabular-nums text-[var(--primary)]">
             {formatInr(kpis.paidThisMonth)}
           </div>
-        </div>
+        </Panel>
+      </div>
+
+      {/* SearchField + SegmentedTabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SearchField
+          data-page-search="true"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search supplier by name, phone, or GSTIN…"
+          className="flex-1 min-w-[220px] max-w-md"
+        />
+        <SegmentedTabs
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: 'ALL', label: 'All' },
+            { value: 'TO_PAY', label: 'To Pay' },
+            { value: 'STARRED', label: 'Starred' },
+          ]}
+        />
       </div>
 
       {/* Table Panel */}
       <Panel className="overflow-hidden">
-        <div className="p-3 border-b border-[var(--border-default)] flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search
-              size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-            />
-            <input
-              data-page-search="true"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search supplier by name, phone, or GSTIN…"
-              className="w-full h-8 pl-8 pr-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[13px] focus:border-[var(--accent)] focus:outline-none"
-            />
-          </div>
-          <div className="flex items-center gap-1">
-            {(
-              [
-                ['ALL', 'All'],
-                ['TO_PAY', 'To Pay'],
-                ['STARRED', 'Starred'],
-              ] as const
-            ).map(([k, lbl]) => (
-              <button
-                key={k}
-                onClick={() => setTab(k)}
-                className={`px-2.5 h-8 rounded-[6px] text-[12px] font-medium cursor-pointer ${
-                  tab === k
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
-        </div>
 
         {filtered.length === 0 ? (
           <EmptyState

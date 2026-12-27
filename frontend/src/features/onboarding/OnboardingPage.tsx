@@ -181,18 +181,16 @@ export function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] flex flex-col items-center justify-center px-4 py-8">
-      <div className="w-full max-w-[820px] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[12px] overflow-hidden">
+      <div className="w-full max-w-[860px] sng-card overflow-hidden">
         {/* Header + Progress */}
-        <div className="px-6 py-4 border-b border-[var(--border-default)] flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-[6px] bg-[var(--accent)] text-white font-semibold text-[12px] flex items-center justify-center">
-              SNG
-            </div>
-            <span className="font-semibold text-[15px] text-[var(--text-primary)]">SNG POS</span>
+            <span className="font-brand text-[22px] text-[var(--primary)]">SNG</span>
+            <span className="text-[13px] font-semibold text-[var(--text-secondary)]">POS Setup</span>
           </div>
-          <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
-            <span className="tabular-nums font-medium">Step {step} of 4</span>
-          </div>
+          <span className="px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary-chip-text)] text-[12px] font-bold tabular-nums">
+            Step {step} of 4
+          </span>
         </div>
 
         {/* Step Body */}
@@ -247,7 +245,7 @@ export function OnboardingPage() {
 
               <div
                 data-testid="onboarding_business_grid"
-                className="mt-5 grid grid-cols-2 md:grid-cols-5 gap-2.5"
+                className="mt-5 grid grid-cols-2 md:grid-cols-5 gap-3"
               >
                 {BUSINESS_TYPE_LIST.map((bt) => {
                   const active = businessType === bt.code;
@@ -257,27 +255,33 @@ export function OnboardingPage() {
                       type="button"
                       data-testid={`biz_tile_${bt.code.toLowerCase()}`}
                       onClick={() => handleSelectBusiness(bt.code)}
-                      className={`p-3 rounded-[8px] border text-left flex flex-col justify-between min-h-[104px] sng-transition cursor-pointer ${
+                      className={`p-3.5 rounded-[20px] border text-left flex flex-col justify-between min-h-[116px] sng-transition sng-press cursor-pointer ${
                         active
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                          : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]'
+                          ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--highlight-border)]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className={active ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}>
+                        <span
+                          className={`w-9 h-9 rounded-full flex items-center justify-center ${
+                            active
+                              ? 'bg-[var(--bg-surface)] text-[var(--primary)]'
+                              : 'bg-[var(--bg-muted)] text-[var(--text-secondary)]'
+                          }`}
+                        >
                           {BIZ_ICONS[bt.code]}
                         </span>
                         {active && (
-                          <span className="w-4 h-4 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
-                            <Check size={11} />
+                          <span className="w-5 h-5 rounded-full bg-[var(--primary)] text-white flex items-center justify-center">
+                            <Check size={12} />
                           </span>
                         )}
                       </div>
-                      <div className="mt-2.5">
-                        <div className="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">
+                      <div className="mt-3">
+                        <div className="font-display text-[14px] font-bold text-[var(--text-primary)] leading-tight">
                           {bt.shortName}
                         </div>
-                        <div className="text-[11px] text-[var(--text-secondary)] mt-0.5 leading-snug line-clamp-2">
+                        <div className="text-[11.5px] text-[var(--text-secondary)] mt-0.5 leading-snug line-clamp-2">
                           {bt.tagline}
                         </div>
                       </div>

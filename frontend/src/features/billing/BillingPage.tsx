@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import QRCode from 'qrcode';
 import {
-  Search,
   Plus,
   Minus,
   Trash2,
@@ -20,7 +19,7 @@ import { buildUpiUri } from '../../domain/billNumber';
 import { formatInr, parseRupeesToPaise } from '../../domain/money';
 import type { Item, PaymentMode } from '../../db/types';
 import { useUiStore } from '../../store/uiStore';
-import { Badge, Button, Input, Modal, Panel, Select } from '../../components/ui';
+import { Badge, Button, FilterPill, Input, Modal, Panel, SearchField, Select } from '../../components/ui';
 import { ReceiptPreviewModal } from './ReceiptPreviewModal';
 
 interface CartLine {
@@ -362,74 +361,51 @@ export function BillingPage() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      {/* LEFT 62% (7 cols): Scan/Search + Category Tabs + Compact Item Grid */}
-      <div className="lg:col-span-7 space-y-3">
-        <div className="sticky top-[52px] z-20 bg-[var(--bg-canvas)] pt-1 pb-2 space-y-2.5">
-          <div className="relative">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-            />
-            <input
-              ref={searchRef}
-              data-page-search="true"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={handleSearchKeyDown}
-              placeholder="Scan barcode or search item by name / SKU… (Enter adds exact match)"
-              className="w-full h-10 pl-9 pr-3 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-            />
-          </div>
+      {/* LEFT 62% (7 cols): Scan/Search + Category Pills + Soft Rounded Item Grid */}
+      <div className="lg:col-span-7 space-y-3.5">
+        <div className="sticky top-[64px] z-20 bg-[var(--bg-canvas)] pt-1 pb-2 space-y-3">
+          <SearchField
+            ref={searchRef}
+            data-page-search="true"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="Scan barcode or search item by name / SKU… (Enter adds exact match)"
+          />
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <button
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+            <FilterPill
+              active={selectedCategory === 'ALL'}
               onClick={() => setSelectedCategory('ALL')}
-              className={`px-3 h-7 rounded-full text-[12px] font-medium whitespace-nowrap cursor-pointer ${
-                selectedCategory === 'ALL'
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-secondary)]'
-              }`}
             >
               All ({activeItems.length})
-            </button>
-            <button
+            </FilterPill>
+            <FilterPill
+              active={selectedCategory === 'FAV'}
               onClick={() => setSelectedCategory('FAV')}
-              className={`px-3 h-7 rounded-full text-[12px] font-medium whitespace-nowrap inline-flex items-center gap-1 cursor-pointer ${
-                selectedCategory === 'FAV'
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-secondary)]'
-              }`}
             >
-              <Star size={12} /> Favourites
-            </button>
+              <Star size={13} /> Favourites
+            </FilterPill>
             {categories.map((cat) => (
-              <button
+              <FilterPill
                 key={cat.id}
+                active={selectedCategory === cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 h-7 rounded-full text-[12px] font-medium whitespace-nowrap cursor-pointer ${
-                  selectedCategory === cat.id
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-secondary)]'
-                }`}
               >
                 {cat.name}
-              </button>
+              </FilterPill>
             ))}
 
             {bizMeta.usesDietaryTags && (
-              <div className="ml-auto flex items-center gap-1 pl-2">
+              <div className="ml-auto flex items-center gap-1.5 pl-2">
                 {(['ALL', 'VEG', 'NON_VEG', 'EGG'] as const).map((d) => (
-                  <button
+                  <FilterPill
                     key={d}
+                    active={dietaryFilter === d}
                     onClick={() => setDietaryFilter(d)}
-                    className={`px-2 h-7 rounded-[6px] text-[11px] font-medium border cursor-pointer ${
-                      dietaryFilter === d
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--border-default)] text-[var(--text-secondary)]'
-                    }`}
                   >
                     {d === 'NON_VEG' ? 'Non-Veg' : d === 'ALL' ? 'Any' : d}
-                  </button>
+                  </FilterPill>
                 ))}
               </div>
             )}
@@ -438,11 +414,11 @@ export function BillingPage() {
 
         {/* Item Grid (3-4 cols) */}
         {filteredItems.length === 0 ? (
-          <Panel className="p-8 text-center text-[13px] text-[var(--text-muted)]">
+          <Panel className="p-8 text-center text-[14px] text-[var(--text-secondary)]">
             No items match. Add items in the Catalog screen or clear your search filter.
           </Panel>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
             {filteredItems.map((it) => {
               const outOfStock = it.stockQuantity <= 0;
               const lowStock = it.stockQuantity > 0 && it.stockQuantity <= it.lowStockAlert;
@@ -450,20 +426,20 @@ export function BillingPage() {
                 <button
                   key={it.id}
                   onClick={() => addItemToCart(it)}
-                  className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-default)] hover:border-[var(--accent)] text-left flex flex-col justify-between min-h-[92px] sng-transition cursor-pointer"
+                  className="sng-card p-3.5 hover:border-[var(--primary)] text-left flex flex-col justify-between min-h-[104px] sng-transition sng-press cursor-pointer"
                 >
                   <div>
-                    <div className="text-[13px] font-medium text-[var(--text-primary)] line-clamp-2 leading-snug">
+                    <div className="text-[14px] font-semibold text-[var(--text-primary)] line-clamp-2 leading-snug">
                       {it.name}
                     </div>
                     {it.sku && (
-                      <div className="text-[11px] font-mono-code text-[var(--text-muted)] mt-0.5">
+                      <div className="text-[11.5px] font-mono-code text-[var(--text-secondary)] mt-0.5">
                         {it.sku}
                       </div>
                     )}
                   </div>
-                  <div className="mt-2.5 flex items-center justify-between gap-1">
-                    <span className="text-[14px] font-semibold tabular-nums text-[var(--text-primary)]">
+                  <div className="mt-3 flex items-center justify-between gap-1">
+                    <span className="font-display text-[16px] font-bold tabular-nums text-[var(--growth-green)]">
                       {formatInr(it.salePricePaise)}
                     </span>
                     <Badge tone={outOfStock ? 'danger' : lowStock ? 'warning' : 'neutral'}>
@@ -652,11 +628,11 @@ export function BillingPage() {
                 </span>
               </div>
             )}
-            <div className="flex justify-between items-baseline pt-1.5 border-t border-[var(--border-default)]">
-              <span className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+            <div className="flex justify-between items-baseline pt-2 border-t border-[var(--border-subtle)]">
+              <span className="font-display text-[15px] font-bold text-[var(--text-primary)]">
                 Grand Total
               </span>
-              <span className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] tabular-nums text-[var(--text-primary)]">
+              <span className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] tabular-nums text-[var(--growth-green)]">
                 {formatInr(totals.grandTotal)}
               </span>
             </div>

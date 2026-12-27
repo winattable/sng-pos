@@ -6,7 +6,6 @@ import {
   Plus,
   Barcode,
   Upload,
-  Search,
   Package,
   SlidersHorizontal,
   Star,
@@ -24,10 +23,14 @@ import {
   Button,
   Drawer,
   EmptyState,
+  FilterPill,
   Input,
   Modal,
   PageHeader,
   Panel,
+  PillServiceCard,
+  SearchField,
+  SegmentedTabs,
   Select,
 } from '../../components/ui';
 
@@ -297,118 +300,60 @@ export function ItemsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Items & Inventory"
-        subtitle="Manage your catalog, stock levels, categories, and bulk CSV imports."
+        title="Items & Catalog"
+        subtitle="Manage your inventory, categories, stock levels, and CSV imports."
         actions={
           <>
-            <Button variant="secondary" onClick={() => navigate('/barcodes')}>
-              <Barcode size={15} /> Barcodes
-            </Button>
             <Button variant="secondary" onClick={() => setImportOpen(true)}>
               <Upload size={15} /> Import CSV
             </Button>
             <Button variant="primary" onClick={openAddItem} data-testid="add_item_btn">
-              <Plus size={15} /> Add Item
+              <Plus size={16} /> Add Item
             </Button>
           </>
         }
       />
 
-      {/* Summary Strip */}
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[8px] grid grid-cols-3 divide-x divide-[var(--border-default)]">
-        <div className="p-3.5">
-          <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
-            Total Stock Value
-          </div>
-          <div className="mt-1 text-[20px] font-semibold tabular-nums">
-            {formatInr(summary.stockValue)}
-          </div>
-        </div>
-        <div className="p-3.5">
-          <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
-            Active Items
-          </div>
-          <div className="mt-1 text-[20px] font-semibold tabular-nums">{summary.activeCount}</div>
-        </div>
-        <div className="p-3.5">
-          <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
-            Low Stock Alerts
-          </div>
-          <div className="mt-1 text-[20px] font-semibold tabular-nums text-[var(--warning-fg)]">
-            {summary.lowCount}
-          </div>
-        </div>
-      </div>
+      {/* Signature PillServiceCard: Barcodes Quick-Access Banner */}
+      <PillServiceCard
+        onClick={() => navigate('/barcodes')}
+        icon={<Barcode size={18} strokeWidth={2} />}
+        iconBg="bg-[var(--primary-soft)] text-[var(--primary)]"
+        title="Barcodes & Label Printing"
+        subtitle="Create, save & print barcode or QR labels for items, batches, and shelves"
+      />
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[var(--border-default)]">
-        <button
-          onClick={() => setActiveTab('INVENTORY')}
-          className={`px-3 py-2 text-[13.5px] font-medium border-b-2 -mb-px cursor-pointer ${
-            activeTab === 'INVENTORY'
-              ? 'border-[var(--accent)] text-[var(--accent)]'
-              : 'border-transparent text-[var(--text-secondary)]'
-          }`}
-        >
-          Inventory ({items.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('CATEGORIES')}
-          className={`px-3 py-2 text-[13.5px] font-medium border-b-2 -mb-px cursor-pointer ${
-            activeTab === 'CATEGORIES'
-              ? 'border-[var(--accent)] text-[var(--accent)]'
-              : 'border-transparent text-[var(--text-secondary)]'
-          }`}
-        >
-          Categories ({categories.length})
-        </button>
+      {/* Floating Segmented Tabs + Summary Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedTabs
+          value={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            { value: 'INVENTORY', label: `Inventory (${items.length})` },
+            { value: 'CATEGORIES', label: `Categories (${categories.length})` },
+          ]}
+        />
+        <div className="flex items-center gap-2 flex-wrap">
+          <Badge tone="positive">Stock Value {formatInr(summary.stockValue)}</Badge>
+          <Badge tone="warning">Low Stock {summary.lowCount}</Badge>
+        </div>
       </div>
 
       {activeTab === 'INVENTORY' ? (
-        <Panel className="overflow-hidden">
-          <div className="p-3 border-b border-[var(--border-default)] flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-              />
-              <input
-                data-page-search="true"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, barcode, SKU, or HSN…"
-                className="w-full h-8 pl-8 pr-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[13px] focus:border-[var(--accent)] focus:outline-none"
-              />
-            </div>
-
-            <div className="flex items-center gap-1">
-              {(
-                [
-                  ['ALL', 'All'],
-                  ['LOW', 'Low Stock'],
-                  ['OUT', 'Out of Stock'],
-                  ['FAV', 'Favourites'],
-                  ['INACTIVE', 'Inactive'],
-                ] as const
-              ).map(([k, lbl]) => (
-                <button
-                  key={k}
-                  onClick={() => setFilter(k)}
-                  className={`px-2.5 h-8 rounded-[6px] text-[12px] font-medium cursor-pointer ${
-                    filter === k
-                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                  }`}
-                >
-                  {lbl}
-                </button>
-              ))}
-            </div>
-
+        <div className="space-y-4">
+          {/* SearchField + FilterPill Row */}
+          <div className="flex flex-wrap items-center gap-3">
+            <SearchField
+              data-page-search="true"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, barcode, SKU, or HSN…"
+              className="flex-1 min-w-[220px]"
+            />
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
-              className="h-8 px-2.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[12.5px]"
+              className="h-11 px-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[13.5px] font-medium"
             >
               <option value="ALL">All categories</option>
               {categories.map((c) => (
@@ -419,87 +364,105 @@ export function ItemsPage() {
             </select>
           </div>
 
-          {filteredItems.length === 0 ? (
-            <EmptyState
-              icon={<Package size={18} />}
-              title="No items found"
-              description="Add your first product or import a CSV sheet to start billing."
-              action={
-                <Button variant="primary" size="sm" onClick={openAddItem}>
-                  <Plus size={14} /> Add Item
-                </Button>
-              }
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="sng-table">
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>Category</th>
-                    <th>Barcode / SKU</th>
-                    <th className="text-right">Sale Price</th>
-                    <th className="text-right">GST</th>
-                    <th className="text-right">Stock</th>
-                    <th className="text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredItems.map((it) => (
-                    <tr key={it.id} className="clickable" onClick={() => openEditItem(it)}>
-                      <td className="font-medium">
-                        <span className="inline-flex items-center gap-1.5">
-                          {it.isFavourite && (
-                            <Star size={13} className="text-[var(--warning-fg)] fill-current" />
-                          )}
-                          {it.name}
-                        </span>
-                      </td>
-                      <td className="text-[var(--text-secondary)]">{it.categoryName}</td>
-                      <td className="font-mono-code text-[12px] text-[var(--text-secondary)]">
-                        {it.barcode || it.sku || '—'}
-                      </td>
-                      <td className="text-right font-medium tabular-nums">
-                        {formatInr(it.salePricePaise)}
-                      </td>
-                      <td className="text-right tabular-nums text-[var(--text-secondary)]">
-                        {it.gstRateBps / 100}%
-                      </td>
-                      <td className="text-right">
-                        <Badge
-                          tone={
-                            it.stockQuantity <= 0
-                              ? 'danger'
-                              : it.stockQuantity <= it.lowStockAlert
-                              ? 'warning'
-                              : 'positive'
-                          }
-                        >
-                          {it.stockQuantity} {it.unit}
-                        </Badge>
-                      </td>
-                      <td className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setAdjustItem(it);
-                          }}
-                        >
-                          <SlidersHorizontal size={13} /> Stock
-                        </Button>
-                      </td>
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {(
+              [
+                ['ALL', 'All'],
+                ['LOW', 'Low Stock'],
+                ['OUT', 'Out of Stock'],
+                ['FAV', 'Favourites'],
+                ['INACTIVE', 'Inactive'],
+              ] as const
+            ).map(([k, lbl]) => (
+              <FilterPill key={k} active={filter === k} onClick={() => setFilter(k)}>
+                {lbl}
+              </FilterPill>
+            ))}
+          </div>
+
+          <Panel className="overflow-hidden">
+            {filteredItems.length === 0 ? (
+              <EmptyState
+                icon={<Package size={22} />}
+                title="No items found"
+                description="Add your first product or import a CSV sheet to start billing."
+                action={
+                  <Button variant="primary" onClick={openAddItem}>
+                    <Plus size={15} /> Add Item
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="sng-table">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Category</th>
+                      <th>Barcode / SKU</th>
+                      <th className="text-right">Sale Price</th>
+                      <th className="text-right">GST</th>
+                      <th className="text-right">Stock</th>
+                      <th className="text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Panel>
+                  </thead>
+                  <tbody>
+                    {filteredItems.map((it) => (
+                      <tr key={it.id} className="clickable" onClick={() => openEditItem(it)}>
+                        <td className="font-semibold">
+                          <span className="inline-flex items-center gap-1.5">
+                            {it.isFavourite && (
+                              <Star size={14} className="text-[var(--warning)] fill-current" />
+                            )}
+                            {it.name}
+                          </span>
+                        </td>
+                        <td className="text-[var(--text-secondary)]">{it.categoryName}</td>
+                        <td className="font-mono-code text-[12.5px] text-[var(--text-secondary)] whitespace-nowrap">
+                          {it.barcode || it.sku || '—'}
+                        </td>
+                        <td className="text-right font-display font-bold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
+                          {formatInr(it.salePricePaise)}
+                        </td>
+                        <td className="text-right tabular-nums text-[var(--text-secondary)]">
+                          {it.gstRateBps / 100}%
+                        </td>
+                        <td className="text-right">
+                          <Badge
+                            tone={
+                              it.stockQuantity <= 0
+                                ? 'danger'
+                                : it.stockQuantity <= it.lowStockAlert
+                                ? 'warning'
+                                : 'positive'
+                            }
+                          >
+                            {it.stockQuantity} {it.unit}
+                          </Badge>
+                        </td>
+                        <td className="text-right">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setAdjustItem(it);
+                            }}
+                          >
+                            <SlidersHorizontal size={13} /> Stock
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Panel>
+        </div>
       ) : (
-        <Panel className="p-4 space-y-4">
-          <div className="flex items-end gap-2 max-w-md">
+        <Panel className="p-5 space-y-4">
+          <div className="flex items-end gap-2.5 max-w-md">
             <div className="flex-1">
               <Input
                 label="New Category Name"
@@ -513,18 +476,18 @@ export function ItemsPage() {
               Add
             </Button>
           </div>
-          <div className="divide-y divide-[var(--border-default)] border border-[var(--border-default)] rounded-[8px]">
+          <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-[16px] overflow-hidden">
             {categories.length === 0 ? (
-              <div className="p-6 text-center text-[13px] text-[var(--text-muted)]">
+              <div className="p-6 text-center text-[13.5px] text-[var(--text-secondary)]">
                 No categories yet.
               </div>
             ) : (
               categories.map((c) => {
                 const count = items.filter((i) => i.categoryId === c.id).length;
                 return (
-                  <div key={c.id} className="px-4 py-2.5 flex items-center justify-between">
-                    <span className="font-medium text-[13.5px]">{c.name}</span>
-                    <Badge>{count} items</Badge>
+                  <div key={c.id} className="px-4 py-3 flex items-center justify-between">
+                    <span className="font-semibold text-[14px]">{c.name}</span>
+                    <Badge tone="accent">{count} items</Badge>
                   </div>
                 );
               })
@@ -591,7 +554,7 @@ export function ItemsPage() {
             ))}
           </Select>
 
-          <label className="flex items-center gap-2 text-[13px] cursor-pointer">
+          <label className="flex items-center gap-2.5 text-[14px] font-medium cursor-pointer">
             <input
               type="checkbox"
               checked={isAvailable}
@@ -601,17 +564,17 @@ export function ItemsPage() {
           </label>
 
           {/* Collapsible More Details */}
-          <div className="border border-[var(--border-default)] rounded-[8px]">
+          <div className="border border-[var(--border-subtle)] rounded-[16px] overflow-hidden">
             <button
               type="button"
               onClick={() => setMoreOpen((v) => !v)}
-              className="w-full px-3.5 py-2.5 flex items-center justify-between text-[13px] font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+              className="w-full px-4 py-3 flex items-center justify-between text-[13.5px] font-semibold hover:bg-[var(--bg-muted)] cursor-pointer"
             >
               <span>More details (Barcode, GST, Stock, HSN, MRP)</span>
-              {moreOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+              {moreOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
             </button>
             {moreOpen && (
-              <div className="px-3.5 pb-3.5 pt-2 border-t border-[var(--border-default)] space-y-3">
+              <div className="px-4 pb-4 pt-3 border-t border-[var(--border-subtle)] space-y-3">
                 <div className="flex items-end gap-2">
                   <div className="flex-1">
                     <Input
@@ -626,7 +589,7 @@ export function ItemsPage() {
                     variant="secondary"
                     onClick={() => setBarcode(generateCodeForPurpose('PRODUCT_ITEM', 'CODE_128'))}
                   >
-                    <RefreshCw size={13} /> Generate
+                    <RefreshCw size={14} /> New
                   </Button>
                 </div>
 
@@ -683,7 +646,7 @@ export function ItemsPage() {
                 </div>
 
                 <div className="flex items-center gap-4 pt-1">
-                  <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
+                  <label className="flex items-center gap-2 text-[13px] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={priceIncludesGst}
@@ -691,7 +654,7 @@ export function ItemsPage() {
                     />
                     Price includes GST
                   </label>
-                  <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
+                  <label className="flex items-center gap-2 text-[13px] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isFavourite}
@@ -722,8 +685,8 @@ export function ItemsPage() {
           </>
         }
       >
-        <div className="space-y-3">
-          <div className="text-[13px] text-[var(--text-secondary)]">
+        <div className="space-y-3.5">
+          <div className="text-[13.5px] text-[var(--text-secondary)]">
             Current stock:{' '}
             <strong className="text-[var(--text-primary)] tabular-nums">
               {adjustItem?.stockQuantity} {adjustItem?.unit}
@@ -741,10 +704,10 @@ export function ItemsPage() {
                 key={m}
                 type="button"
                 onClick={() => setAdjustMode(m)}
-                className={`h-9 rounded-[6px] border text-[12.5px] font-medium cursor-pointer ${
+                className={`h-10 rounded-[14px] border text-[13px] font-semibold cursor-pointer sng-transition ${
                   adjustMode === m
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'border-[var(--border-default)]'
+                    ? 'border-[var(--highlight-border)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                    : 'border-[var(--border-subtle)]'
                 }`}
               >
                 {lbl}
@@ -785,12 +748,12 @@ export function ItemsPage() {
         }
       >
         <div className="space-y-3">
-          <p className="text-[13px] text-[var(--text-secondary)]">
+          <p className="text-[13.5px] text-[var(--text-secondary)]">
             Upload a CSV with columns: <code className="font-mono-code">name, price, mrp, cost, category, unit, gst, hsn, sku, barcode, stock</code>.
           </p>
           <input type="file" accept=".csv,text/csv" onChange={handleCsvFile} />
           {csvRows.length > 0 && (
-            <div className="text-[12.5px] text-[var(--positive-fg)]">
+            <div className="text-[13px] font-semibold text-[var(--growth-green)]">
               Ready to import {csvRows.length} rows.
             </div>
           )}

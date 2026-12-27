@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
@@ -24,6 +24,7 @@ import {
   ChefHat,
   Menu,
   X,
+  CheckCircle2,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../db/database';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
@@ -43,6 +44,8 @@ export function AppShell() {
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [staffSwitchOpen, setStaffSwitchOpen] = useState(false);
+  const [mobileNavVisible, setMobileNavVisible] = useState(true);
+  const lastScrollY = useRef(0);
 
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
   const users = useLiveQuery(() => db.users.toArray()) || [];
@@ -50,6 +53,21 @@ export function AppShell() {
 
   const activeUser = users.find((u) => u.id === activeUserId) || users[0];
   const bizMeta = getBusinessTypeMeta(shop?.businessType);
+
+  // Smooth mobile bottom-bar scroll hide/reveal
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > lastScrollY.current + 12 && y > 80) {
+        setMobileNavVisible(false);
+      } else if (y < lastScrollY.current - 8 || y <= 40) {
+        setMobileNavVisible(true);
+      }
+      lastScrollY.current = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Global keyboard shortcuts (Ctrl/Cmd+K, N, B, C, S, /)
   useEffect(() => {
@@ -94,179 +112,203 @@ export function AppShell() {
   }, [navigate, setCommandPaletteOpen]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-2.5 px-2.5 h-8 rounded-[6px] text-[13px] font-medium sng-transition ${
+    `flex items-center gap-3 px-3.5 h-[42px] rounded-[14px] text-[14px] sng-transition ${
       isActive
-        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+        ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold border border-[var(--highlight-border)]'
+        : 'text-[var(--text-secondary)] font-semibold hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] border border-transparent'
     }`;
 
   const hubRoute = bizMeta.hubRoute;
   const hubLabel = bizMeta.hubTabLabel;
-
   const isRestaurant = bizMeta.code === 'RESTAURANT';
 
   return (
-    <div className={`min-h-screen flex bg-[var(--bg-canvas)] ${density === 'compact' ? 'density-compact' : ''}`}>
-      {/* Desktop Sidebar (>= 1024px: 228px) & Tablet Icon Rail (640-1023px: 64px) */}
-      <aside className="hidden sm:flex flex-col w-[64px] lg:w-[228px] shrink-0 bg-[var(--bg-surface)] border-r border-[var(--border-default)] h-screen sticky top-0">
-        {/* Brand Header */}
-        <div className="h-[52px] px-3 lg:px-4 border-b border-[var(--border-default)] flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-[6px] bg-[var(--accent)] text-white font-semibold text-[12px] flex items-center justify-center shrink-0">
-              SNG
+    <div
+      className={`min-h-screen flex bg-[var(--bg-canvas)] ${
+        density === 'compact' ? 'density-compact' : ''
+      }`}
+    >
+      {/* Desktop Sidebar (260px RaseedDrawer Twin) & Tablet Icon Rail (72px) */}
+      <aside className="hidden sm:flex flex-col w-[72px] lg:w-[260px] shrink-0 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] h-screen sticky top-0">
+        {/* Editorial Shop Profile Header */}
+        <div className="p-3 lg:p-4 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3">
+            {shop?.logoDataUrl ? (
+              <img
+                src={shop.logoDataUrl}
+                alt="Logo"
+                className="w-11 h-11 rounded-full object-cover border border-[var(--border-subtle)] shrink-0"
+              />
+            ) : (
+              <div className="w-11 h-11 rounded-full bg-[var(--primary)] text-white font-brand text-[14px] flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(21,96,224,0.28)]">
+                SNG
+              </div>
+            )}
+            <div className="hidden lg:block min-w-0 flex-1">
+              <div className="font-display text-[15.5px] font-bold text-[var(--text-primary)] truncate leading-tight">
+                {shop?.name || 'SNG POS'}
+              </div>
+              {shop?.phone && (
+                <div className="text-[12px] text-[var(--text-secondary)] tabular-nums truncate mt-0.5">
+                  {shop.phone}
+                </div>
+              )}
+              <button
+                onClick={() => navigate('/settings')}
+                className="text-[12px] font-semibold text-[var(--primary)] hover:underline mt-0.5 cursor-pointer"
+              >
+                View Profile
+              </button>
             </div>
-            <span className="hidden lg:inline font-semibold text-[14.5px] tracking-[-0.02em] text-[var(--text-primary)] truncate">
-              SNG POS
+          </div>
+
+          <div className="hidden lg:flex mt-3 items-center justify-between px-3 py-1.5 rounded-full bg-[var(--bg-muted)] border border-[var(--border-subtle)]">
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--text-primary)]">
+              <CheckCircle2 size={13} className="text-[var(--growth-green)]" />
+              SNG POS · Offline Ready
             </span>
           </div>
-          <span
-            title="Offline · Saved locally"
-            className="hidden lg:inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] shrink-0"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--positive-fg)]" />
-            Local
-          </span>
         </div>
 
         {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
-          <div className="space-y-0.5">
+        <nav className="flex-1 overflow-y-auto px-2.5 lg:px-3 py-3 space-y-4">
+          <div className="space-y-1">
             <NavLink to="/" end className={navLinkClass} title={t('dashboard')}>
-              <LayoutDashboard size={16} className="shrink-0" />
+              <LayoutDashboard size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('dashboard')}</span>
             </NavLink>
           </div>
 
-          <div className="space-y-0.5">
-            <div className="hidden lg:block px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+          <div className="space-y-1">
+            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
               Counter
             </div>
             <NavLink to="/new-bill" className={navLinkClass} title={`${t('newBill')} (N)`}>
-              <Receipt size={16} className="shrink-0" />
+              <Receipt size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('newBill')}</span>
             </NavLink>
             <NavLink to="/transactions/sale" className={navLinkClass} title={t('sales')}>
-              <FileText size={16} className="shrink-0" />
+              <FileText size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('sales')}</span>
             </NavLink>
             <NavLink to="/transactions/estimate" className={navLinkClass} title={t('estimates')}>
-              <FileText size={16} className="shrink-0" />
+              <FileText size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('estimates')}</span>
             </NavLink>
             <NavLink to="/transactions/sale-return" className={navLinkClass} title={t('returns')}>
-              <RotateCcw size={16} className="shrink-0" />
+              <RotateCcw size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('returns')}</span>
             </NavLink>
             {isRestaurant && (
               <>
                 <NavLink to="/tables" className={navLinkClass} title={t('tables')}>
-                  <UtensilsCrossed size={16} className="shrink-0" />
+                  <UtensilsCrossed size={18} strokeWidth={1.75} className="shrink-0" />
                   <span className="hidden lg:inline truncate">{t('tables')}</span>
                 </NavLink>
                 <NavLink to="/kitchen" className={navLinkClass} title={t('kitchen')}>
-                  <ChefHat size={16} className="shrink-0" />
+                  <ChefHat size={18} strokeWidth={1.75} className="shrink-0" />
                   <span className="hidden lg:inline truncate">{t('kitchen')}</span>
                 </NavLink>
               </>
             )}
           </div>
 
-          <div className="space-y-0.5">
-            <div className="hidden lg:block px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+          <div className="space-y-1">
+            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
               People
             </div>
             <NavLink to="/customers" className={navLinkClass} title={`${t('customers')} (C)`}>
-              <Users size={16} className="shrink-0" />
+              <Users size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('customers')}</span>
             </NavLink>
             <NavLink to="/suppliers" className={navLinkClass} title={`${t('suppliers')} (S)`}>
-              <Truck size={16} className="shrink-0" />
+              <Truck size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('suppliers')}</span>
             </NavLink>
           </div>
 
-          <div className="space-y-0.5">
-            <div className="hidden lg:block px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+          <div className="space-y-1">
+            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
               Catalog & Labels
             </div>
             <NavLink to={hubRoute} className={navLinkClass} title={hubLabel}>
-              <Package size={16} className="shrink-0" />
+              <Package size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{hubLabel}</span>
             </NavLink>
             {hubRoute !== '/items' && (
               <NavLink to="/items" className={navLinkClass} title="All Items">
-                <Package size={16} className="shrink-0" />
+                <Package size={18} strokeWidth={1.75} className="shrink-0" />
                 <span className="hidden lg:inline truncate">All Items</span>
               </NavLink>
             )}
             <NavLink to="/barcodes" className={navLinkClass} title={`${t('barcodes')} (B)`}>
-              <Barcode size={16} className="shrink-0" />
+              <Barcode size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('barcodes')}</span>
             </NavLink>
             <NavLink to="/transactions/purchase" className={navLinkClass} title={t('purchases')}>
-              <ShoppingBag size={16} className="shrink-0" />
+              <ShoppingBag size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('purchases')}</span>
             </NavLink>
           </div>
 
-          <div className="space-y-0.5">
-            <div className="hidden lg:block px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+          <div className="space-y-1">
+            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
               Finance
             </div>
             <NavLink to="/transactions/money-in" className={navLinkClass} title={t('moneyIn')}>
-              <ArrowDownLeft size={16} className="shrink-0" />
+              <ArrowDownLeft size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('moneyIn')}</span>
             </NavLink>
             <NavLink to="/transactions/money-out" className={navLinkClass} title={t('moneyOut')}>
-              <ArrowUpRight size={16} className="shrink-0" />
+              <ArrowUpRight size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('moneyOut')}</span>
             </NavLink>
             <NavLink to="/transactions/expense" className={navLinkClass} title={t('expenses')}>
-              <Wallet size={16} className="shrink-0" />
+              <Wallet size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('expenses')}</span>
             </NavLink>
             <NavLink to="/reports" className={navLinkClass} title={t('reports')}>
-              <BarChart3 size={16} className="shrink-0" />
+              <BarChart3 size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('reports')}</span>
             </NavLink>
           </div>
 
-          <div className="space-y-0.5">
-            <div className="hidden lg:block px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+          <div className="space-y-1">
+            <div className="hidden lg:block px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-muted)]">
               System
             </div>
             <NavLink to="/printers" className={navLinkClass} title={t('printers')}>
-              <Printer size={16} className="shrink-0" />
+              <Printer size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('printers')}</span>
             </NavLink>
             <NavLink to="/staff" className={navLinkClass} title={t('staff')}>
-              <ShieldCheck size={16} className="shrink-0" />
+              <ShieldCheck size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('staff')}</span>
             </NavLink>
             <NavLink to="/settings" className={navLinkClass} title={t('settings')}>
-              <Settings size={16} className="shrink-0" />
+              <Settings size={18} strokeWidth={1.75} className="shrink-0" />
               <span className="hidden lg:inline truncate">{t('settings')}</span>
             </NavLink>
           </div>
         </nav>
 
-        {/* Sidebar Footer: Staff Switcher & Shift Status */}
-        <div className="p-2.5 border-t border-[var(--border-default)]">
+        {/* Sidebar Footer: Staff & Shift */}
+        <div className="p-3 border-t border-[var(--border-subtle)]">
           <button
             onClick={() => setStaffSwitchOpen(true)}
-            className="w-full flex items-center gap-2.5 p-1.5 rounded-[6px] hover:bg-[var(--bg-subtle)] text-left cursor-pointer"
+            className="w-full flex items-center gap-2.5 p-2 rounded-[14px] hover:bg-[var(--bg-muted)] text-left sng-transition cursor-pointer"
           >
-            <div className="w-7 h-7 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[12px] font-semibold text-[var(--text-primary)] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] font-display font-bold text-[13px] flex items-center justify-center shrink-0">
               {(activeUser?.name || 'O')[0].toUpperCase()}
             </div>
             <div className="hidden lg:block min-w-0 flex-1">
-              <div className="text-[12.5px] font-medium text-[var(--text-primary)] truncate">
-                {activeUser?.name || 'Owner'} · {shop?.name || 'My Shop'}
+              <div className="text-[13px] font-bold text-[var(--text-primary)] truncate">
+                {activeUser?.name || 'Owner'}
               </div>
-              <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5">
+              <div className="text-[11.5px] text-[var(--text-secondary)] flex items-center gap-1.5">
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    openShift ? 'bg-[var(--positive-fg)]' : 'bg-[var(--text-muted)]'
+                  className={`w-2 h-2 rounded-full ${
+                    openShift ? 'bg-[var(--growth-green)]' : 'bg-[var(--text-muted)]'
                   }`}
                 />
                 Shift: {openShift ? 'Open' : 'Closed'}
@@ -278,108 +320,130 @@ export function AppShell() {
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar (52px) */}
-        <header className="h-[52px] sticky top-0 z-30 bg-[var(--bg-surface)] border-b border-[var(--border-default)] px-4 lg:px-6 flex items-center justify-between gap-3">
+        {/* Seamless Top Bar on --bg-canvas */}
+        <header className="h-[64px] sticky top-0 z-30 bg-[var(--bg-canvas)]/90 backdrop-blur-sm px-4 lg:px-7 flex items-center justify-between gap-3">
+          {/* Mobile Brand Lockup */}
           <div className="flex items-center gap-2.5 sm:hidden">
-            <div className="w-7 h-7 rounded-[6px] bg-[var(--accent)] text-white font-semibold text-[11px] flex items-center justify-center">
-              SNG
-            </div>
-            <span className="font-semibold text-[14px] text-[var(--text-primary)] truncate max-w-[140px]">
-              {shop?.name || 'SNG POS'}
+            <span className="font-brand text-[20px] text-[var(--primary)]">SNG</span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--growth-green-soft)] text-[var(--success)] text-[10.5px] font-bold">
+              ACTIVE · OFFLINE
             </span>
           </div>
 
+          {/* Desktop Search Pill */}
           <button
             onClick={() => setCommandPaletteOpen(true)}
-            className="hidden sm:flex items-center justify-between gap-3 w-full max-w-[380px] h-8 px-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[13px] text-[var(--text-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+            className="hidden sm:flex items-center justify-between gap-3 w-full max-w-[400px] h-10 px-4 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--card-shadow)] text-[13.5px] text-[var(--text-secondary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
           >
             <span className="flex items-center gap-2 truncate">
-              <Search size={14} />
+              <Search size={15} className="text-[var(--primary)]" />
               <span className="truncate">{t('searchPlaceholder')}</span>
             </span>
-            <kbd className="text-[11px] font-mono-code px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-default)]">
+            <kbd className="text-[11px] font-mono-code px-2 py-0.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-secondary)]">
               Ctrl K
             </kbd>
           </button>
 
+          {/* Right Quick Action Pills */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate('/printers')}
+              aria-label="Printers"
+              className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
+            >
+              <Printer size={17} strokeWidth={1.75} />
+            </button>
+            <button
+              onClick={() => navigate('/settings')}
+              aria-label="Settings"
+              className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[var(--highlight-border)] sng-transition cursor-pointer"
+            >
+              <Settings size={17} strokeWidth={1.75} />
+            </button>
             <button
               onClick={() => navigate('/new-bill')}
               data-testid="topbar_new_bill_btn"
-              className="h-8 px-3 rounded-[6px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[13px] font-medium inline-flex items-center gap-1.5 cursor-pointer sng-transition"
+              className="h-10 px-4 rounded-[16px] bg-[var(--primary)] hover:bg-[var(--primary-deep)] text-white text-[13.5px] font-bold inline-flex items-center gap-1.5 shadow-[0_4px_14px_rgba(21,96,224,0.25)] sng-transition sng-press cursor-pointer"
             >
-              <Plus size={15} />
+              <Plus size={16} strokeWidth={2.2} />
               <span>{t('newBill')}</span>
-              <kbd className="hidden md:inline text-[10.5px] font-mono-code opacity-80 ml-0.5">N</kbd>
             </button>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 lg:px-6 py-5 pb-20 sm:pb-6">
+        <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 lg:px-7 py-2 pb-28 sm:pb-8">
           <Outlet />
         </main>
       </div>
 
-      {/* Mobile Fixed 56px Bottom Bar (< 640px) — 4 Clear Tabs */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 h-[56px] bg-[var(--bg-surface)] border-t border-[var(--border-default)] grid grid-cols-4">
+      {/* Mobile Floating Rounded White Bottom Bar (< 640px) with Scroll-Hide/Reveal */}
+      <nav
+        className={`sm:hidden fixed bottom-3 inset-x-3 z-30 h-[62px] rounded-[22px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_8px_28px_rgba(16,24,40,0.12)] grid grid-cols-4 px-1.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileNavVisible ? 'translate-y-0' : 'translate-y-[120%]'
+        }`}
+      >
         <NavLink
           to="/"
           end
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-              isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+            `flex flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold rounded-[16px] my-1 ${
+              isActive ? 'text-[var(--primary)] bg-[var(--primary-soft)]' : 'text-[var(--text-secondary)]'
             }`
           }
         >
-          <LayoutDashboard size={18} />
+          <LayoutDashboard size={19} strokeWidth={1.85} />
           <span>Home</span>
         </NavLink>
         <NavLink
           to="/customers"
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-              isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+            `flex flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold rounded-[16px] my-1 ${
+              isActive ? 'text-[var(--primary)] bg-[var(--primary-soft)]' : 'text-[var(--text-secondary)]'
             }`
           }
         >
-          <Users size={18} />
+          <Users size={19} strokeWidth={1.85} />
           <span>Customers</span>
         </NavLink>
         <NavLink
           to={hubRoute}
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-              isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+            `flex flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold rounded-[16px] my-1 ${
+              isActive ? 'text-[var(--primary)] bg-[var(--primary-soft)]' : 'text-[var(--text-secondary)]'
             }`
           }
         >
-          <Package size={18} />
-          <span className="truncate max-w-[72px]">{hubLabel}</span>
+          <Package size={19} strokeWidth={1.85} />
+          <span className="truncate max-w-[70px]">{hubLabel}</span>
         </NavLink>
         <button
           onClick={() => setMoreOpen(true)}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer ${
-            moreOpen ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold rounded-[16px] my-1 cursor-pointer ${
+            moreOpen ? 'text-[var(--primary)] bg-[var(--primary-soft)]' : 'text-[var(--text-secondary)]'
           }`}
         >
-          <Menu size={18} />
+          <Menu size={19} strokeWidth={1.85} />
           <span>More</span>
         </button>
       </nav>
 
       {/* Mobile More Sheet */}
       {moreOpen && (
-        <div className="sm:hidden fixed inset-0 z-50 bg-black/40 flex flex-col justify-end">
+        <div className="sm:hidden fixed inset-0 z-50 bg-[#0F172A]/40 flex flex-col justify-end">
           <div className="fixed inset-0" onClick={() => setMoreOpen(false)} />
-          <div className="relative z-10 bg-[var(--bg-surface)] rounded-t-[12px] border-t border-[var(--border-default)] max-h-[80vh] overflow-y-auto p-4">
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-semibold text-[15px]">More</span>
-              <button onClick={() => setMoreOpen(false)} aria-label="Close menu" className="p-2">
+          <div className="relative z-10 bg-[var(--bg-surface)] rounded-t-[24px] border-t border-[var(--border-subtle)] max-h-[82vh] overflow-y-auto p-5">
+            <div className="flex items-center justify-between mb-4">
+              <span className="font-display font-bold text-[18px]">More</span>
+              <button
+                onClick={() => setMoreOpen(false)}
+                aria-label="Close menu"
+                className="w-9 h-9 rounded-full bg-[var(--bg-muted)] flex items-center justify-center"
+              >
                 <X size={18} />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {[
                 { label: 'Suppliers', to: '/suppliers' },
                 { label: 'Barcodes', to: '/barcodes' },
@@ -404,10 +468,10 @@ export function AppShell() {
                     setMoreOpen(false);
                     navigate(item.to);
                   }}
-                  className={`h-12 px-3 rounded-[8px] border text-left text-[13.5px] font-medium ${
+                  className={`h-12 px-4 rounded-[16px] border text-left text-[14px] font-semibold sng-transition ${
                     location.pathname === item.to
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                      ? 'border-[var(--highlight-border)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
                   }`}
                 >
                   {item.label}
@@ -424,7 +488,7 @@ export function AppShell() {
         onClose={() => setStaffSwitchOpen(false)}
         title="Switch Active Staff"
       >
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {users
             .filter((u) => u.isActive)
             .map((u) => (
@@ -434,20 +498,20 @@ export function AppShell() {
                   setActiveUserId(u.id);
                   setStaffSwitchOpen(false);
                 }}
-                className={`w-full px-3.5 py-2.5 rounded-[8px] border flex items-center justify-between text-left cursor-pointer ${
+                className={`w-full px-4 py-3 rounded-[16px] border flex items-center justify-between text-left sng-transition cursor-pointer ${
                   u.id === activeUser?.id
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                    : 'border-[var(--border-default)] hover:bg-[var(--bg-subtle)]'
+                    ? 'border-[var(--highlight-border)] bg-[var(--primary-soft)]'
+                    : 'border-[var(--border-subtle)] hover:bg-[var(--bg-muted)]'
                 }`}
               >
                 <div>
-                  <div className="text-[13.5px] font-medium text-[var(--text-primary)]">{u.name}</div>
-                  <div className="text-[11.5px] text-[var(--text-secondary)]">
+                  <div className="text-[14px] font-bold text-[var(--text-primary)]">{u.name}</div>
+                  <div className="text-[12px] text-[var(--text-secondary)]">
                     {u.role} · Max discount {u.maxDiscountPercent}%
                   </div>
                 </div>
                 {u.id === activeUser?.id && (
-                  <span className="text-[11.5px] font-medium text-[var(--accent)]">Active</span>
+                  <span className="text-[12px] font-bold text-[var(--primary)]">Active</span>
                 )}
               </button>
             ))}

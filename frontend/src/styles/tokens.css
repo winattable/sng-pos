@@ -1,48 +1,101 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #F8F9FA;
+  /* Surfaces & Canvas (SNG Android Fintech Twin) */
+  --bg-canvas: #F6F8FC;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F4F4F5;
-  --border-default: #E4E4E7;
-  --border-strong: #D4D4D8;
-  --text-primary: #09090B;
-  --text-secondary: #52525B;
-  --text-muted: #71717A;
-  --accent: #1D4ED8;
-  --accent-hover: #1E40AF;
-  --accent-soft: #EFF6FF;
-  --positive-fg: #15803D;
-  --positive-bg: #F0FDF4;
+  --bg-muted: #F2F4F8;
+  --bg-subtle: #F2F4F8;
+  --border-subtle: #E6EAF2;
+  --border-default: #E6EAF2;
+  --border-strong: #C5DBFA;
+  --card-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+
+  /* Brand Royal Blue */
+  --primary: #1560E0;
+  --primary-deep: #0E47B5;
+  --primary-soft: #E3EEFF;
+  --primary-chip-text: #1A68E8;
+  --accent: #1560E0;
+  --accent-hover: #0E47B5;
+  --accent-soft: #E3EEFF;
+
+  /* Signature Light-Blue Gradient Highlight */
+  --highlight-start: #DCEAFF;
+  --highlight-end: #EEF5FF;
+  --highlight-border: #C5DBFA;
+
+  /* Typography Ink */
+  --text-primary: #111827;
+  --text-secondary: #5F6B7A;
+  --text-muted: #7C8798;
+
+  /* Semantic Fintech Accents */
+  --growth-green: #149E4B;
+  --growth-green-soft: #DCFCE7;
+  --success: #148A42;
+  --success-soft: #DCFCE7;
+  --positive-fg: #149E4B;
+  --positive-bg: #DCFCE7;
+  --flame-accent: #F04B2D;
+  --warning: #B45309;
+  --warning-soft: #FEF3C7;
   --warning-fg: #B45309;
-  --warning-bg: #FFFBEB;
-  --danger-fg: #B91C1C;
-  --danger-bg: #FEF2F2;
-  --row-height: 44px;
+  --warning-bg: #FEF3C7;
+  --danger: #DC2626;
+  --danger-soft: #FEE2E2;
+  --danger-fg: #DC2626;
+  --danger-bg: #FEE2E2;
+
+  --row-height: 48px;
 }
 
-.dark {
-  --bg-canvas: #09090B;
-  --bg-surface: #111113;
-  --bg-subtle: #18181B;
-  --border-default: #27272A;
-  --border-strong: #3F3F46;
-  --text-primary: #FAFAFA;
-  --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
-  --accent: #3B82F6;
-  --accent-hover: #2563EB;
-  --accent-soft: #172554;
+.dark,
+[data-theme="dark"] {
+  --bg-canvas: #0F172A;
+  --bg-surface: #162033;
+  --bg-muted: #1E2B42;
+  --bg-subtle: #1E2B42;
+  --border-subtle: #2B3A54;
+  --border-default: #2B3A54;
+  --border-strong: #3B527A;
+  --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+
+  --primary: #4F8FF7;
+  --primary-deep: #0B4DB3;
+  --primary-soft: #1A335C;
+  --primary-chip-text: #93C5FD;
+  --accent: #4F8FF7;
+  --accent-hover: #3B82F6;
+  --accent-soft: #1A335C;
+
+  --highlight-start: #162B52;
+  --highlight-end: #1B3463;
+  --highlight-border: #2B4B82;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+
+  --growth-green: #4ADE80;
+  --growth-green-soft: #14532D;
+  --success: #4ADE80;
+  --success-soft: #14532D;
   --positive-fg: #4ADE80;
-  --positive-bg: #052E16;
+  --positive-bg: #14532D;
+  --flame-accent: #FF6E4E;
+  --warning: #FBBF24;
+  --warning-soft: #451A03;
   --warning-fg: #FBBF24;
   --warning-bg: #451A03;
+  --danger: #F87171;
+  --danger-soft: #7F1D1D;
   --danger-fg: #F87171;
-  --danger-bg: #450A0A;
+  --danger-bg: #7F1D1D;
 }
 
 .density-compact {
-  --row-height: 36px;
+  --row-height: 40px;
 }
 
 * {
@@ -55,11 +108,21 @@ body {
   padding: 0;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 13.5px;
-  line-height: 20px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-brand {
+  font-family: 'Archivo Black', sans-serif;
+  font-style: italic;
+  letter-spacing: -0.02em;
 }
 
 .font-mono-code {
@@ -71,13 +134,38 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp cobalt focus ring */
+/* Signature SNG Android Highlight & Pill Surfaces */
+.sng-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.sng-highlight-card {
+  background: linear-gradient(135deg, var(--highlight-start), var(--highlight-end));
+  border: 1px solid var(--highlight-border);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.sng-pill-service {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface),
+    color-mix(in srgb, var(--highlight-end) 42%, transparent)
+  );
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+}
+
+/* Crisp royal blue focus ring */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-/* Subtle custom scrollbar */
+/* Subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -87,45 +175,57 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 3px;
+  border-radius: 999px;
 }
 
-/* Flat table utility */
+/* Clean soft-fintech table */
 .sng-table {
   width: 100%;
   border-collapse: collapse;
 }
 .sng-table th {
   text-align: left;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 16px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-secondary);
-  background: var(--bg-subtle);
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-muted);
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
 .sng-table td {
   height: var(--row-height);
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--border-default);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
 }
 .sng-table tbody tr:last-child td {
   border-bottom: none;
 }
 .sng-table tbody tr.clickable:hover {
-  background: var(--bg-subtle);
+  background: color-mix(in srgb, var(--primary-soft) 45%, transparent);
   cursor: pointer;
 }
 
-/* Functional motion only: 120-180ms cubic-bezier(0.2, 0, 0, 1) */
+/* Smooth GPU-only Android-parity motion */
 .sng-transition {
-  transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1),
-    border-color 140ms cubic-bezier(0.2, 0, 0, 1),
-    color 140ms cubic-bezier(0.2, 0, 0, 1),
-    opacity 140ms cubic-bezier(0.2, 0, 0, 1);
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sng-press:active:not(:disabled) {
+  transform: scale(0.975);
+  transition-duration: 85ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sng-transition,
+  .sng-press:active:not(:disabled) {
+    transition: none !important;
+    transform: none !important;
+  }
 }
