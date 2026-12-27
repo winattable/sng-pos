@@ -788,11 +788,14 @@ export interface FashionStyle extends BaseEntity {
   mrpPaise: number;
   salePaise: number;
   costPaise: number;
+  imageUrl?: string;
 }
 
 export interface FashionVariant extends BaseEntity {
   styleId: string;
   styleName: string;
+  category?: string;
+  imageUrl?: string;
   size: string;
   colour: string;
   fit: string;
