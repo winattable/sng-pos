@@ -12,6 +12,7 @@ import { ItemsPage } from '../features/catalog/ItemsPage';
 import { InventoryPage } from '../features/inventory/InventoryPage';
 import { BarcodesPage } from '../features/barcodes/BarcodesPage';
 import { CustomersPage } from '../features/customers/CustomersPage';
+import { WhatsAppOffersPage } from '../features/customers/WhatsAppOffersPage';
 import { SuppliersPage } from '../features/suppliers/SuppliersPage';
 import { TransactionsPage } from '../features/transactions/TransactionsPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -116,6 +117,7 @@ export function AppRouter() {
             <Route path="/barcodes" element={<BarcodesPage />} />
             <Route path="/barcode-studio" element={<Navigate to="/barcodes" replace />} />
             <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/whatsapp-offers" element={<WhatsAppOffersPage />} />
             <Route path="/suppliers" element={<SuppliersPage />} />
             <Route path="/transactions/:kind" element={<TransactionsPage />} />
             <Route path="/reports" element={<ReportsPage />} />

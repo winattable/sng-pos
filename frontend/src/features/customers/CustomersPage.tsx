@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Users,
@@ -26,12 +26,14 @@ import {
   Modal,
   PageHeader,
   Panel,
+  PillServiceCard,
   SearchField,
   SegmentedTabs,
   Select,
 } from '../../components/ui';
 
 export function CustomersPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const pushToast = useUiStore((s) => s.pushToast);
 
@@ -240,6 +242,15 @@ export function CustomersPage() {
             <Plus size={15} /> Add Customer
           </Button>
         }
+      />
+
+      {/* Sleek Pill Banner for WhatsApp Bulk Offers (Customers ONLY — never Suppliers) */}
+      <PillServiceCard
+        onClick={() => navigate('/whatsapp-offers')}
+        icon={<MessageSquare size={18} strokeWidth={2} />}
+        iconBg="bg-[var(--growth-green-soft)] text-[var(--growth-green)]"
+        title="WhatsApp Bulk Offers"
+        subtitle="Send festival deals, weekend promos & new stock alerts to your customers"
       />
 
       {/* Soft Fintech KPI Cards */}

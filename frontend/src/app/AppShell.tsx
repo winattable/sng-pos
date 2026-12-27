@@ -49,6 +49,7 @@ import {
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../db/database';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
+import { getStaffVisibility } from '../domain/staffVisibility';
 import { useUiStore } from '../store/uiStore';
 import { useT } from '../i18n';
 import { CommandPalette } from './CommandPalette';
@@ -170,6 +171,7 @@ export function AppShell() {
   const openShift = useLiveQuery(() => db.shifts.where('status').equals('OPEN').first());
 
   const activeUser = users.find((u) => u.id === activeUserId) || users[0];
+  const staffVis = getStaffVisibility(activeUser?.id || 'user_owner', activeUser?.role || 'OWNER');
   const bizMeta = getBusinessTypeMeta(shop?.businessType);
 
   const toggleGroup = (key: string) => {
@@ -195,6 +197,7 @@ export function AppShell() {
       p === '/reports/stock-summary' ||
       p === '/items' ||
       p === '/customers' ||
+      p === '/whatsapp-offers' ||
       p === '/suppliers'
     ) {
       autoOpen.push('inventory');
@@ -310,28 +313,51 @@ export function AppShell() {
         ];
 
   const transactionItems: SubItem[] = [
-    { label: 'Sales', to: '/transactions/sale', icon: <FileText size={16} /> },
-    { label: 'Purchases', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
-    { label: 'Expenses', to: '/transactions/expense', icon: <Wallet size={16} /> },
-    { label: 'Sale Returns', to: '/transactions/sale-return', icon: <RotateCcw size={16} /> },
-    { label: 'Purchase Returns', to: '/transactions/purchase-return', icon: <RotateCcw size={16} /> },
-    { label: 'Quotes & Estimates', to: '/transactions/estimate', icon: <FileText size={16} /> },
+    ...(staffVis.canBill
+      ? [
+          { label: 'Sales', to: '/transactions/sale', icon: <FileText size={16} /> },
+          { label: 'Sale Returns', to: '/transactions/sale-return', icon: <RotateCcw size={16} /> },
+          { label: 'Quotes & Estimates', to: '/transactions/estimate', icon: <FileText size={16} /> },
+        ]
+      : []),
+    ...(staffVis.canViewSuppliers
+      ? [
+          { label: 'Purchases', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
+          { label: 'Purchase Returns', to: '/transactions/purchase-return', icon: <RotateCcw size={16} /> },
+        ]
+      : []),
+    ...(staffVis.canViewExpenses
+      ? [{ label: 'Expenses', to: '/transactions/expense', icon: <Wallet size={16} /> }]
+      : []),
   ];
 
   const inventoryPeopleItems: SubItem[] = [
-    { label: 'Inventory & Stock', to: '/inventory', icon: <Boxes size={16} /> },
-    { label: 'Low Stock Alerts', to: '/inventory/low-stock', icon: <AlertTriangle size={16} /> },
-    { label: 'Stock Summary Report', to: '/reports/stock-summary', icon: <BarChart3 size={16} /> },
-    { label: 'Items / Menu', to: '/items', icon: <Package size={16} /> },
-    { label: 'Customers', to: '/customers', icon: <Users size={16} /> },
-    { label: 'Suppliers', to: '/suppliers', icon: <Truck size={16} /> },
+    ...(staffVis.canViewInventory
+      ? [
+          { label: 'Inventory & Stock', to: '/inventory', icon: <Boxes size={16} /> },
+          { label: 'Low Stock Alerts', to: '/inventory/low-stock', icon: <AlertTriangle size={16} /> },
+          { label: 'Stock Summary Report', to: '/reports/stock-summary', icon: <BarChart3 size={16} /> },
+          { label: 'Items / Menu', to: '/items', icon: <Package size={16} /> },
+        ]
+      : []),
+    ...(staffVis.canViewCustomers
+      ? [
+          { label: 'Customers', to: '/customers', icon: <Users size={16} /> },
+          { label: 'WhatsApp Offers', to: '/whatsapp-offers', icon: <MessageSquare size={16} /> },
+        ]
+      : []),
+    ...(staffVis.canViewSuppliers
+      ? [{ label: 'Suppliers', to: '/suppliers', icon: <Truck size={16} /> }]
+      : []),
   ];
 
-  const paymentItems: SubItem[] = [
-    { label: 'Money Received / In', to: '/transactions/money-in', icon: <ArrowDownLeft size={16} /> },
-    { label: 'Money Paid / Out', to: '/transactions/money-out', icon: <ArrowUpRight size={16} /> },
-    { label: 'Cash Drawer & Shifts', to: '/reports/shifts', icon: <Clock size={16} /> },
-  ];
+  const paymentItems: SubItem[] = staffVis.canViewExpenses
+    ? [
+        { label: 'Money Received / In', to: '/transactions/money-in', icon: <ArrowDownLeft size={16} /> },
+        { label: 'Money Paid / Out', to: '/transactions/money-out', icon: <ArrowUpRight size={16} /> },
+        { label: 'Cash Drawer & Shifts', to: '/reports/shifts', icon: <Clock size={16} /> },
+      ]
+    : [];
 
   const moreToolItems: SubItem[] = [
     { label: 'Staff & PINs', to: '/staff', icon: <ShieldCheck size={16} /> },
@@ -419,10 +445,12 @@ export function AppShell() {
             <LayoutDashboard size={18} strokeWidth={1.75} className="shrink-0" />
             <span className="hidden lg:inline truncate">{t('dashboard')}</span>
           </NavLink>
-          <NavLink to="/new-bill" className={navLinkClass} title={`${t('newBill')} (N)`}>
-            <Receipt size={18} strokeWidth={1.75} className="shrink-0" />
-            <span className="hidden lg:inline truncate">{t('newBill')}</span>
-          </NavLink>
+          {staffVis.canBill && (
+            <NavLink to="/new-bill" className={navLinkClass} title={`${t('newBill')} (N)`}>
+              <Receipt size={18} strokeWidth={1.75} className="shrink-0" />
+              <span className="hidden lg:inline truncate">{t('newBill')}</span>
+            </NavLink>
+          )}
 
           <div className="border-t border-[var(--border-subtle)] my-2" />
 
@@ -438,79 +466,96 @@ export function AppShell() {
           />
 
           {/* 4. Transactions Dropdown */}
-          <SidebarAccordion
-            id="transactions"
-            label="Transactions"
-            icon={<FileText size={18} strokeWidth={1.75} />}
-            open={Boolean(openGroups.transactions)}
-            onToggle={() => toggleGroup('transactions')}
-            items={transactionItems}
-            currentPath={location.pathname}
-          />
+          {transactionItems.length > 0 && (
+            <SidebarAccordion
+              id="transactions"
+              label="Transactions"
+              icon={<FileText size={18} strokeWidth={1.75} />}
+              open={Boolean(openGroups.transactions)}
+              onToggle={() => toggleGroup('transactions')}
+              items={transactionItems}
+              currentPath={location.pathname}
+            />
+          )}
 
           {/* 5. Payments & Shifts Dropdown */}
-          <SidebarAccordion
-            id="payments"
-            label="Payments & Shifts"
-            icon={<Wallet size={18} strokeWidth={1.75} />}
-            open={Boolean(openGroups.payments)}
-            onToggle={() => toggleGroup('payments')}
-            items={paymentItems}
-            currentPath={location.pathname}
-          />
+          {paymentItems.length > 0 && (
+            <SidebarAccordion
+              id="payments"
+              label="Payments & Shifts"
+              icon={<Wallet size={18} strokeWidth={1.75} />}
+              open={Boolean(openGroups.payments)}
+              onToggle={() => toggleGroup('payments')}
+              items={paymentItems}
+              currentPath={location.pathname}
+            />
+          )}
 
           <div className="border-t border-[var(--border-subtle)] my-2" />
 
-          {/* 6. Inventory, Customers & Suppliers Dropdown (Customers & Suppliers STRICTLY separate) */}
-          <SidebarAccordion
-            id="inventory"
-            label="Inventory, Customers & Suppliers"
-            icon={<Boxes size={18} strokeWidth={1.75} />}
-            open={Boolean(openGroups.inventory)}
-            onToggle={() => toggleGroup('inventory')}
-            items={inventoryPeopleItems}
-            currentPath={location.pathname}
-          />
-          <NavLink to="/barcodes" className={navLinkClass} title={`${t('barcodes')} (B)`}>
-            <Barcode size={18} strokeWidth={1.75} className="shrink-0" />
-            <span className="hidden lg:inline truncate">{t('barcodes')}</span>
-          </NavLink>
+          {/* 6. Inventory, Customers & Suppliers Dropdown */}
+          {inventoryPeopleItems.length > 0 && (
+            <SidebarAccordion
+              id="inventory"
+              label="Inventory, Customers & Suppliers"
+              icon={<Boxes size={18} strokeWidth={1.75} />}
+              open={Boolean(openGroups.inventory)}
+              onToggle={() => toggleGroup('inventory')}
+              items={inventoryPeopleItems}
+              currentPath={location.pathname}
+            />
+          )}
+          {staffVis.canViewBarcodes && (
+            <NavLink to="/barcodes" className={navLinkClass} title={`${t('barcodes')} (B)`}>
+              <Barcode size={18} strokeWidth={1.75} className="shrink-0" />
+              <span className="hidden lg:inline truncate">{t('barcodes')}</span>
+            </NavLink>
+          )}
 
-          <div className="border-t border-[var(--border-subtle)] my-2" />
+          {(staffVis.canViewReports || staffVis.canManageSettings) && (
+            <div className="border-t border-[var(--border-subtle)] my-2" />
+          )}
 
           {/* 7. Reports & 8. Printers */}
-          <NavLink to="/reports" className={navLinkClass} title={t('reports')}>
-            <BarChart3 size={18} strokeWidth={1.75} className="shrink-0" />
-            <span className="hidden lg:inline truncate">{t('reports')}</span>
-          </NavLink>
-          <NavLink to="/printers" className={navLinkClass} title="Printers & Receipts">
-            <Printer size={18} strokeWidth={1.75} className="shrink-0" />
-            <span className="hidden lg:inline truncate">Printers & Receipts</span>
-          </NavLink>
+          {staffVis.canViewReports && (
+            <NavLink to="/reports" className={navLinkClass} title={t('reports')}>
+              <BarChart3 size={18} strokeWidth={1.75} className="shrink-0" />
+              <span className="hidden lg:inline truncate">{t('reports')}</span>
+            </NavLink>
+          )}
+          {staffVis.canManageSettings && (
+            <NavLink to="/printers" className={navLinkClass} title="Printers & Receipts">
+              <Printer size={18} strokeWidth={1.75} className="shrink-0" />
+              <span className="hidden lg:inline truncate">Printers & Receipts</span>
+            </NavLink>
+          )}
 
-          <div className="border-t border-[var(--border-subtle)] my-2" />
+          {staffVis.canManageSettings && (
+            <>
+              <div className="border-t border-[var(--border-subtle)] my-2" />
+              {/* 9. More Tools Dropdown */}
+              <SidebarAccordion
+                id="tools"
+                label="More Tools"
+                icon={<Sparkles size={18} strokeWidth={1.75} />}
+                open={Boolean(openGroups.tools)}
+                onToggle={() => toggleGroup('tools')}
+                items={moreToolItems}
+                currentPath={location.pathname}
+              />
 
-          {/* 9. More Tools Dropdown */}
-          <SidebarAccordion
-            id="tools"
-            label="More Tools"
-            icon={<Sparkles size={18} strokeWidth={1.75} />}
-            open={Boolean(openGroups.tools)}
-            onToggle={() => toggleGroup('tools')}
-            items={moreToolItems}
-            currentPath={location.pathname}
-          />
-
-          {/* 10. Settings Dropdown (ALL Extra Settings Directly Accessible!) */}
-          <SidebarAccordion
-            id="settings"
-            label="Settings"
-            icon={<Settings size={18} strokeWidth={1.75} />}
-            open={Boolean(openGroups.settings)}
-            onToggle={() => toggleGroup('settings')}
-            items={settingsItems}
-            currentPath={location.pathname}
-          />
+              {/* 10. Settings Dropdown */}
+              <SidebarAccordion
+                id="settings"
+                label="Settings"
+                icon={<Settings size={18} strokeWidth={1.75} />}
+                open={Boolean(openGroups.settings)}
+                onToggle={() => toggleGroup('settings')}
+                items={settingsItems}
+                currentPath={location.pathname}
+              />
+            </>
+          )}
 
           {/* 11. Help & Feedback Dropdown */}
           <SidebarAccordion

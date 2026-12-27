@@ -394,7 +394,7 @@ export function BarcodesPage() {
         }
       />
 
-      {/* SearchField & Purpose FilterPills */}
+      {/* SearchField & Purpose FilterPills (hidden until >3 saved barcodes or active filter) */}
       <div className="space-y-3">
         <SearchField
           data-page-search="true"
@@ -404,20 +404,22 @@ export function BarcodesPage() {
           className="max-w-md"
         />
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <FilterPill active={purposeFilter === 'ALL'} onClick={() => setPurposeFilter('ALL')}>
-            All ({savedBarcodes.length})
-          </FilterPill>
-          {BARCODE_PURPOSES.map((p) => (
-            <FilterPill
-              key={p.code}
-              active={purposeFilter === p.code}
-              onClick={() => setPurposeFilter(p.code)}
-            >
-              {p.shortLabel}
+        {(savedBarcodes.length > 3 || purposeFilter !== 'ALL') && (
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <FilterPill active={purposeFilter === 'ALL'} onClick={() => setPurposeFilter('ALL')}>
+              All ({savedBarcodes.length})
             </FilterPill>
-          ))}
-        </div>
+            {BARCODE_PURPOSES.map((p) => (
+              <FilterPill
+                key={p.code}
+                active={purposeFilter === p.code}
+                onClick={() => setPurposeFilter(p.code)}
+              >
+                {p.shortLabel}
+              </FilterPill>
+            ))}
+          </div>
+        )}
       </div>
 
       <Panel className="overflow-hidden">
@@ -588,33 +590,10 @@ export function BarcodesPage() {
             </div>
           </div>
 
-          {/* 1. What is it for? */}
-          <div>
-            <div className="text-[12px] font-medium text-[var(--text-secondary)] mb-1.5">
-              1. What is this barcode for?
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {BARCODE_PURPOSES.map((p) => (
-                <button
-                  key={p.code}
-                  type="button"
-                  onClick={() => applyPurposeDefaults(p.code, true)}
-                  className={`px-2.5 h-7 rounded-full text-[11.5px] font-medium border cursor-pointer sng-transition ${
-                    purpose === p.code
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'border-[var(--border-default)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  {p.label.split(' / ')[0]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 2. Pick from existing items (optional) */}
+          {/* Pick from existing items (optional) */}
           {items.length > 0 && (
             <Select
-              label="2. Pick an existing item (optional)"
+              label="Pick an existing item (optional)"
               value={linkedItemId}
               onChange={(e) => handlePickExistingItem(e.target.value)}
             >
@@ -627,7 +606,7 @@ export function BarcodesPage() {
             </Select>
           )}
 
-          {/* 3. Essentials ONLY */}
+          {/* ONLY 3 VISIBLE ESSENTIAL FIELDS */}
           <Input
             label="Name *"
             placeholder="e.g. Cotton Shirt · Size L"
@@ -659,24 +638,53 @@ export function BarcodesPage() {
           </div>
 
           <Input
-            label="Price (₹) — optional"
+            label="Price (₹) — Optional"
             placeholder="0.00"
             value={priceStr}
             onChange={(e) => setPriceStr(e.target.value)}
           />
 
-          {/* 4. More options (COLLAPSED BY DEFAULT) */}
-          <div className="border border-[var(--border-default)] rounded-[8px]">
+          {/* EVERYTHING ELSE TUCKED INSIDE ONE COLLAPSED MORE OPTIONS ACCORDION */}
+          <div className="border border-[var(--border-subtle)] rounded-[16px] overflow-hidden">
             <button
               type="button"
               onClick={() => setMoreOpen((v) => !v)}
-              className="w-full px-3.5 py-2.5 flex items-center justify-between text-[13px] font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--bg-muted)] cursor-pointer"
             >
-              <span>More options (Format, Paper size, MRP, Toggles)</span>
-              {moreOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+              <div>
+                <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                  More options
+                </div>
+                <div className="text-[12px] text-[var(--text-secondary)]">
+                  {currentPreset.shortLabel} · {symbology.replace('_', ' ')} ·{' '}
+                  {PAPER_LAYOUTS.find((l) => l.code === paperLayout)?.label.split(' ')[0]}
+                </div>
+              </div>
+              {moreOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
             </button>
             {moreOpen && (
-              <div className="px-3.5 pb-3.5 pt-2 border-t border-[var(--border-default)] space-y-3">
+              <div className="px-4 pb-4 pt-3 border-t border-[var(--border-subtle)] space-y-3">
+                <div>
+                  <div className="text-[12px] font-semibold text-[var(--text-secondary)] mb-1.5">
+                    What is it for?
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {BARCODE_PURPOSES.map((p) => (
+                      <button
+                        key={p.code}
+                        type="button"
+                        onClick={() => applyPurposeDefaults(p.code, true)}
+                        className={`px-2.5 h-7 rounded-full text-[11.5px] font-semibold border cursor-pointer sng-transition ${
+                          purpose === p.code
+                            ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                            : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {p.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <Select
                     label="Format / Symbology"
