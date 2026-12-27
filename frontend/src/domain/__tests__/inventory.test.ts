@@ -249,7 +249,9 @@ describe('SNG POS Inventory & Auto Stock Deduction', () => {
     expect(second.item.stockQuantity).toBe(150);
     expect((await db.items.toArray()).filter((i) => i.barcode === 'PRD-BLUE-100')).toHaveLength(1);
 
-    const moves = await db.stock_movements.where('itemId').equals(first.item.id).toArray();
+    const moves = (await db.stock_movements.where('itemId').equals(first.item.id).toArray()).sort(
+      (a, b) => a.balanceAfter - b.balanceAfter
+    );
     expect(moves).toHaveLength(2);
     expect(moves[0].movementType).toBe('BARCODE_PRINT');
     expect(moves[0].quantityDelta).toBe(100);

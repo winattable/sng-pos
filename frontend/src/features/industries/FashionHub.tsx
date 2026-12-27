@@ -18,6 +18,8 @@ import {
   Tag,
   Sparkles,
   User as UserIcon,
+  Scissors,
+  Trash2,
 } from 'lucide-react';
 import { db, baseMeta, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill } from '../../db/repositories';
@@ -129,6 +131,15 @@ export function FashionHub() {
   const [priceStr, setPriceStr] = useState('999');
   const [stockStr, setStockStr] = useState('12');
   const [imageFile, setImageFile] = useState('shirt-plaid.jpg');
+
+  // Alteration Job Modal
+  const [altOpen, setAltOpen] = useState(false);
+  const [altCustName, setAltCustName] = useState('');
+  const [altCustPhone, setAltCustPhone] = useState('');
+  const [altGarment, setAltGarment] = useState('');
+  const [altNotes, setAltNotes] = useState('');
+  const [altChargeStr, setAltChargeStr] = useState('150');
+  const [altDueDays, setAltDueDays] = useState('2');
 
   // Seed clean starter apparel catalog once if Fashion Retail has 0 variants
   useEffect(() => {
@@ -249,11 +260,13 @@ export function FashionHub() {
               (c.variant.barcode && it.barcode.trim() === c.variant.barcode.trim()) ||
               it.name.trim().toLowerCase() === c.variant.styleName.trim().toLowerCase()
           );
+          const hsnCode =
+            c.variant.category === 'Shoes' || c.variant.category === 'Sandal' ? '6404' : '6205';
           return {
             itemId: matchedItem?.id,
             itemName: `${c.variant.styleName} (${c.variant.size})`,
             sku: c.variant.sku,
-            hsnCode: '6205',
+            hsnCode,
             quantity: c.quantity,
             unit: 'pcs',
             unitPricePaise: c.variant.salePaise,
@@ -299,41 +312,130 @@ export function FashionHub() {
 
   const addVariant = async () => {
     if (!styleName.trim()) return;
+    const salePaise = parseRupeesToPaise(priceStr);
+    const stockQty = Math.max(0, Number(stockStr) || 0);
+    const hsnCode = category === 'Shoes' || category === 'Sandal' ? '6404' : '6205';
+    const gstRateBps = salePaise <= 100000 ? 500 : 1200;
+    const barcode = `VAR-${Date.now().toString().slice(-6)}`;
+    const styleCode = `FSH-${Date.now().toString().slice(-4)}`;
+    const sku = `${styleCode}-${size.replace(/\s+/g, '')}`;
+
     const style = {
       ...baseMeta(),
-      styleCode: `FSH-${Date.now().toString().slice(-4)}`,
+      styleCode,
       name: styleName.trim(),
-      brand: '',
+      brand: 'SNG Studio',
       category,
-      fabric: 'Cotton',
-      hsnCode: '6205',
-      mrpPaise: parseRupeesToPaise(priceStr),
-      salePaise: parseRupeesToPaise(priceStr),
+      fabric: 'Cotton Blend',
+      hsnCode,
+      mrpPaise: salePaise,
+      salePaise,
       costPaise: 0,
       imageUrl: imageFile,
     };
-    await db.transaction('rw', [db.fashion_styles, db.fashion_variants], async () => {
-      await db.fashion_styles.add(style);
-      await db.fashion_variants.add({
-        ...baseMeta(),
-        styleId: style.id,
-        styleName: style.name,
-        category,
-        imageUrl: imageFile,
-        size,
-        colour,
-        fit,
-        sku: `${style.styleCode}-${size}`,
-        barcode: `VAR-${Date.now().toString().slice(-6)}`,
-        mrpPaise: style.mrpPaise,
-        salePaise: style.salePaise,
-        stockQty: Number(stockStr) || 0,
-        reorderLevel: 3,
-      });
-    });
+
+    await db.transaction(
+      'rw',
+      [db.fashion_styles, db.fashion_variants, db.items, db.categories, db.stock_movements],
+      async () => {
+        await db.fashion_styles.add(style);
+        await db.fashion_variants.add({
+          ...baseMeta(),
+          styleId: style.id,
+          styleName: style.name,
+          category,
+          imageUrl: imageFile,
+          size,
+          colour,
+          fit,
+          sku,
+          barcode,
+          mrpPaise: salePaise,
+          salePaise,
+          stockQty,
+          reorderLevel: 3,
+        });
+
+        // Also sync to core db.items so /items, /inventory, /new-bill & /barcodes stay 100% consistent
+        const allCats = await db.categories.toArray();
+        let cat = allCats.find((c) => c.name.toLowerCase().includes(category.toLowerCase())) || allCats[0];
+        if (!cat) {
+          cat = { ...baseMeta(), name: category, sortOrder: 1, isActive: true };
+          await db.categories.add(cat);
+        }
+        const newItem = {
+          ...baseMeta(),
+          name: `${style.name} (${size})`,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          salePricePaise: salePaise,
+          mrpPaise: salePaise,
+          costPricePaise: 0,
+          priceIncludesGst: true,
+          gstRateBps,
+          hsnCode,
+          sku,
+          barcode,
+          unit: 'pcs',
+          stockQuantity: stockQty,
+          lowStockAlert: 3,
+          dietaryType: 'NONE' as const,
+          isFavourite: false,
+          isAvailable: true,
+          photoDataUrl: imgSrc(imageFile),
+        };
+        await db.items.add(newItem);
+        if (stockQty > 0) {
+          await db.stock_movements.add({
+            ...baseMeta(),
+            itemId: newItem.id,
+            itemName: newItem.name,
+            movementType: 'ADJUST_ADD',
+            quantityDelta: stockQty,
+            balanceAfter: stockQty,
+            reason: 'Opening stock (Fashion Style added)',
+          });
+        }
+      }
+    );
     setStyleName('');
     setAddOpen(false);
-    pushToast({ message: 'Fashion style & variant added.' });
+    pushToast({ message: `Added "${style.name}" to Fashion POS & Inventory.` });
+  };
+
+  const deleteVariant = async (v: FashionVariant) => {
+    await db.transaction('rw', [db.fashion_variants, db.items], async () => {
+      await db.fashion_variants.delete(v.id);
+      if (v.barcode) {
+        const matched = await db.items.filter((i) => i.barcode === v.barcode).first();
+        if (matched) await db.items.delete(matched.id);
+      }
+    });
+    pushToast({ message: `Removed "${v.styleName}"` });
+  };
+
+  const addAlterationJob = async () => {
+    if (!altCustName.trim() || !altGarment.trim()) {
+      pushToast({ message: 'Enter customer name and garment details.', tone: 'warning' });
+      return;
+    }
+    const days = Math.max(0, Number(altDueDays) || 2);
+    await db.fashion_alteration_jobs.add({
+      ...baseMeta(),
+      customerName: altCustName.trim(),
+      customerPhone: altCustPhone.trim(),
+      garmentDesc: altGarment.trim(),
+      notes: altNotes.trim() || 'Standard alteration',
+      chargePaise: parseRupeesToPaise(altChargeStr),
+      dueDateMillis: nowMs() + days * 86400000,
+      status: 'PENDING',
+    });
+    setAltCustName('');
+    setAltCustPhone('');
+    setAltGarment('');
+    setAltNotes('');
+    setAltOpen(false);
+    pushToast({ message: 'Alteration job created.' });
   };
 
   return (
@@ -373,7 +475,21 @@ export function FashionHub() {
               data-page-search="true"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Product (Shirt, T-Shirt, Jeans, Shoes, Jacket, SKU, Barcode)…"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && search.trim()) {
+                  const q = search.trim().toLowerCase();
+                  const exact = variants.find(
+                    (v) => v.barcode.toLowerCase() === q || v.sku.toLowerCase() === q
+                  );
+                  if (exact) {
+                    e.preventDefault();
+                    addToCart(exact);
+                    setSearch('');
+                    pushToast({ message: `Added ${exact.styleName} (${exact.size})` });
+                  }
+                }
+              }}
+              placeholder="Scan barcode or search Shirt, T-Shirt, Jeans, Shoes, Jacket…"
             />
 
             {/* Visual Category Tile Strip */}
@@ -436,10 +552,15 @@ export function FashionHub() {
                           {v.styleName}
                         </div>
                         <div className="mt-1 flex items-center justify-between gap-1">
-                          <span className="font-display text-[16px] font-bold tabular-nums text-[var(--text-primary)]">
+                          <span className="font-display text-[15.5px] font-bold tabular-nums text-[var(--text-primary)]">
                             {formatInr(v.salePaise)}
                           </span>
-                          <Badge tone="accent">{v.size}</Badge>
+                          <div className="flex items-center gap-1">
+                            <span className="text-[11px] font-mono-code font-semibold text-[var(--text-secondary)]">
+                              {v.stockQty}
+                            </span>
+                            <Badge tone="accent">{v.size}</Badge>
+                          </div>
                         </div>
                       </div>
                     </button>
@@ -504,11 +625,11 @@ export function FashionHub() {
                       className="w-11 h-11 rounded-[10px] object-cover border border-[var(--border-subtle)] shrink-0 bg-[#F8FAFC]"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13.5px] font-bold text-[var(--text-primary)] truncate">
+                      <div className="text-[13px] font-bold text-[var(--text-primary)] leading-snug line-clamp-2">
                         {variant.styleName}
                       </div>
-                      <div className="text-[12px] text-[var(--text-secondary)]">
-                        {variant.size} · {variant.colour}
+                      <div className="text-[11.5px] text-[var(--text-secondary)]">
+                        {variant.size} · {formatInr(variant.salePaise)}
                       </div>
                     </div>
 
@@ -608,23 +729,23 @@ export function FashionHub() {
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <Button
                   variant="secondary"
-                  size="lg"
-                  disabled={!lastBillId && cart.length === 0}
+                  size="md"
+                  disabled={cart.length === 0 && !lastBillId}
                   onClick={() => {
-                    if (lastBillId) setReceiptBillId(lastBillId);
-                    else handlePayNow();
+                    if (cart.length > 0) handlePayNow();
+                    else if (lastBillId) setReceiptBillId(lastBillId);
                   }}
                 >
-                  <Printer size={17} /> Print Bill
+                  <Printer size={16} /> {cart.length === 0 && lastBillId ? 'Last Receipt' : 'Print Bill'}
                 </Button>
                 <Button
                   variant="primary"
-                  size="lg"
+                  size="md"
                   disabled={cart.length === 0 || paying}
                   onClick={handlePayNow}
                   data-testid="fashion_pay_now_btn"
                 >
-                  <CheckCircle2 size={17} /> {paying ? 'Saving…' : 'Pay Now'}
+                  <CheckCircle2 size={16} /> {paying ? 'Saving…' : 'Pay Now'}
                 </Button>
               </div>
             </div>
@@ -645,6 +766,7 @@ export function FashionHub() {
                   <th>Barcode</th>
                   <th className="text-right">Price</th>
                   <th className="text-right">Stock</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -673,6 +795,16 @@ export function FashionHub() {
                         {v.stockQty}
                       </Badge>
                     </td>
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        aria-label={`Delete ${v.styleName}`}
+                        onClick={() => deleteVariant(v)}
+                        className="p-1.5 rounded hover:bg-[var(--danger-soft)] text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -682,19 +814,194 @@ export function FashionHub() {
       )}
 
       {tab === 'TAX' && (
-        <Panel className="p-5 space-y-2 text-[14px]">
-          <div className="font-display font-bold text-[16px]">Indian Garment GST Threshold Slabs</div>
-          <p className="text-[var(--text-secondary)]">
-            Automatically applied on every Fashion Retail bill: <strong>5% GST</strong> for garments priced up to ₹1,000 per piece, and <strong>12% GST</strong> for garments priced above ₹1,000.
-          </p>
+        <Panel className="overflow-hidden">
+          <div className="px-5 py-4 border-b border-[var(--border-subtle)]">
+            <div className="font-display font-bold text-[16px]">Indian Garment GST Threshold Slabs</div>
+            <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
+              Applied automatically on every Fashion Retail bill based on per-piece sale value.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="sng-table">
+              <thead>
+                <tr>
+                  <th>Price Slab (Per Piece)</th>
+                  <th>Applicable GST</th>
+                  <th>Split (Intra-State)</th>
+                  <th>Common HSN</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="font-semibold">Up to ₹1,000</td>
+                  <td><Badge tone="positive">5% GST</Badge></td>
+                  <td className="tabular-nums text-[var(--text-secondary)]">CGST 2.5% + SGST 2.5%</td>
+                  <td className="font-mono-code text-[12px]">6105 / 6205 / 6404</td>
+                </tr>
+                <tr>
+                  <td className="font-semibold">Above ₹1,000</td>
+                  <td><Badge tone="accent">12% GST</Badge></td>
+                  <td className="tabular-nums text-[var(--text-secondary)]">CGST 6% + SGST 6%</td>
+                  <td className="font-mono-code text-[12px]">6203 / 6204 / 6404</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </Panel>
       )}
 
       {tab === 'ALTERATIONS' && (
-        <Panel className="p-5 text-[14px] text-[var(--text-secondary)]">
-          No pending tailoring or alteration jobs.
+        <Panel className="overflow-hidden">
+          <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
+            <div>
+              <div className="font-display font-bold text-[16px]">Tailoring & Alteration Jobs</div>
+              <p className="text-[13px] text-[var(--text-secondary)]">
+                Track trouser hemming, sleeve adjustments, and custom fitting handovers.
+              </p>
+            </div>
+            <Button variant="primary" size="sm" onClick={() => setAltOpen(true)} data-testid="new_alteration_btn">
+              <Scissors size={14} /> New Alteration
+            </Button>
+          </div>
+          {alterations.length === 0 ? (
+            <div className="p-8 text-center text-[13.5px] text-[var(--text-secondary)]">
+              No pending tailoring or alteration jobs. Click "New Alteration" to log one.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="sng-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Garment & Notes</th>
+                    <th className="text-right">Charge</th>
+                    <th>Status</th>
+                    <th className="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {alterations.map((job) => (
+                    <tr key={job.id}>
+                      <td className="font-semibold">
+                        <div>{job.customerName}</div>
+                        {job.customerPhone && (
+                          <div className="text-[11.5px] text-[var(--text-secondary)] tabular-nums">
+                            {job.customerPhone}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <div className="font-medium">{job.garmentDesc}</div>
+                        <div className="text-[12px] text-[var(--text-secondary)]">{job.notes}</div>
+                      </td>
+                      <td className="text-right font-display font-bold tabular-nums">
+                        {formatInr(job.chargePaise)}
+                      </td>
+                      <td>
+                        <Badge
+                          tone={
+                            job.status === 'DELIVERED'
+                              ? 'positive'
+                              : job.status === 'READY'
+                              ? 'accent'
+                              : 'warning'
+                          }
+                        >
+                          {job.status}
+                        </Badge>
+                      </td>
+                      <td className="text-right">
+                        {job.status === 'PENDING' && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() =>
+                              db.fashion_alteration_jobs.update(job.id, { status: 'READY', updatedAt: nowMs() })
+                            }
+                          >
+                            Mark Ready
+                          </Button>
+                        )}
+                        {job.status === 'READY' && (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() =>
+                              db.fashion_alteration_jobs.update(job.id, { status: 'DELIVERED', updatedAt: nowMs() })
+                            }
+                          >
+                            Mark Delivered
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </Panel>
       )}
+
+      {/* New Alteration Job Modal */}
+      <Modal
+        open={altOpen}
+        onClose={() => setAltOpen(false)}
+        title="New Alteration Job"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setAltOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={addAlterationJob}>
+              Save Alteration
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Customer Name *"
+              placeholder="e.g. Aarav Kulkarni"
+              value={altCustName}
+              onChange={(e) => setAltCustName(e.target.value)}
+              autoFocus
+            />
+            <Input
+              label="Phone"
+              placeholder="9820..."
+              value={altCustPhone}
+              onChange={(e) => setAltCustPhone(e.target.value)}
+            />
+          </div>
+          <Input
+            label="Garment / Style *"
+            placeholder="e.g. Slim Fit Blue Jeans (32)"
+            value={altGarment}
+            onChange={(e) => setAltGarment(e.target.value)}
+          />
+          <Input
+            label="Alteration Instructions"
+            placeholder="e.g. Hem length -1.5 inches"
+            value={altNotes}
+            onChange={(e) => setAltNotes(e.target.value)}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Tailoring Charge (₹)"
+              value={altChargeStr}
+              onChange={(e) => setAltChargeStr(e.target.value)}
+            />
+            <Input
+              label="Ready in (Days)"
+              type="number"
+              value={altDueDays}
+              onChange={(e) => setAltDueDays(e.target.value)}
+            />
+          </div>
+        </div>
+      </Modal>
 
       {/* Add Fashion Style Variant Modal */}
       <Modal

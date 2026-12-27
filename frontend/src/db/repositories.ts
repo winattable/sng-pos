@@ -576,7 +576,7 @@ function inferFashionMeta(name: string): { category: string; imageUrl: string } 
   return { category: 'Shirt', imageUrl: 'shirt-plaid.jpg' };
 }
 
-async function syncItemToFashionVariantIfNeeded(item: T.Item): Promise<void> {
+export async function syncItemToFashionVariantIfNeeded(item: T.Item): Promise<void> {
   const shop = await db.shops.get(DEFAULT_SHOP_ID);
   if (shop?.businessType !== 'FASHION_RETAIL') return;
 
@@ -1141,10 +1141,22 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
     'rw',
     [
       db.shops,
+      db.devices,
       db.categories,
       db.items,
       db.customers,
       db.saved_barcodes,
+      db.bills,
+      db.bill_lines,
+      db.payments,
+      db.stock_movements,
+      db.returns,
+      db.estimates,
+      db.purchases,
+      db.purchase_lines,
+      db.fashion_styles,
+      db.fashion_variants,
+      db.fashion_alteration_jobs,
       db.dining_areas,
       db.dining_tables,
       db.gs_batches,
@@ -1170,10 +1182,27 @@ export async function loadDemoSample(businessType?: BusinessTypeCode): Promise<v
         updatedAt: ts,
       });
 
-      // Replace previous demo catalog cleanly so General Store items never leak into other businesses
-      await db.categories.clear();
-      await db.items.clear();
-      await db.saved_barcodes.clear();
+      // Clear cross-business transactional & industry tables so switching demo businesses is 100% isolated
+      await Promise.all([
+        db.categories.clear(),
+        db.items.clear(),
+        db.saved_barcodes.clear(),
+        db.bills.clear(),
+        db.bill_lines.clear(),
+        db.payments.clear(),
+        db.stock_movements.clear(),
+        db.returns.clear(),
+        db.estimates.clear(),
+        db.purchases.clear(),
+        db.purchase_lines.clear(),
+        db.fashion_styles.clear(),
+        db.fashion_variants.clear(),
+        db.fashion_alteration_jobs.clear(),
+      ]);
+      const allDevices = await db.devices.toArray();
+      for (const dev of allDevices) {
+        await db.devices.update(dev.id, { lastBillSequence: 0, updatedAt: ts });
+      }
 
       const catRecords = pack.categories.map((catName, idx) => ({
         ...baseMeta(),

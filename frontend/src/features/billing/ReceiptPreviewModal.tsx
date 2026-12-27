@@ -27,7 +27,7 @@ export function ReceiptPreviewModal({
   }, [shop?.receiptPaperSize]);
 
   useEffect(() => {
-    if (!shop?.upiId || !bill || !shop.receiptShowUpiQr) {
+    if (!shop?.upiId || !bill || !shop.receiptShowUpiQr || duplicate || bill.status === 'PAID' || bill.status === 'VOID') {
       setUpiQrSvg('');
       return;
     }
@@ -173,8 +173,10 @@ export function ReceiptPreviewModal({
 
         <div className="space-y-0.5 text-[11.5px] mt-2">
           <div className="flex justify-between">
-            <span>Subtotal</span>
-            <span className="tabular-nums">{formatInr(bill.subtotalPaise)}</span>
+            <span>{bill.taxPaise > 0 ? 'Taxable Value' : 'Subtotal'}</span>
+            <span className="tabular-nums">
+              {formatInr(Math.max(0, bill.grandTotalPaise - bill.taxPaise - bill.roundOffPaise + bill.discountPaise))}
+            </span>
           </div>
           {bill.discountPaise > 0 && (
             <div className="flex justify-between">

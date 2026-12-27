@@ -374,6 +374,18 @@ export function getIndustryConfigFields(code: BusinessTypeCode): IndustryConfigF
     defaultValue: t.defaultOn,
   }));
   const extras: Partial<Record<BusinessTypeCode, IndustryConfigField[]>> = {
+    RESTAURANT: [
+      { key: 'enableKotAutoPrint', label: 'Auto-Print KOT on Send', type: 'boolean', defaultValue: true },
+      { key: 'enableTableMerge', label: 'Allow Table Move & Merge', type: 'boolean', defaultValue: true },
+      { key: 'defaultServiceChargePercent', label: 'Default Service Charge %', type: 'number', defaultValue: 0, min: 0, max: 20 },
+    ],
+    FASHION_RETAIL: [
+      { key: 'defaultSizeSystem', label: 'Default Garment Size System', type: 'select', defaultValue: 'S-XXL', options: ['S-XXL', 'UK', 'US', 'EU'] },
+      { key: 'autoGarmentGstSlabs', label: 'Auto-Apply Garment GST Slabs (5% ≤ ₹1,000 / 12% > ₹1,000)', type: 'boolean', defaultValue: true },
+      { key: 'showProductPhotosOnCounter', label: 'Show Garment Photos on Counter POS', type: 'boolean', defaultValue: true },
+      { key: 'enableAlterations', label: 'Enable Tailoring & Alteration Jobs', type: 'boolean', defaultValue: true },
+      { key: 'exchangeWindowDays', label: 'Exchange / Return Window (days)', type: 'number', defaultValue: 7, min: 0, max: 90 },
+    ],
     GENERAL_STORE: [
       { key: 'lowStockThreshold', label: 'Low Stock Threshold', type: 'number', defaultValue: 5, min: 0, max: 1000 },
       { key: 'expiryAlertDays', label: 'Expiry Alert Days', type: 'number', defaultValue: 30, min: 1, max: 365 },

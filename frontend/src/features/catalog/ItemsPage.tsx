@@ -13,7 +13,9 @@ import {
   ChevronRight,
   RefreshCw,
 } from 'lucide-react';
-import { db, baseMeta } from '../../db/database';
+import { db, baseMeta, DEFAULT_SHOP_ID } from '../../db/database';
+import { syncItemToFashionVariantIfNeeded } from '../../db/repositories';
+import { getBusinessTypeMeta } from '../../domain/businessTypes';
 import type { DietaryType, Item } from '../../db/types';
 import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
 import { generateCodeForPurpose } from '../../domain/barcode';
@@ -41,6 +43,8 @@ export function ItemsPage() {
   const [searchParams] = useSearchParams();
   const pushToast = useUiStore((s) => s.pushToast);
 
+  const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
+  const bizMeta = getBusinessTypeMeta(shop?.businessType);
   const items = useLiveQuery(() => db.items.orderBy('name').toArray()) || [];
   const categories = useLiveQuery(() => db.categories.orderBy('sortOrder').toArray()) || [];
 
@@ -192,13 +196,17 @@ export function ItemsPage() {
       updatedAt: ts,
     };
 
+    let savedItem: Item;
     if (editingItem) {
       await db.items.update(editingItem.id, payload);
+      savedItem = { ...editingItem, ...payload };
       pushToast({ message: `Updated ${payload.name}` });
     } else {
-      await db.items.add({ ...baseMeta(), ...payload });
+      savedItem = { ...baseMeta(), ...payload };
+      await db.items.add(savedItem);
       pushToast({ message: `Added ${payload.name}` });
     }
+    await syncItemToFashionVariantIfNeeded(savedItem);
     setDrawerOpen(false);
   };
 
@@ -515,7 +523,13 @@ export function ItemsPage() {
         <div className="space-y-4">
           <Input
             label="Item Name *"
-            placeholder="e.g. Basmati Rice 1 kg"
+            placeholder={
+              bizMeta.code === 'FASHION_RETAIL'
+                ? 'e.g. Linen Slim Shirt (L)'
+                : bizMeta.code === 'RESTAURANT'
+                ? 'e.g. Paneer Butter Masala'
+                : 'e.g. Basmati Rice 1 kg'
+            }
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -638,16 +652,18 @@ export function ItemsPage() {
                     value={sku}
                     onChange={(e) => setSku(e.target.value)}
                   />
-                  <Select
-                    label="Dietary Tag"
-                    value={dietaryType}
-                    onChange={(e) => setDietaryType(e.target.value as DietaryType)}
-                  >
-                    <option value="NONE">None</option>
-                    <option value="VEG">Veg</option>
-                    <option value="NON_VEG">Non-Veg</option>
-                    <option value="EGG">Egg</option>
-                  </Select>
+                  {bizMeta.usesDietaryTags && (
+                    <Select
+                      label="Dietary Tag"
+                      value={dietaryType}
+                      onChange={(e) => setDietaryType(e.target.value as DietaryType)}
+                    >
+                      <option value="NONE">None</option>
+                      <option value="VEG">Veg</option>
+                      <option value="NON_VEG">Non-Veg</option>
+                      <option value="EGG">Egg</option>
+                    </Select>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-4 pt-1">

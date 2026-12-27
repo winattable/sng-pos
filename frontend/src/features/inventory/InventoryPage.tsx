@@ -165,12 +165,19 @@ export function InventoryPage() {
         quantity: parsed,
         note: note.trim() || undefined,
       });
+      const verb =
+        adjustMode === 'ADD'
+          ? `Added +${res.delta} ${res.unit} to`
+          : adjustMode === 'DEDUCT'
+          ? `Deducted ${Math.abs(res.delta)} ${res.unit} from`
+          : `Stock set to ${res.nextQty} ${res.unit} for`;
       pushToast({
-        message: `Stock set to ${res.nextQty} ${res.unit} for ${res.itemName}`,
+        message: `${verb} ${res.itemName} (Now: ${res.nextQty} ${res.unit})`,
         tone: 'positive',
       });
       setQtyStr('');
       setNote('');
+      setDrawerOpen(false);
     } catch (err) {
       pushToast({
         message: err instanceof Error ? err.message : 'Failed to update stock.',
