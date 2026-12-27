@@ -15,11 +15,13 @@ export type BarcodePurpose =
   | 'CUSTOM';
 
 export type PaperLayout =
+  | 'ROLL_38X25MM'
   | 'ROLL_50X25MM'
   | 'ROLL_40X30MM'
   | 'THERMAL_58MM'
   | 'THERMAL_80MM'
-  | 'A4_GRID_3X8';
+  | 'A4_GRID_3X8'
+  | 'CUSTOM_MM';
 
 export interface PurposeMeta {
   code: BarcodePurpose;
@@ -143,6 +145,19 @@ export const PAPER_LAYOUTS: {
   printerHint: string;
 }[] = [
   {
+    code: 'ROLL_38X25MM',
+    id: 'ROLL_38X25MM',
+    label: '38×25 mm Compact Sticker',
+    pageSize: '38mm 25mm',
+    margin: '0',
+    pageCss: '@page { size: 38mm 25mm; margin: 0; }',
+    widthMm: 38,
+    heightMm: 25,
+    printableWidthMm: 34,
+    barcodeHeightMm: 9,
+    printerHint: 'Compact 2-up / jewellery / garment sticker (203 DPI)',
+  },
+  {
     code: 'ROLL_50X25MM',
     id: 'ROLL_50X25MM',
     label: '50×25 mm Sticker Roll',
@@ -207,6 +222,19 @@ export const PAPER_LAYOUTS: {
     barcodeHeightMm: 12,
     printerHint: 'Standard A4 laser / inkjet sticker sheet',
   },
+  {
+    code: 'CUSTOM_MM',
+    id: 'CUSTOM_MM',
+    label: 'Custom Size (mm)',
+    pageSize: '50mm 30mm',
+    margin: '0',
+    pageCss: '@page { size: 50mm 30mm; margin: 0; }',
+    widthMm: 50,
+    heightMm: 30,
+    printableWidthMm: 44,
+    barcodeHeightMm: 12,
+    printerHint: 'Custom thermal sticker width × height in mm',
+  },
 ];
 
 export interface ThermalScannability {
@@ -220,16 +248,20 @@ export interface ThermalScannability {
 export function evaluateThermalScannability(
   symbology: BarcodeSymbology,
   normalizedValue: string,
-  layoutCode: PaperLayout
+  layoutCode: PaperLayout,
+  overridePrintableWidthMm?: number
 ): ThermalScannability {
   const layout = PAPER_LAYOUTS.find((l) => l.code === layoutCode) || PAPER_LAYOUTS[0];
+  const printableWidthMm = overridePrintableWidthMm
+    ? Math.max(18, overridePrintableWidthMm)
+    : layout.printableWidthMm;
   if (symbology === 'QR_CODE') {
     return {
       status: 'OPTIMAL',
       xDimensionMm: 0.5,
       dotsAt203Dpi: 4,
-      printableWidthMm: layout.printableWidthMm,
-      message: `203 DPI Ready · QR fits ${layout.printableWidthMm} mm printable width`,
+      printableWidthMm,
+      message: `203 DPI Ready · QR fits ${printableWidthMm.toFixed(0)} mm printable width`,
     };
   }
   const bits =
@@ -241,7 +273,7 @@ export function evaluateThermalScannability(
   const quietLeft = symbology === 'EAN_13' ? 11 : 10;
   const quietRight = 10;
   const totalModules = bits.length + quietLeft + quietRight;
-  const xDimensionMm = layout.printableWidthMm / Math.max(1, totalModules);
+  const xDimensionMm = printableWidthMm / Math.max(1, totalModules);
   const dotsAt203Dpi = xDimensionMm * 8; // 203 DPI ≈ 8 dots/mm
 
   if (dotsAt203Dpi >= 2.0) {
@@ -249,8 +281,8 @@ export function evaluateThermalScannability(
       status: 'OPTIMAL',
       xDimensionMm,
       dotsAt203Dpi,
-      printableWidthMm: layout.printableWidthMm,
-      message: `203 DPI Optimal · ${xDimensionMm.toFixed(2)} mm/bar (${dotsAt203Dpi.toFixed(1)} dots) · ${layout.printableWidthMm} mm print width`,
+      printableWidthMm,
+      message: `203 DPI Optimal · ${xDimensionMm.toFixed(2)} mm/bar (${dotsAt203Dpi.toFixed(1)} dots) · ${printableWidthMm.toFixed(0)} mm print width`,
     };
   }
   if (dotsAt203Dpi >= 1.5) {
@@ -258,16 +290,16 @@ export function evaluateThermalScannability(
       status: 'TIGHT',
       xDimensionMm,
       dotsAt203Dpi,
-      printableWidthMm: layout.printableWidthMm,
-      message: `Tight at 203 DPI (${dotsAt203Dpi.toFixed(1)} dots/bar) · Shorter code or wider roll recommended`,
+      printableWidthMm,
+      message: `Tight at 203 DPI (${dotsAt203Dpi.toFixed(1)} dots/bar) · Increase width or use wider roll`,
     };
   }
   return {
     status: 'TOO_DENSE',
     xDimensionMm,
     dotsAt203Dpi,
-    printableWidthMm: layout.printableWidthMm,
-    message: `Too dense for ${layout.label} (${dotsAt203Dpi.toFixed(1)} dots/bar < 2 dots min) · Shorten code or use 58/80 mm roll`,
+    printableWidthMm,
+    message: `Too dense (${dotsAt203Dpi.toFixed(1)} dots/bar < 2 dots min) · Increase barcode width or use 58/80 mm roll`,
   };
 }
 

@@ -417,8 +417,13 @@ export interface SavedBarcode extends BaseEntity {
   showShopName: boolean;
   showPrice: boolean;
   showMrp: boolean;
+  showDiscount?: boolean;
   showCodeText: boolean;
   showPurposeBadge: boolean;
+  barcodeWidthPct?: number;
+  barcodeHeightPx?: number;
+  customWidthMm?: number;
+  customHeightMm?: number;
 }
 
 // ─── FIRST-WAVE INDUSTRY HUBS (15) ───────────────────────────────────────────

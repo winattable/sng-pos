@@ -59,39 +59,106 @@ function computeLabelDiscount(mrpPaise: number, pricePaise: number): {
   return null;
 }
 
+const BARCODE_SIZE_PREFS_KEY = 'sng_barcode_size_prefs';
+
+interface BarcodeSizePrefs {
+  barcodeWidthPct: number;
+  barcodeHeightPx: number;
+  customWidthMm: number;
+  customHeightMm: number;
+  paperLayout?: PaperLayout;
+}
+
+function loadSizePrefs(): BarcodeSizePrefs {
+  try {
+    const raw = localStorage.getItem(BARCODE_SIZE_PREFS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw) as Partial<BarcodeSizePrefs>;
+      return {
+        barcodeWidthPct: Math.min(140, Math.max(50, Number(p.barcodeWidthPct) || 100)),
+        barcodeHeightPx: Math.min(90, Math.max(22, Number(p.barcodeHeightPx) || 44)),
+        customWidthMm: Math.min(100, Math.max(25, Number(p.customWidthMm) || 50)),
+        customHeightMm: Math.min(80, Math.max(15, Number(p.customHeightMm) || 30)),
+        paperLayout: p.paperLayout,
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return {
+    barcodeWidthPct: 100,
+    barcodeHeightPx: 44,
+    customWidthMm: 50,
+    customHeightMm: 30,
+  };
+}
+
+function saveSizePrefs(prefs: BarcodeSizePrefs) {
+  try {
+    localStorage.setItem(BARCODE_SIZE_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // ignore
+  }
+}
+
+const SIZE_PRESETS: Array<{
+  label: string;
+  widthPct: number;
+  heightPx: number;
+  layout: PaperLayout;
+  customW: number;
+  customH: number;
+}> = [
+  { label: 'Small', widthPct: 75, heightPx: 30, layout: 'ROLL_38X25MM', customW: 38, customH: 25 },
+  { label: 'Medium', widthPct: 100, heightPx: 44, layout: 'ROLL_50X25MM', customW: 50, customH: 25 },
+  { label: 'Large', widthPct: 115, heightPx: 60, layout: 'THERMAL_58MM', customW: 58, customH: 35 },
+  { label: 'XL', widthPct: 130, heightPx: 76, layout: 'THERMAL_80MM', customW: 80, customH: 40 },
+];
+
 function BarcodeGraphic({
   symbology,
   value,
   height = 46,
+  widthPct = 100,
 }: {
   symbology: BarcodeSymbology;
   value: string;
   height?: number;
+  widthPct?: number;
 }) {
   const [qrSvg, setQrSvg] = useState('');
+  const clampedWidthPct = Math.min(140, Math.max(50, widthPct));
+  const scaledQrSize = Math.round((height + 16) * (clampedWidthPct / 100));
 
   useEffect(() => {
     if (symbology !== 'QR_CODE' || !value) {
       setQrSvg('');
       return;
     }
-    QRCode.toString(value, { type: 'svg', margin: 0, width: height + 24 })
+    QRCode.toString(value, { type: 'svg', margin: 0, width: scaledQrSize + 8 })
       .then(setQrSvg)
       .catch(() => setQrSvg(''));
-  }, [symbology, value, height]);
+  }, [symbology, value, scaledQrSize]);
 
   if (symbology === 'QR_CODE') {
     return (
       <div
         className="inline-block"
-        style={{ width: height + 16, height: height + 16 }}
+        style={{ width: scaledQrSize, height: scaledQrSize }}
         dangerouslySetInnerHTML={{ __html: qrSvg }}
       />
     );
   }
 
   const svg = render1DBarcodeSvg(symbology, value, height);
-  return <div className="max-w-full overflow-hidden" dangerouslySetInnerHTML={{ __html: svg }} />;
+  const pixelWidth = Math.round(210 * (clampedWidthPct / 100));
+  return (
+    <div
+      className="max-w-full overflow-hidden mx-auto"
+      style={{ width: `${pixelWidth}px`, maxWidth: '100%' }}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
 }
 
 export function BarcodesPage() {
@@ -126,10 +193,23 @@ export function BarcodesPage() {
   const [showCodeText, setShowCodeText] = useState(true);
   const [showPrice, setShowPrice] = useState(true);
   const [showMrp, setShowMrp] = useState(true);
+  const [showDiscount, setShowDiscount] = useState(true);
+
+  // Adjustable Barcode Size state (persisted in SavedBarcode + localStorage)
+  const initialSize = useMemo(() => loadSizePrefs(), []);
+  const [barcodeWidthPct, setBarcodeWidthPct] = useState<number>(initialSize.barcodeWidthPct);
+  const [barcodeHeightPx, setBarcodeHeightPx] = useState<number>(initialSize.barcodeHeightPx);
+  const [customWidthMm, setCustomWidthMm] = useState<number>(initialSize.customWidthMm);
+  const [customHeightMm, setCustomHeightMm] = useState<number>(initialSize.customHeightMm);
+  const [initialPrintCopies, setInitialPrintCopies] = useState<number>(1);
 
   // Quick Print Modal
   const [printTarget, setPrintTarget] = useState<SavedBarcode | null>(null);
   const [printLayout, setPrintLayout] = useState<PaperLayout>('ROLL_50X25MM');
+  const [printWidthPct, setPrintWidthPct] = useState<number>(100);
+  const [printHeightPx, setPrintHeightPx] = useState<number>(44);
+  const [printCustomW, setPrintCustomW] = useState<number>(50);
+  const [printCustomH, setPrintCustomH] = useState<number>(30);
   const [copies, setCopies] = useState(1);
   const [addToInventoryOnPrint, setAddToInventoryOnPrint] = useState(true);
   const [printing, setPrinting] = useState(false);
@@ -145,11 +225,16 @@ export function BarcodesPage() {
     return items.find((it) => it.isAvailable !== false && it.barcode.trim() === trimmed);
   };
 
-  const openQuickPrint = (b: SavedBarcode) => {
+  const openQuickPrint = (b: SavedBarcode, presetCopies = 1) => {
     const matched = findMatchedItemForBarcode(b);
+    const prefs = loadSizePrefs();
     setPrintTarget(b);
     setPrintLayout(b.paperLayout);
-    setCopies(1);
+    setPrintWidthPct(b.barcodeWidthPct ?? prefs.barcodeWidthPct);
+    setPrintHeightPx(b.barcodeHeightPx ?? prefs.barcodeHeightPx);
+    setPrintCustomW(b.customWidthMm ?? prefs.customWidthMm);
+    setPrintCustomH(b.customHeightMm ?? prefs.customHeightMm);
+    setCopies(Math.min(500, Math.max(1, presetCopies)));
     setAddToInventoryOnPrint(isStockableBarcodePurpose(b.purpose) || Boolean(matched));
   };
 
@@ -193,6 +278,7 @@ export function BarcodesPage() {
   };
 
   const openCreate = () => {
+    const prefs = loadSizePrefs();
     setEditing(null);
     setTitle('');
     setTitleErr('');
@@ -203,21 +289,29 @@ export function BarcodesPage() {
     setLinkedItemId('');
     setSaveBackToItem(true);
     const defaultPrinterLayout: PaperLayout =
-      shop?.receiptPaperSize === '58MM'
+      prefs.paperLayout ||
+      (shop?.receiptPaperSize === '58MM'
         ? 'THERMAL_58MM'
         : shop?.receiptPaperSize === '80MM'
         ? 'THERMAL_80MM'
-        : 'ROLL_50X25MM';
+        : 'ROLL_50X25MM');
     setPaperLayout(defaultPrinterLayout);
+    setBarcodeWidthPct(prefs.barcodeWidthPct);
+    setBarcodeHeightPx(prefs.barcodeHeightPx);
+    setCustomWidthMm(prefs.customWidthMm);
+    setCustomHeightMm(prefs.customHeightMm);
+    setInitialPrintCopies(1);
     setShowShopName(true);
     setShowPurposeBadge(true);
     setShowCodeText(true);
+    setShowDiscount(true);
     setMoreOpen(false);
     applyPurposeDefaults('PRODUCT_ITEM', true);
     setDrawerOpen(true);
   };
 
   const openEdit = (b: SavedBarcode) => {
+    const prefs = loadSizePrefs();
     setEditing(b);
     setPurpose(b.purpose);
     setSymbology(b.symbology);
@@ -229,6 +323,11 @@ export function BarcodesPage() {
     setSkuOrTag(b.skuOrTag);
     setExtraLine(b.extraLine);
     setPaperLayout(b.paperLayout);
+    setBarcodeWidthPct(b.barcodeWidthPct ?? prefs.barcodeWidthPct);
+    setBarcodeHeightPx(b.barcodeHeightPx ?? prefs.barcodeHeightPx);
+    setCustomWidthMm(b.customWidthMm ?? prefs.customWidthMm);
+    setCustomHeightMm(b.customHeightMm ?? prefs.customHeightMm);
+    setInitialPrintCopies(1);
     setLinkedItemId(b.linkedItemId || '');
     setSaveBackToItem(Boolean(b.linkedItemId));
     setShowShopName(b.showShopName);
@@ -236,6 +335,7 @@ export function BarcodesPage() {
     setShowCodeText(b.showCodeText);
     setShowPrice(b.showPrice);
     setShowMrp(b.showMrp);
+    setShowDiscount(b.showDiscount !== false);
     setMoreOpen(false);
     setDrawerOpen(true);
   };
@@ -286,6 +386,14 @@ export function BarcodesPage() {
       createdInventoryItem = ensured.created;
     }
 
+    saveSizePrefs({
+      barcodeWidthPct,
+      barcodeHeightPx,
+      customWidthMm,
+      customHeightMm,
+      paperLayout,
+    });
+
     const payload = {
       purpose,
       symbology,
@@ -300,8 +408,13 @@ export function BarcodesPage() {
       showShopName,
       showPrice,
       showMrp,
+      showDiscount,
       showCodeText,
       showPurposeBadge,
+      barcodeWidthPct,
+      barcodeHeightPx,
+      customWidthMm,
+      customHeightMm,
       updatedAt: nowMs(),
     };
 
@@ -327,7 +440,7 @@ export function BarcodesPage() {
         : `Saved barcode "${payload.title}"`,
     });
     if (andPrint) {
-      openQuickPrint(savedRecord);
+      openQuickPrint(savedRecord, Math.max(1, initialPrintCopies));
     }
   };
 
@@ -345,13 +458,31 @@ export function BarcodesPage() {
 
   const executePrintLabels = async (
     entries: Array<{ barcode: SavedBarcode; copies: number }>,
-    layout: PaperLayout
+    layout: PaperLayout,
+    sizeOverride?: {
+      widthPct: number;
+      heightPx: number;
+      customWidthMm: number;
+      customHeightMm: number;
+    }
   ): Promise<boolean> => {
     try {
       const surface = document.getElementById('print-surface');
       if (!surface) return false;
 
-      const layoutMeta = PAPER_LAYOUTS.find((l) => l.code === layout)!;
+      const layoutMeta = PAPER_LAYOUTS.find((l) => l.code === layout) || PAPER_LAYOUTS[1];
+      const effectiveWidthMm =
+        layout === 'CUSTOM_MM'
+          ? Math.min(100, Math.max(25, sizeOverride?.customWidthMm ?? 50))
+          : layoutMeta.widthMm;
+      const effectiveHeightMm =
+        layout === 'CUSTOM_MM'
+          ? Math.min(80, Math.max(15, sizeOverride?.customHeightMm ?? 30))
+          : layoutMeta.heightMm;
+      const basePrintableMm =
+        layout === 'CUSTOM_MM'
+          ? Math.max(20, effectiveWidthMm - 6)
+          : layoutMeta.printableWidthMm;
 
       // Inject dynamic @page rule
       let styleEl = document.getElementById('sng-dynamic-page-style');
@@ -360,7 +491,11 @@ export function BarcodesPage() {
         styleEl.id = 'sng-dynamic-page-style';
         document.head.appendChild(styleEl);
       }
-      styleEl.textContent = `@media print { ${layoutMeta.pageCss} }`;
+      const pageCss =
+        layout === 'CUSTOM_MM'
+          ? `@page { size: ${effectiveWidthMm}mm ${effectiveHeightMm}mm; margin: 0; }`
+          : layoutMeta.pageCss;
+      styleEl.textContent = `@media print { ${pageCss} }`;
 
       const expanded: SavedBarcode[] = [];
       for (const e of entries) {
@@ -371,12 +506,20 @@ export function BarcodesPage() {
 
       const labelHtmlPromises = expanded.map(async (b, idx) => {
         const preset = getPurposePreset(b.purpose);
+        const wPct = Math.min(140, Math.max(50, sizeOverride?.widthPct ?? b.barcodeWidthPct ?? 100));
+        const hPx = Math.min(90, Math.max(22, sizeOverride?.heightPx ?? b.barcodeHeightPx ?? 44));
+        const barcodeWidthMm = Math.min(basePrintableMm, Number(((basePrintableMm * wPct) / 100).toFixed(1)));
+        const barcodeHeightMm = Math.max(6, Number(((hPx / 44) * layoutMeta.barcodeHeightMm).toFixed(1)));
         const graphic =
           b.symbology === 'QR_CODE'
-            ? await QRCode.toString(b.codeValue, { type: 'svg', margin: 2, width: 64 })
-            : render1DBarcodeSvg(b.symbology, b.codeValue, 40, {
-                widthMm: layoutMeta.printableWidthMm,
-                heightMm: layoutMeta.barcodeHeightMm,
+            ? await QRCode.toString(b.codeValue, {
+                type: 'svg',
+                margin: 2,
+                width: Math.round(64 * (wPct / 100)),
+              })
+            : render1DBarcodeSvg(b.symbology, b.codeValue, hPx, {
+                widthMm: barcodeWidthMm,
+                heightMm: barcodeHeightMm,
               });
 
         const breakClass =
@@ -388,8 +531,8 @@ export function BarcodesPage() {
 
         const isRoll = layout !== 'A4_GRID_3X8';
         const cellStyle = isRoll
-          ? `width:${layoutMeta.widthMm}mm;min-height:${layoutMeta.heightMm}mm;padding:1.5mm;border:none;box-sizing:border-box;font-family:Inter,sans-serif;color:#000;`
-          : `width:100%;min-height:${layoutMeta.heightMm}mm;padding:2mm;box-sizing:border-box;font-family:Inter,sans-serif;color:#000;`;
+          ? `width:${effectiveWidthMm}mm;min-height:${effectiveHeightMm}mm;padding:1.5mm;border:none;box-sizing:border-box;font-family:Inter,sans-serif;color:#000;`
+          : `width:100%;min-height:${effectiveHeightMm}mm;padding:2mm;box-sizing:border-box;font-family:Inter,sans-serif;color:#000;`;
 
         const disc = computeLabelDiscount(b.mrpPaise, b.pricePaise);
         const priceParts: string[] = [];
@@ -403,7 +546,7 @@ export function BarcodesPage() {
         if (b.showPrice && b.pricePaise > 0) {
           priceParts.push(`<span style="font-size:9px;font-weight:700;">Shop ${formatInr(b.pricePaise)}</span>`);
         }
-        if (disc) {
+        if (b.showDiscount !== false && disc) {
           priceParts.push(
             `<span style="font-size:7.5px;font-weight:700;border:1px solid #000;padding:0 3px;border-radius:2px;">${disc.percent}% OFF</span>`
           );
@@ -456,7 +599,27 @@ export function BarcodesPage() {
     setPrinting(true);
     try {
       const safeCopies = Math.min(500, Math.max(1, Math.floor(copies) || 1));
-      const ok = await executePrintLabels([{ barcode: printTarget, copies: safeCopies }], printLayout);
+      saveSizePrefs({
+        barcodeWidthPct: printWidthPct,
+        barcodeHeightPx: printHeightPx,
+        customWidthMm: printCustomW,
+        customHeightMm: printCustomH,
+        paperLayout: printLayout,
+      });
+      await db.saved_barcodes.update(printTarget.id, {
+        paperLayout: printLayout,
+        barcodeWidthPct: printWidthPct,
+        barcodeHeightPx: printHeightPx,
+        customWidthMm: printCustomW,
+        customHeightMm: printCustomH,
+        updatedAt: nowMs(),
+      });
+      const ok = await executePrintLabels([{ barcode: printTarget, copies: safeCopies }], printLayout, {
+        widthPct: printWidthPct,
+        heightPx: printHeightPx,
+        customWidthMm: printCustomW,
+        customHeightMm: printCustomH,
+      });
       if (!ok) {
         pushToast({ message: 'Print failed. Inventory was not changed.', tone: 'danger' });
         return;
@@ -737,9 +900,14 @@ export function BarcodesPage() {
               <span>{title.trim() || 'Product Name'}</span>
             </div>
             {extraLine && <div className="text-[10.5px] text-zinc-600">{extraLine}</div>}
-            <div className="my-2">
+            <div className="my-2 w-full flex justify-center">
               {codeValidation.valid ? (
-                <BarcodeGraphic symbology={symbology} value={codeValidation.normalized} height={44} />
+                <BarcodeGraphic
+                  symbology={symbology}
+                  value={codeValidation.normalized}
+                  height={barcodeHeightPx}
+                  widthPct={barcodeWidthPct}
+                />
               ) : (
                 <div className="text-[11.5px] text-red-600 py-3">{codeValidation.error}</div>
               )}
@@ -754,10 +922,12 @@ export function BarcodesPage() {
               const hasAny = (showMrp && mrpP > 0) || (showPrice && shopP > 0);
               if (!hasAny) {
                 return (
-                  <div className="mt-1.5 flex items-center justify-center gap-2 text-[11px] text-zinc-400 tabular-nums">
+                  <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[11px] text-zinc-400 tabular-nums">
                     <span>MRP: ₹0</span>
                     <span>·</span>
                     <span>Shop Price: ₹0</span>
+                    <span>·</span>
+                    <span>Discount: 0% OFF</span>
                   </div>
                 );
               }
@@ -773,9 +943,11 @@ export function BarcodesPage() {
                       Shop Price: {formatInr(shopP)}
                     </span>
                   )}
-                  {disc && (
+                  {showDiscount && (
                     <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-zinc-900 text-white">
-                      {disc.percent}% OFF (Save {formatInr(disc.savingsPaise)})
+                      {disc
+                        ? `Discount: ${disc.percent}% OFF (Save ${formatInr(disc.savingsPaise)})`
+                        : 'Discount: 0%'}
                     </span>
                   )}
                 </div>
@@ -862,6 +1034,153 @@ export function BarcodesPage() {
                 }
               }}
             />
+          </div>
+
+          {/* Adjustable Barcode Size Controls */}
+          <div
+            data-testid="barcode_size_controls"
+            className="p-3.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/45 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[13px] font-bold text-[var(--text-primary)]">
+                Barcode Size (Adjustable)
+              </div>
+              <div className="flex items-center gap-1">
+                {SIZE_PRESETS.map((sp) => (
+                  <button
+                    key={sp.label}
+                    type="button"
+                    onClick={() => {
+                      setBarcodeWidthPct(sp.widthPct);
+                      setBarcodeHeightPx(sp.heightPx);
+                      setPaperLayout(sp.layout);
+                      setCustomWidthMm(sp.customW);
+                      setCustomHeightMm(sp.customH);
+                    }}
+                    className={`h-7 px-2.5 rounded-full text-[11.5px] font-semibold border cursor-pointer sng-transition ${
+                      barcodeWidthPct === sp.widthPct && barcodeHeightPx === sp.heightPx
+                        ? 'bg-[var(--primary)] border-[var(--primary)] text-white'
+                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--primary)]'
+                    }`}
+                  >
+                    {sp.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <div className="flex items-center justify-between text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                  <span>Width</span>
+                  <span className="font-mono-code text-[var(--text-primary)]">{barcodeWidthPct}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={50}
+                  max={140}
+                  step={5}
+                  data-testid="barcode_width_slider"
+                  value={barcodeWidthPct}
+                  onChange={(e) => setBarcodeWidthPct(Number(e.target.value))}
+                  className="w-full accent-[var(--primary)] cursor-pointer"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                  <span>Height</span>
+                  <span className="font-mono-code text-[var(--text-primary)]">{barcodeHeightPx}px</span>
+                </div>
+                <input
+                  type="range"
+                  min={24}
+                  max={88}
+                  step={2}
+                  data-testid="barcode_height_slider"
+                  value={barcodeHeightPx}
+                  onChange={(e) => setBarcodeHeightPx(Number(e.target.value))}
+                  className="w-full accent-[var(--primary)] cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5">
+              <Select
+                label="Sticker / Printer Paper Size"
+                value={paperLayout}
+                onChange={(e) => setPaperLayout(e.target.value as PaperLayout)}
+              >
+                {PAPER_LAYOUTS.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </Select>
+
+              {paperLayout === 'CUSTOM_MM' && (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Input
+                    label="Label Width (mm)"
+                    type="number"
+                    min={25}
+                    max={100}
+                    value={String(customWidthMm)}
+                    onChange={(e) =>
+                      setCustomWidthMm(Math.min(100, Math.max(25, Number(e.target.value) || 50)))
+                    }
+                  />
+                  <Input
+                    label="Label Height (mm)"
+                    type="number"
+                    min={15}
+                    max={80}
+                    value={String(customHeightMm)}
+                    onChange={(e) =>
+                      setCustomHeightMm(Math.min(80, Math.max(15, Number(e.target.value) || 30)))
+                    }
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Stock / Barcode Print Quantity (flows into Save & Print -> Auto-Add Stock) */}
+          <div className="p-3.5 rounded-[16px] border border-[var(--growth-green)]/30 bg-[var(--growth-green-soft)]/30 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-[var(--text-primary)]">
+                <PackagePlus size={15} className="text-[var(--growth-green)]" />
+                <span>Labels to Print (Auto-adds to Stock)</span>
+              </div>
+              <input
+                type="number"
+                min={1}
+                max={500}
+                value={initialPrintCopies}
+                onChange={(e) =>
+                  setInitialPrintCopies(Math.min(500, Math.max(1, parseInt(e.target.value, 10) || 1)))
+                }
+                className="w-20 h-8 text-center font-mono-code font-bold rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] tabular-nums"
+              />
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {[1, 10, 24, 50, 100].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setInitialPrintCopies(n)}
+                  className={`h-7 px-2.5 rounded-full text-[11.5px] font-mono-code font-semibold border cursor-pointer sng-transition ${
+                    initialPrintCopies === n
+                      ? 'bg-[var(--growth-green)] border-[var(--growth-green)] text-white'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {n} pcs
+                </button>
+              ))}
+              <span className="text-[11px] text-[var(--growth-green)] font-semibold ml-auto">
+                Click "Save &amp; Print" → +{initialPrintCopies} stock
+              </span>
+            </div>
           </div>
 
           {/* EVERYTHING ELSE TUCKED INSIDE ONE COLLAPSED MORE OPTIONS ACCORDION */}
@@ -999,6 +1318,14 @@ export function BarcodesPage() {
                     />
                     Show MRP
                   </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showDiscount}
+                      onChange={(e) => setShowDiscount(e.target.checked)}
+                    />
+                    Show discount
+                  </label>
                 </div>
               </div>
             )}
@@ -1050,12 +1377,23 @@ export function BarcodesPage() {
                 <BarcodeGraphic
                   symbology={printTarget.symbology}
                   value={printTarget.codeValue}
-                  height={42}
+                  height={printHeightPx}
+                  widthPct={printWidthPct}
                 />
                 <div className="font-mono-code text-[11.5px] mt-1">{printTarget.codeValue}</div>
                 {(() => {
                   const disc = computeLabelDiscount(printTarget.mrpPaise, printTarget.pricePaise);
-                  if (!printTarget.mrpPaise && !printTarget.pricePaise) return null;
+                  if (!printTarget.mrpPaise && !printTarget.pricePaise) {
+                    return (
+                      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[11px] text-zinc-400 tabular-nums">
+                        <span>MRP: ₹0</span>
+                        <span>·</span>
+                        <span>Shop Price: ₹0</span>
+                        <span>·</span>
+                        <span>Discount: 0% OFF</span>
+                      </div>
+                    );
+                  }
                   return (
                     <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[12px] tabular-nums">
                       {printTarget.showMrp && printTarget.mrpPaise > 0 && (
@@ -1066,9 +1404,9 @@ export function BarcodesPage() {
                       {printTarget.showPrice && printTarget.pricePaise > 0 && (
                         <span className="font-bold">Shop Price: {formatInr(printTarget.pricePaise)}</span>
                       )}
-                      {disc && (
+                      {printTarget.showDiscount !== false && disc && (
                         <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-zinc-900 text-white">
-                          {disc.percent}% OFF
+                          Discount: {disc.percent}% OFF
                         </span>
                       )}
                     </div>
@@ -1083,16 +1421,110 @@ export function BarcodesPage() {
               >
                 {PAPER_LAYOUTS.map((l) => (
                   <option key={l.code} value={l.code}>
-                    {l.label} — {l.printableWidthMm}mm print width
+                    {l.label} — {l.code === 'CUSTOM_MM' ? `${printCustomW}×${printCustomH}mm` : `${l.printableWidthMm}mm print width`}
                   </option>
                 ))}
               </Select>
 
+              {/* Adjustable Barcode Size right inside Quick Print */}
+              <div className="p-3 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/45 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-bold text-[var(--text-primary)]">
+                    Adjust Barcode Size
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {SIZE_PRESETS.map((sp) => (
+                      <button
+                        key={sp.label}
+                        type="button"
+                        onClick={() => {
+                          setPrintWidthPct(sp.widthPct);
+                          setPrintHeightPx(sp.heightPx);
+                          setPrintLayout(sp.layout);
+                          setPrintCustomW(sp.customW);
+                          setPrintCustomH(sp.customH);
+                        }}
+                        className={`h-6 px-2 rounded-full text-[11px] font-semibold border cursor-pointer sng-transition ${
+                          printWidthPct === sp.widthPct && printHeightPx === sp.heightPx
+                            ? 'bg-[var(--primary)] border-[var(--primary)] text-white'
+                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {sp.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <div className="flex justify-between text-[11px] text-[var(--text-secondary)] mb-0.5">
+                      <span>Width</span>
+                      <span className="font-mono-code font-semibold text-[var(--text-primary)]">{printWidthPct}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={50}
+                      max={140}
+                      step={5}
+                      value={printWidthPct}
+                      onChange={(e) => setPrintWidthPct(Number(e.target.value))}
+                      className="w-full accent-[var(--primary)] cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[11px] text-[var(--text-secondary)] mb-0.5">
+                      <span>Height</span>
+                      <span className="font-mono-code font-semibold text-[var(--text-primary)]">{printHeightPx}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={24}
+                      max={88}
+                      step={2}
+                      value={printHeightPx}
+                      onChange={(e) => setPrintHeightPx(Number(e.target.value))}
+                      className="w-full accent-[var(--primary)] cursor-pointer"
+                    />
+                  </div>
+                </div>
+                {printLayout === 'CUSTOM_MM' && (
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <Input
+                      label="Custom Width (mm)"
+                      type="number"
+                      min={25}
+                      max={100}
+                      value={String(printCustomW)}
+                      onChange={(e) =>
+                        setPrintCustomW(Math.min(100, Math.max(25, Number(e.target.value) || 50)))
+                      }
+                    />
+                    <Input
+                      label="Custom Height (mm)"
+                      type="number"
+                      min={15}
+                      max={80}
+                      value={String(printCustomH)}
+                      onChange={(e) =>
+                        setPrintCustomH(Math.min(80, Math.max(15, Number(e.target.value) || 30)))
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+
               {(() => {
+                const layoutMeta = PAPER_LAYOUTS.find((l) => l.code === printLayout) || PAPER_LAYOUTS[1];
+                const basePrintW =
+                  printLayout === 'CUSTOM_MM'
+                    ? Math.max(20, printCustomW - 6)
+                    : layoutMeta.printableWidthMm;
+                const effectiveBarcodeW = Math.min(basePrintW, (basePrintW * printWidthPct) / 100);
                 const scanCheck = evaluateThermalScannability(
                   printTarget.symbology,
                   printTarget.codeValue,
-                  printLayout
+                  printLayout,
+                  effectiveBarcodeW
                 );
                 const cls =
                   scanCheck.status === 'OPTIMAL'
