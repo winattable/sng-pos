@@ -31,6 +31,11 @@ import {
   type PaperLayout,
 } from '../../domain/barcode';
 import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
+import {
+  buildEscPosBarcodeLabelsBytes,
+  checkLocalPrintBridge,
+  sendRawToLocalBridge,
+} from '../../domain/escpos';
 import { triggerSurfacePrint, triggerThermalRollPrint } from '../../domain/printHelper';
 import { useUiStore } from '../../store/uiStore';
 import {
@@ -214,6 +219,13 @@ export function BarcodesPage() {
   const [copies, setCopies] = useState(1);
   const [addToInventoryOnPrint, setAddToInventoryOnPrint] = useState(true);
   const [printing, setPrinting] = useState(false);
+  const [bridgePrinter, setBridgePrinter] = useState<string | null>(null);
+
+  useEffect(() => {
+    checkLocalPrintBridge().then((res) => {
+      if (res.available && res.printer) setBridgePrinter(res.printer);
+    });
+  }, []);
 
   const findMatchedItemForBarcode = (b: SavedBarcode | null) => {
     if (!b) return undefined;
@@ -590,6 +602,133 @@ export function BarcodesPage() {
       return true;
     } catch {
       return false;
+    }
+  };
+
+  const handleDirectThermalPrint = async () => {
+    if (!printTarget || printing) return;
+    setPrinting(true);
+    try {
+      const safeCopies = Math.min(500, Math.max(1, Math.floor(copies) || 1));
+      saveSizePrefs({
+        barcodeWidthPct: printWidthPct,
+        barcodeHeightPx: printHeightPx,
+        customWidthMm: printCustomW,
+        customHeightMm: printCustomH,
+        paperLayout: printLayout,
+      });
+      await db.saved_barcodes.update(printTarget.id, {
+        paperLayout: printLayout,
+        barcodeWidthPct: printWidthPct,
+        barcodeHeightPx: printHeightPx,
+        customWidthMm: printCustomW,
+        customHeightMm: printCustomH,
+        updatedAt: nowMs(),
+      });
+
+      const rollWidthMm: 58 | 80 = printLayout === 'THERMAL_80MM' ? 80 : 58;
+      const rawBytes = buildEscPosBarcodeLabelsBytes({
+        entries: [{ barcode: printTarget, copies: safeCopies }],
+        shopName: shop?.name,
+        paperWidthMm: rollWidthMm,
+        widthPct: printWidthPct,
+        heightPx: printHeightPx,
+      });
+      const res = await sendRawToLocalBridge(
+        rawBytes,
+        `Barcodes ${printTarget.title} x${safeCopies}`
+      );
+      if (!res.ok) {
+        pushToast({
+          message: 'POS-58 Print Bridge not running on this PC. Start start-print-bridge.bat.',
+          tone: 'warning',
+        });
+        return;
+      }
+
+      await db.print_jobs.add({
+        ...baseMeta(),
+        printerName: `${res.printer || 'POS-58'} (RAW Barcode ${rollWidthMm}mm)`,
+        jobType: 'BARCODE',
+        referenceNo: `${safeCopies} label(s)`,
+        status: 'PRINTED',
+        previewText: `${printTarget.title} × ${safeCopies}`,
+      });
+
+      if (addToInventoryOnPrint && safeCopies > 0) {
+        const invRes = await addStockFromBarcodePrint({
+          savedBarcodeId: printTarget.id,
+          linkedItemId: printTarget.linkedItemId,
+          name: printTarget.title,
+          barcode: printTarget.codeValue,
+          pricePaise: printTarget.pricePaise,
+          mrpPaise: printTarget.mrpPaise,
+          skuOrTag: printTarget.skuOrTag,
+          printedCopies: safeCopies,
+        });
+        setPrintTarget((prev) => (prev ? { ...prev, linkedItemId: invRes.item.id } : prev));
+        pushToast({
+          message: `Direct printed ${safeCopies} label(s) to ${res.printer || 'POS-58'} & added +${safeCopies} stock (Total: ${invRes.item.stockQuantity}).`,
+        });
+      } else {
+        pushToast({
+          message: `Direct printed ${safeCopies} barcode label(s) to ${res.printer || 'POS-58'} (zero blank paper).`,
+        });
+      }
+    } finally {
+      setPrinting(false);
+    }
+  };
+
+  const handleBatchDirectThermalPrint = async () => {
+    if (batchQueue.length === 0 || printing) return;
+    setPrinting(true);
+    try {
+      const rawBytes = buildEscPosBarcodeLabelsBytes({
+        entries: batchQueue,
+        shopName: shop?.name,
+        paperWidthMm: 58,
+      });
+      const res = await sendRawToLocalBridge(rawBytes, `Batch Barcodes (${batchQueue.length} items)`);
+      if (!res.ok) {
+        pushToast({
+          message: 'POS-58 Print Bridge not running on this PC. Start start-print-bridge.bat.',
+          tone: 'warning',
+        });
+        return;
+      }
+      if (batchAddToInventory) {
+        let totalAdded = 0;
+        let itemsUpdated = 0;
+        for (const entry of batchQueue) {
+          const matched = findMatchedItemForBarcode(entry.barcode);
+          if (isStockableBarcodePurpose(entry.barcode.purpose) || Boolean(matched)) {
+            const safeCopies = Math.min(500, Math.max(1, Math.floor(entry.copies) || 1));
+            await addStockFromBarcodePrint({
+              savedBarcodeId: entry.barcode.id,
+              linkedItemId: entry.barcode.linkedItemId,
+              name: entry.barcode.title,
+              barcode: entry.barcode.codeValue,
+              pricePaise: entry.barcode.pricePaise,
+              mrpPaise: entry.barcode.mrpPaise,
+              skuOrTag: entry.barcode.skuOrTag,
+              printedCopies: safeCopies,
+            });
+            totalAdded += safeCopies;
+            itemsUpdated += 1;
+          }
+        }
+        pushToast({
+          message:
+            totalAdded > 0
+              ? `Direct printed batch to ${res.printer || 'POS-58'} & added +${totalAdded} units across ${itemsUpdated} item(s).`
+              : `Direct printed batch to ${res.printer || 'POS-58'}.`,
+        });
+      } else {
+        pushToast({ message: `Direct printed batch to ${res.printer || 'POS-58'}.` });
+      }
+    } finally {
+      setPrinting(false);
     }
   };
 
@@ -1346,17 +1485,17 @@ export function BarcodesPage() {
               variant="secondary"
               disabled={printing}
               onClick={handleQuickPrintSubmit}
-              data-testid="quick_print_thermal_btn"
+              data-testid="quick_print_pdf_btn"
             >
-              Thermal Print
+              A4 / PDF Sheet
             </Button>
             <Button
               variant="primary"
               disabled={printing}
-              onClick={handleQuickPrintSubmit}
-              data-testid="quick_print_pdf_btn"
+              onClick={handleDirectThermalPrint}
+              data-testid="quick_print_thermal_btn"
             >
-              <Printer size={14} /> Print / Save PDF
+              <Printer size={14} /> Direct Print ({bridgePrinter || 'POS-58'})
             </Button>
           </>
         }
@@ -1664,11 +1803,18 @@ export function BarcodesPage() {
               Clear Queue
             </Button>
             <Button
-              variant="primary"
+              variant="secondary"
               disabled={batchQueue.length === 0 || printing}
               onClick={handleBatchPrintSubmit}
             >
-              <Printer size={14} /> Print All (A4 3×8)
+              A4 3×8 Sheet
+            </Button>
+            <Button
+              variant="primary"
+              disabled={batchQueue.length === 0 || printing}
+              onClick={handleBatchDirectThermalPrint}
+            >
+              <Printer size={14} /> Direct Print All ({bridgePrinter || 'POS-58'})
             </Button>
           </>
         }

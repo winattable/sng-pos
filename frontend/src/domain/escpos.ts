@@ -4,7 +4,7 @@
  * `http://127.0.0.1:9101/print-raw`, completely bypassing Chrome & Windows GDI
  * 3276mm blank-paper feed bugs.
  */
-import type { Bill, BillLine, Shop } from '../db/types';
+import type { Bill, BillLine, SavedBarcode, Shop } from '../db/types';
 import { buildUpiUri } from './billNumber';
 import { formatDateTime } from './money';
 
@@ -211,6 +211,148 @@ export function buildEscPosTestBytes(shopName: string, printerName: string, pape
   line('ZERO BLANK PAPER MODE');
   line(dash);
   buf.push(LF, LF, LF);
+  return new Uint8Array(buf);
+}
+
+/**
+ * Native ESC/POS Barcode & QR Label Encoder for 58mm (384 dots) & 80mm (576 dots) thermal printers.
+ * Uses hardware-native GS w (module width), GS h (dot height), GS k (Code 128 / EAN-13 / Code 39),
+ * and GS ( k (Model 2 QR) commands — zero blank roll feed, razor-sharp 203 DPI scannability!
+ */
+export function buildEscPosBarcodeLabelsBytes(params: {
+  entries: Array<{ barcode: SavedBarcode; copies: number }>;
+  shopName?: string;
+  paperWidthMm: 58 | 80;
+  widthPct?: number;
+  heightPx?: number;
+}): Uint8Array {
+  const { entries, shopName, paperWidthMm, widthPct, heightPx } = params;
+  const cols = paperWidthMm === 58 ? 32 : 48;
+  const dash = '-'.repeat(cols);
+  const buf: number[] = [];
+  const enc = new TextEncoder();
+
+  const push = (...bytes: number[]) => buf.push(...bytes);
+  const line = (text = '') => {
+    buf.push(...asciiBytes(text), LF);
+  };
+  const align = (mode: 0 | 1 | 2) => push(ESC, 0x61, mode);
+  const bold = (on: boolean) => push(ESC, 0x45, on ? 1 : 0);
+
+  // Initialize printer + compact line spacing (24 dots)
+  push(ESC, 0x40);
+  push(ESC, 0x33, 24);
+
+  let totalPrinted = 0;
+  for (const entry of entries) {
+    const b = entry.barcode;
+    const count = Math.min(500, Math.max(1, Math.floor(entry.copies) || 1));
+    const wPct = Math.min(140, Math.max(50, widthPct ?? b.barcodeWidthPct ?? 100));
+    const hPx = Math.min(90, Math.max(22, heightPx ?? b.barcodeHeightPx ?? 44));
+
+    // Calibrate GS w (module width) for 58mm (384 dots) vs 80mm (576 dots)
+    const moduleW =
+      paperWidthMm === 58
+        ? wPct < 75
+          ? 1
+          : wPct > 120 && b.codeValue.length <= 10
+          ? 3
+          : 2
+        : wPct < 75
+        ? 2
+        : wPct > 115
+        ? 3
+        : 2;
+
+    // Calibrate GS h (height in 203-DPI dots: 48..120 dots -> 6mm..15mm)
+    const dotHeight = Math.min(120, Math.max(44, Math.round(hPx * 1.45)));
+
+    for (let i = 0; i < count; i++) {
+      if (totalPrinted > 0) {
+        align(1);
+        line(dash);
+      }
+      totalPrinted++;
+
+      align(1);
+      if (b.showShopName && shopName) {
+        line(shopName.slice(0, cols));
+      }
+      bold(true);
+      line(b.title.slice(0, cols));
+      bold(false);
+      if (b.extraLine) {
+        line(b.extraLine.slice(0, cols));
+      }
+
+      const rawVal = b.codeValue.trim();
+      if (b.symbology === 'QR_CODE') {
+        const qrData = enc.encode(rawVal);
+        const storeLen = qrData.length + 3;
+        const modSize = Math.min(7, Math.max(3, Math.round(5 * (wPct / 100))));
+        push(GS, 0x28, 0x6b, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00);
+        push(GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x43, modSize);
+        push(GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x45, 0x31);
+        push(GS, 0x28, 0x6b, storeLen & 0xff, (storeLen >> 8) & 0xff, 0x31, 0x50, 0x30);
+        for (let k = 0; k < qrData.length; k++) buf.push(qrData[k]);
+        push(GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x51, 0x30);
+        push(LF);
+      } else {
+        // Set width (GS w), height (GS h), HRI off (GS H 0 — we print crisp centered text below)
+        push(GS, 0x77, moduleW);
+        push(GS, 0x68, dotHeight);
+        push(GS, 0x48, 0x00);
+
+        if (b.symbology === 'EAN_13') {
+          const digits = rawVal.replace(/\D/g, '').slice(0, 13);
+          const payload = enc.encode(digits);
+          push(GS, 0x6b, 67, payload.length);
+          for (let k = 0; k < payload.length; k++) buf.push(payload[k]);
+        } else if (b.symbology === 'CODE_39') {
+          const payload = enc.encode(rawVal.toUpperCase());
+          push(GS, 0x6b, 69, payload.length);
+          for (let k = 0; k < payload.length; k++) buf.push(payload[k]);
+        } else {
+          // Code 128B: prefix "{B" (0x7B 0x42)
+          const payload = enc.encode(`{B${rawVal}`);
+          push(GS, 0x6b, 73, payload.length);
+          for (let k = 0; k < payload.length; k++) buf.push(payload[k]);
+        }
+        push(LF);
+      }
+
+      if (b.showCodeText) {
+        line(rawVal);
+      }
+
+      // MRP, Shop Price & Discount line
+      const parts: string[] = [];
+      if (b.showMrp && b.mrpPaise > 0) parts.push(`MRP ${fmtRs(b.mrpPaise)}`);
+      if (b.showPrice && b.pricePaise > 0) parts.push(`Shop ${fmtRs(b.pricePaise)}`);
+      if (b.showDiscount !== false && b.mrpPaise > 0 && b.pricePaise > 0 && b.mrpPaise > b.pricePaise) {
+        const pct = Math.round(((b.mrpPaise - b.pricePaise) / b.mrpPaise) * 100);
+        parts.push(`${pct}% OFF`);
+      }
+      if (parts.length > 0) {
+        bold(true);
+        const joined = parts.join('  ');
+        if (joined.length <= cols) {
+          line(joined);
+        } else {
+          for (const p of parts) line(p);
+        }
+        bold(false);
+      }
+
+      // Small tear gap after each label
+      push(LF);
+    }
+  }
+
+  // Final tear-bar feed (2 short lines) + partial cut
+  push(LF, LF);
+  push(GS, 0x56, 0x42, 0x00);
+
   return new Uint8Array(buf);
 }
 
