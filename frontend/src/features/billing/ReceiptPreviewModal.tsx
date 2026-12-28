@@ -42,12 +42,13 @@ export function ReceiptPreviewModal({
   }, [shop?.receiptPaperSize]);
 
   useEffect(() => {
-    if (!shop?.upiId || !bill || !shop.receiptShowUpiQr || duplicate || bill.status === 'PAID' || bill.status === 'VOID') {
+    if (!shop || !bill || shop.receiptShowUpiQr === false || bill.status === 'VOID' || bill.grandTotalPaise <= 0) {
       setUpiQrSvg('');
       return;
     }
+    const effectiveUpiId = (shop.upiId || '').trim() || 'sngdemo@upi';
     const uri = buildUpiUri({
-      upiId: shop.upiId,
+      upiId: effectiveUpiId,
       shopName: shop.name || 'SNG POS',
       amountPaise: bill.grandTotalPaise,
       invoiceNo: bill.billNumber,
@@ -86,27 +87,26 @@ export function ReceiptPreviewModal({
         previewText: `${bill.billNumber} · ${bill.customerName} · ${formatInr(bill.grandTotalPaise)}`,
       });
       pushToast({
-        message: `Sent RAW bill directly to ${rawRes.printer || 'POS-58'} (zero blank paper).`,
+        message: `Printed directly to ${rawRes.printer || 'POS-58'} (zero blank paper).`,
       });
     } else {
       pushToast({
-        message: 'Direct RAW bridge not reachable — opening browser print dialog.',
+        message: 'POS-58 Print Bridge not running on this PC. Start start-print-bridge.bat.',
         tone: 'warning',
       });
-      await handlePrint(mode);
     }
   };
 
-  const handlePrint = async (mode: '58MM' | '80MM' | 'A4') => {
-    setPaperMode(mode);
+  const handlePrintA4 = async () => {
     const taxablePaise = Math.max(
       0,
       bill.grandTotalPaise - bill.taxPaise - bill.roundOffPaise + bill.discountPaise
     );
+    const effectiveUpiId = (shop.upiId || '').trim() || 'sngdemo@upi';
     const upiUri =
-      shop.upiId && shop.receiptShowUpiQr && !duplicate && bill.status !== 'PAID' && bill.status !== 'VOID'
+      shop.receiptShowUpiQr !== false && bill.status !== 'VOID' && bill.grandTotalPaise > 0
         ? buildUpiUri({
-            upiId: shop.upiId,
+            upiId: effectiveUpiId,
             shopName: shop.name || 'SNG POS',
             amountPaise: bill.grandTotalPaise,
             invoiceNo: bill.billNumber,
@@ -115,14 +115,14 @@ export function ReceiptPreviewModal({
 
     await db.print_jobs.add({
       ...baseMeta(),
-      printerName: mode === 'A4' ? 'System PDF / A4' : `Thermal ${mode}`,
+      printerName: 'System PDF / A4',
       jobType: 'RECEIPT',
       referenceNo: bill.billNumber,
       status: 'PRINTED',
       previewText: `${bill.billNumber} · ${bill.customerName} · ${formatInr(bill.grandTotalPaise)}`,
     });
 
-    await triggerStandaloneReceiptPrint(mode, {
+    await triggerStandaloneReceiptPrint('A4', {
       shopName: shop.name || 'SNG POS',
       address: shop.address,
       phone: shop.phone,
@@ -135,7 +135,7 @@ export function ReceiptPreviewModal({
       showCashier: shop.receiptShowCashier,
       showTaxSplit: shop.receiptShowTaxSplit,
       showUpiQr: Boolean(upiUri),
-      upiId: shop.upiId,
+      upiId: effectiveUpiId,
       upiUri,
       duplicate,
       billNumber: bill.billNumber,
@@ -183,48 +183,39 @@ export function ReceiptPreviewModal({
         <div className="w-full space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-0.5">
-              {(['58MM', '80MM', 'A4'] as const).map((sz) => (
+              {(['58MM', '80MM'] as const).map((sz) => (
                 <button
                   key={sz}
                   type="button"
                   onClick={() => setPaperMode(sz)}
                   className={`h-7 px-2.5 rounded-full text-[11.5px] font-bold cursor-pointer sng-transition ${
-                    paperMode === sz
+                    (paperMode === '80MM' ? '80MM' : '58MM') === sz
                       ? 'bg-[var(--primary)] text-white'
                       : 'text-[var(--text-secondary)]'
                   }`}
                 >
-                  {sz === '58MM' ? '58mm' : sz === '80MM' ? '80mm' : 'A4'}
+                  {sz === '58MM' ? '58mm' : '80mm'}
                 </button>
               ))}
             </div>
-            <Button variant="secondary" size="sm" onClick={handleWhatsApp}>
-              <MessageSquare size={14} /> WhatsApp
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {bridgePrinter && paperMode !== 'A4' && (
-              <Button
-                variant="secondary"
-                size="sm"
-                className="flex-1 min-w-[130px]"
-                onClick={() => handleRawDirectPrint(paperMode === '80MM' ? '80MM' : '58MM')}
-                title={`Send RAW ESC/POS directly to ${bridgePrinter} (zero blank paper)`}
-              >
-                <Printer size={14} /> Direct ({bridgePrinter})
+            <div className="flex items-center gap-1.5">
+              <Button variant="secondary" size="sm" onClick={handleWhatsApp}>
+                <MessageSquare size={14} /> WhatsApp
               </Button>
-            )}
-            <Button
-              variant="primary"
-              size="sm"
-              className="flex-1 min-w-[140px]"
-              onClick={() => handlePrint(paperMode)}
-              data-testid="receipt_print_btn"
-            >
-              {paperMode === 'A4' ? <FileText size={14} /> : <Printer size={14} />}
-              Print {paperMode === 'A4' ? 'A4 PDF' : paperMode === '80MM' ? '80mm Bill' : '58mm Bill'}
-            </Button>
+              <Button variant="secondary" size="sm" onClick={handlePrintA4}>
+                <FileText size={14} /> A4 PDF
+              </Button>
+            </div>
           </div>
+          <Button
+            variant="primary"
+            size="md"
+            className="w-full"
+            onClick={() => handleRawDirectPrint(paperMode === '80MM' ? '80MM' : '58MM')}
+            data-testid="receipt_direct_print_btn"
+          >
+            <Printer size={15} /> Direct Print ({bridgePrinter || 'POS-58'})
+          </Button>
         </div>
       }
     >
@@ -361,11 +352,16 @@ export function ReceiptPreviewModal({
 
         {upiQrSvg && (
           <div className="mt-3 pt-2 border-t border-dashed border-zinc-400 flex flex-col items-center">
-            <div className="text-[10px] mb-1">Scan & Pay via UPI</div>
+            <div className="text-[11px] font-bold mb-1">
+              Scan &amp; Pay {formatInr(bill.grandTotalPaise)} via UPI
+            </div>
             <div
-              className="w-[110px] h-[110px]"
+              className="w-[116px] h-[116px]"
               dangerouslySetInnerHTML={{ __html: upiQrSvg }}
             />
+            <div className="text-[10px] text-zinc-600 mt-1">
+              UPI: {(shop.upiId || '').trim() || 'sngdemo@upi'}
+            </div>
           </div>
         )}
 

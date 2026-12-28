@@ -5,6 +5,7 @@
  * 3276mm blank-paper feed bugs.
  */
 import type { Bill, BillLine, Shop } from '../db/types';
+import { buildUpiUri } from './billNumber';
 import { formatDateTime } from './money';
 
 const BRIDGE_URL = 'http://127.0.0.1:9101';
@@ -65,6 +66,27 @@ export function buildEscPosReceiptBytes(params: {
   const align = (mode: 0 | 1 | 2) => push(ESC, 0x61, mode); // 0=left, 1=center, 2=right
   const bold = (on: boolean) => push(ESC, 0x45, on ? 1 : 0);
   const doubleSize = (on: boolean) => push(GS, 0x21, on ? 0x11 : 0x00);
+
+  /** Native ESC/POS QR Code (GS ( k — Model 2, sharp & scannable on 58mm/80mm thermal rolls) */
+  const printQrCode = (content: string, moduleSize = 5) => {
+    const enc = new TextEncoder();
+    const qrData = enc.encode(content);
+    const storeLen = qrData.length + 3;
+    const pL = storeLen & 0xff;
+    const pH = (storeLen >> 8) & 0xff;
+    // 1. Select Model 2 (cn=49, fn=65)
+    push(GS, 0x28, 0x6b, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00);
+    // 2. Module size (fn=67): 5 fits 58mm cleanly
+    push(GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x43, moduleSize);
+    // 3. Error correction level M (fn=69, 49='M')
+    push(GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x45, 0x31);
+    // 4. Store QR data in symbol storage (fn=80)
+    push(GS, 0x28, 0x6b, pL, pH, 0x31, 0x50, 0x30);
+    for (let i = 0; i < qrData.length; i++) buf.push(qrData[i]);
+    // 5. Print stored QR code (fn=81)
+    push(GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x51, 0x30);
+    push(LF);
+  };
 
   // Initialize printer
   push(ESC, 0x40);
@@ -143,6 +165,26 @@ export function buildEscPosReceiptBytes(params: {
   bold(false);
   line(padRow(`Paid (${bill.paymentSummary || 'CASH'})`, fmtRs(bill.grandTotalPaise), cols));
   line(dash);
+
+  // UPI QR Code for exact bill amount (uses shop UPI ID or demo UPI ID)
+  if (bill.status !== 'VOID' && shop.receiptShowUpiQr !== false && bill.grandTotalPaise > 0) {
+    const effectiveUpiId = (shop.upiId || '').trim() || 'sngdemo@upi';
+    const upiUri = buildUpiUri({
+      upiId: effectiveUpiId,
+      shopName: shop.name || 'SNG POS',
+      amountPaise: bill.grandTotalPaise,
+      invoiceNo: bill.billNumber,
+    });
+    if (upiUri) {
+      align(1);
+      bold(true);
+      line(`SCAN & PAY ${fmtRs(bill.grandTotalPaise)}`);
+      bold(false);
+      printQrCode(upiUri, paperWidthMm === 80 ? 6 : 5);
+      line(`UPI: ${effectiveUpiId}`);
+      line(dash);
+    }
+  }
 
   // Footer
   align(1);
