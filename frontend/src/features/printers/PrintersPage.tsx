@@ -4,6 +4,7 @@ import { Plus, Printer, Trash2, RotateCcw } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import type { PrinterConfig } from '../../db/types';
 import { formatDateTime, nowMs } from '../../domain/money';
+import { buildEscPosTestBytes, sendRawToLocalBridge } from '../../domain/escpos';
 import { triggerThermalRollPrint } from '../../domain/printHelper';
 import { useUiStore } from '../../store/uiStore';
 import { Badge, Button, Input, Modal, PageHeader, Panel, Select } from '../../components/ui';
@@ -102,9 +103,17 @@ export function PrintersPage() {
                       <Button
                         variant="secondary"
                         size="sm"
-                        onClick={() => {
-                          const surface = document.getElementById('print-surface');
+                        onClick={async () => {
                           const is58 = p.paperWidthMm <= 58;
+                          const rawRes = await sendRawToLocalBridge(
+                            buildEscPosTestBytes(shop?.name || 'SNG POS', p.name, is58 ? 58 : 80),
+                            'SNG Printer Test'
+                          );
+                          if (rawRes.ok) {
+                            pushToast({ message: `RAW test printed to ${rawRes.printer || 'POS-58'} (zero blank paper).` });
+                            return;
+                          }
+                          const surface = document.getElementById('print-surface');
                           if (surface) {
                             surface.innerHTML = `<div class="${is58 ? 'print-receipt-58mm' : 'print-receipt-80mm'}" style="text-align:center;">
                               <div style="font-weight:700;font-size:13px;">${shop?.name || 'SNG POS'}</div>

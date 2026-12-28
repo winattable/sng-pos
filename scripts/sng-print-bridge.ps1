@@ -99,13 +99,19 @@ try {
         $res = $ctx.Response
 
         $origin = $req.Headers["Origin"]
-        if ($origin -and ($origin -match '^http://(127\.0\.0\.1|localhost)(:\d+)?$' -or $origin -match '^https://(app|admin)\.sngpos\.in$')) {
+        if ($origin -and (
+            $origin -match '^http://(127\.0\.0\.1|localhost)(:\d+)?$' -or
+            $origin -match '^https?://sng\.unaux\.com$' -or
+            $origin -match '^https://winattable\.github\.io$' -or
+            $origin -match '^https://(app|admin)\.sngpos\.in$'
+        )) {
             $res.Headers.Add("Access-Control-Allow-Origin", $origin)
         } else {
-            $res.Headers.Add("Access-Control-Allow-Origin", "http://127.0.0.1:5173")
+            $res.Headers.Add("Access-Control-Allow-Origin", "*")
         }
         $res.Headers.Add("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         $res.Headers.Add("Access-Control-Allow-Headers", "Content-Type")
+        $res.Headers.Add("Access-Control-Allow-Private-Network", "true")
 
         if ($req.HttpMethod -eq "OPTIONS") {
             $res.StatusCode = 204

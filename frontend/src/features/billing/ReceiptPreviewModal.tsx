@@ -5,7 +5,13 @@ import { Printer, MessageSquare, FileText } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import { formatDateTime, formatInr } from '../../domain/money';
 import { buildUpiUri } from '../../domain/billNumber';
+import {
+  buildEscPosReceiptBytes,
+  checkLocalPrintBridge,
+  sendRawToLocalBridge,
+} from '../../domain/escpos';
 import { triggerSurfacePrint, triggerThermalRollPrint } from '../../domain/printHelper';
+import { useUiStore } from '../../store/uiStore';
 import { Button, Modal } from '../../components/ui';
 
 export function ReceiptPreviewModal({
@@ -22,6 +28,14 @@ export function ReceiptPreviewModal({
   const lines = useLiveQuery(() => db.bill_lines.where('billId').equals(billId).toArray(), [billId]) || [];
   const [upiQrSvg, setUpiQrSvg] = useState<string>('');
   const [paperMode, setPaperMode] = useState<'58MM' | '80MM' | 'A4'>('58MM');
+  const [bridgePrinter, setBridgePrinter] = useState<string | null>(null);
+  const pushToast = useUiStore((s) => s.pushToast);
+
+  useEffect(() => {
+    checkLocalPrintBridge().then((res) => {
+      if (res.available && res.printer) setBridgePrinter(res.printer);
+    });
+  }, []);
 
   useEffect(() => {
     if (shop?.receiptPaperSize) setPaperMode(shop.receiptPaperSize);
@@ -53,6 +67,34 @@ export function ReceiptPreviewModal({
 
   const handlePrint = async (mode: '58MM' | '80MM' | 'A4') => {
     setPaperMode(mode);
+
+    // For Thermal 58mm / 80mm, try Direct RAW ESC/POS Print Bridge first (zero blank paper!)
+    if (mode !== 'A4') {
+      const widthMm: 58 | 80 = mode === '58MM' ? 58 : 80;
+      const rawBytes = buildEscPosReceiptBytes({
+        shop,
+        bill,
+        lines,
+        paperWidthMm: widthMm,
+        duplicate,
+      });
+      const rawRes = await sendRawToLocalBridge(rawBytes, `Bill ${bill.billNumber}`);
+      if (rawRes.ok) {
+        await db.print_jobs.add({
+          ...baseMeta(),
+          printerName: `${rawRes.printer || 'POS-58'} (RAW ESC/POS)`,
+          jobType: 'RECEIPT',
+          referenceNo: bill.billNumber,
+          status: 'PRINTED',
+          previewText: `${bill.billNumber} · ${bill.customerName} · ${formatInr(bill.grandTotalPaise)}`,
+        });
+        pushToast({
+          message: `Printed directly to ${rawRes.printer || 'POS-58'} (zero blank paper).`,
+        });
+        return;
+      }
+    }
+
     const surface = document.getElementById('print-surface');
     const source = document.getElementById('receipt-printable-content');
     if (surface && source) {
@@ -120,7 +162,7 @@ export function ReceiptPreviewModal({
             <FileText size={14} /> A4
           </Button>
           <Button variant="primary" size="sm" onClick={() => handlePrint(paperMode === '80MM' ? '80MM' : '58MM')}>
-            <Printer size={14} /> Print {paperMode === '80MM' ? '80mm' : '58mm'}
+            <Printer size={14} /> {bridgePrinter ? `Direct Print (${bridgePrinter})` : `Print ${paperMode === '80MM' ? '80mm' : '58mm'}`}
           </Button>
         </>
       }
