@@ -4,6 +4,7 @@ import { Plus, Printer, Trash2, RotateCcw } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import type { PrinterConfig } from '../../db/types';
 import { formatDateTime, nowMs } from '../../domain/money';
+import { triggerSurfacePrint } from '../../domain/printHelper';
 import { useUiStore } from '../../store/uiStore';
 import { Badge, Button, Input, Modal, PageHeader, Panel, Select } from '../../components/ui';
 
@@ -98,7 +99,24 @@ export function PrintersPage() {
                   <td>{p.role}</td>
                   <td className="text-right">
                     <div className="inline-flex items-center gap-1.5">
-                      <Button variant="secondary" size="sm" onClick={() => window.print()}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          const surface = document.getElementById('print-surface');
+                          const is58 = p.paperWidthMm <= 58;
+                          if (surface) {
+                            surface.innerHTML = `<div class="${is58 ? 'print-receipt-58mm' : 'print-receipt-80mm'}" style="text-align:center;">
+                              <div style="font-weight:700;font-size:13px;">${shop?.name || 'SNG POS'}</div>
+                              <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;margin:4px 0;padding:4px 0;">
+                                PRINTER TEST OK<br/>${p.name} (${p.paperWidthMm}mm)
+                              </div>
+                              <div style="font-size:10px;">${new Date().toLocaleString('en-IN')}</div>
+                            </div>`;
+                          }
+                          triggerSurfacePrint(`@page { size: ${is58 ? '58mm' : '80mm'} auto; margin: 0mm; }`);
+                        }}
+                      >
                         <Printer size={13} /> Test
                       </Button>
                       {p.id !== 'printer_system' && (
@@ -250,7 +268,21 @@ export function PrintersPage() {
                       </Badge>
                     </td>
                     <td className="text-right">
-                      <Button variant="ghost" size="sm" onClick={() => window.print()}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const surface = document.getElementById('print-surface');
+                          const is58 = shop?.receiptPaperSize === '58MM';
+                          if (surface) {
+                            surface.innerHTML = `<div class="${is58 ? 'print-receipt-58mm' : 'print-receipt-80mm'}">
+                              <div style="font-weight:700;text-align:center;">${shop?.name || 'SNG POS'}</div>
+                              <div style="border-top:1px dashed #000;margin:4px 0;padding-top:4px;">${j.previewText || j.referenceNo}</div>
+                            </div>`;
+                          }
+                          triggerSurfacePrint(`@page { size: ${is58 ? '58mm' : '80mm'} auto; margin: 0mm; }`);
+                        }}
+                      >
                         <RotateCcw size={13} /> Retry
                       </Button>
                     </td>

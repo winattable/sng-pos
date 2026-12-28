@@ -1,28 +1,39 @@
-/* Precision @media print rules for Receipts & Barcode Labels */
+/* Precision @media print rules for Thermal Receipts & Barcode Labels (Zero Blank Space) */
 #print-surface {
   display: none;
 }
 
 @media print {
-  body * {
-    visibility: hidden !important;
-  }
-
-  #print-surface,
-  #print-surface * {
-    visibility: visible !important;
-  }
-
-  #print-surface {
-    display: block !important;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    width: auto !important;
     background: #ffffff !important;
     color: #000000 !important;
-    margin: 0;
-    padding: 0;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Collapse the entire app DOM so thermal printers NEVER feed blank paper */
+  body.sng-printing-surface > *:not(#print-surface) {
+    display: none !important;
+  }
+
+  body.sng-printing-surface #print-surface {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
   }
 
   /* A4 3x8 Barcode Label Grid (24 labels per page) */
@@ -51,28 +62,42 @@
     break-after: page;
   }
 
-  /* Thermal Roll Receipt */
+  /* Thermal Roll Receipt — exact printable width, auto height, zero extra feed */
   .print-receipt-58mm {
-    width: 58mm;
+    width: 54mm;
+    max-width: 54mm;
+    box-sizing: border-box;
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
-    line-height: 1.35;
-    padding: 2mm;
+    line-height: 1.3;
+    padding: 1.5mm 1.5mm 2mm 1.5mm;
+    margin: 0;
+    color: #000000;
+    background: #ffffff;
   }
 
   .print-receipt-80mm {
-    width: 80mm;
+    width: 74mm;
+    max-width: 74mm;
+    box-sizing: border-box;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
-    line-height: 1.4;
-    padding: 3mm;
+    line-height: 1.35;
+    padding: 2mm 2mm 3mm 2mm;
+    margin: 0;
+    color: #000000;
+    background: #ffffff;
   }
 
   .print-receipt-a4 {
     width: 100%;
+    box-sizing: border-box;
     font-family: 'Inter', sans-serif;
     font-size: 12px;
     line-height: 1.5;
     padding: 8mm;
+    margin: 0;
+    color: #000000;
+    background: #ffffff;
   }
 }

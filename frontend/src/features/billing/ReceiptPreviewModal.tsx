@@ -5,6 +5,7 @@ import { Printer, MessageSquare, FileText } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import { formatDateTime, formatInr } from '../../domain/money';
 import { buildUpiUri } from '../../domain/billNumber';
+import { triggerSurfacePrint } from '../../domain/printHelper';
 import { Button, Modal } from '../../components/ui';
 
 export function ReceiptPreviewModal({
@@ -71,7 +72,13 @@ export function ReceiptPreviewModal({
       status: 'PRINTED',
       previewText: `${bill.billNumber} · ${bill.customerName} · ${formatInr(bill.grandTotalPaise)}`,
     });
-    window.print();
+    const pageCss =
+      mode === '58MM'
+        ? '@page { size: 58mm auto; margin: 0mm; }'
+        : mode === '80MM'
+        ? '@page { size: 80mm auto; margin: 0mm; }'
+        : '@page { size: A4 portrait; margin: 10mm; }';
+    triggerSurfacePrint(pageCss);
   };
 
   const handleWhatsApp = () => {
