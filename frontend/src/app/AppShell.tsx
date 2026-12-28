@@ -187,6 +187,10 @@ export function AppShell() {
   const bizMeta = getBusinessTypeMeta(shop?.businessType);
   const { sub, expired, daysRemaining, entitlements } = useSubscription();
 
+  useEffect(() => {
+    document.title = `${shop?.name || 'SNG POS'} — Offline-First Counter POS`;
+  }, [shop?.name, location.pathname]);
+
   const toggleGroup = (key: string) => {
     setOpenGroups((prev) => {
       const next = { ...prev, [key]: !prev[key] };

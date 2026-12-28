@@ -214,8 +214,14 @@ export function CustomersPage() {
       arr.push(`${l.quantity} × ${l.itemName}`);
       linesByBill.set(l.billId, arr);
     }
+    const selNameLower = selectedCustomer.name.trim().toLowerCase();
+    const isWalkIn = selNameLower === 'cash sale';
     const cBills = bills
-      .filter((b) => b.customerId === selectedCustomer.id)
+      .filter(
+        (b) =>
+          b.customerId === selectedCustomer.id ||
+          (!isWalkIn && b.customerName.trim().toLowerCase() === selNameLower)
+      )
       .map((b) => ({
         id: `b_${b.id}`,
         date: b.createdAt,

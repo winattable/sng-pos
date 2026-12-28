@@ -81,6 +81,13 @@ export function InventoryPage() {
   );
   const [catFilter, setCatFilter] = useState('ALL');
 
+  useEffect(() => {
+    if (isLowStockRoute) {
+      setTab('LEVELS');
+      setStockFilter('LOW');
+    }
+  }, [isLowStockRoute]);
+
   // Activity filters
   const [activityItemFilter, setActivityItemFilter] = useState('ALL');
   const [activityReasonFilter, setActivityReasonFilter] = useState('ALL');

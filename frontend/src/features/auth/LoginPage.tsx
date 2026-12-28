@@ -61,8 +61,20 @@ export function LoginPage() {
       setError('Enter your password (at least 4 characters).');
       return;
     }
-    if (cleanEmail === DEMO_LOGIN_EMAIL && password !== DEMO_LOGIN_PASS) {
-      setError(`For demo@sngpos.in, use password: ${DEMO_LOGIN_PASS}`);
+    if (cleanEmail === DEMO_LOGIN_EMAIL) {
+      if (password !== DEMO_LOGIN_PASS) {
+        setError(`For demo@sngpos.in, use password: ${DEMO_LOGIN_PASS}`);
+        return;
+      }
+      // Instant Demo OTP (zero network delay / zero SMTP 500 during live demos)
+      const localOtp = String(Math.floor(100000 + Math.random() * 900000));
+      setDeliveryMode('DEMO_PREVIEW');
+      setDemoOtpCode(localOtp);
+      setChallengeToken('');
+      setOtpInput('');
+      setResendCooldown(30);
+      setStep('OTP');
+      pushToast({ message: `Demo OTP ready for ${cleanEmail}` });
       return;
     }
 

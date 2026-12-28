@@ -46,12 +46,21 @@ interface UiState {
 
 const PREFS_KEY = 'sng_pos_ui_prefs_v11';
 const AUTH_KEY = 'sng_pos_auth_email_v11';
+const ACTIVE_USER_KEY = 'sng_pos_active_user_id_v11';
 
 function loadAuthEmail(): string | null {
   try {
     return localStorage.getItem(AUTH_KEY);
   } catch {
     return null;
+  }
+}
+
+function loadActiveUserId(): string {
+  try {
+    return localStorage.getItem(ACTIVE_USER_KEY) || 'user_owner';
+  } catch {
+    return 'user_owner';
   }
 }
 
@@ -98,7 +107,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   theme: initial.theme,
   density: initial.density,
   language: initial.language,
-  activeUserId: 'user_owner',
+  activeUserId: loadActiveUserId(),
   commandPaletteOpen: false,
   amountsHidden: false,
   authEmail: loadAuthEmail(),
@@ -120,7 +129,14 @@ export const useUiStore = create<UiState>((set, get) => ({
     set({ language });
   },
 
-  setActiveUserId: (activeUserId) => set({ activeUserId }),
+  setActiveUserId: (activeUserId) => {
+    try {
+      localStorage.setItem(ACTIVE_USER_KEY, activeUserId);
+    } catch {
+      // ignore
+    }
+    set({ activeUserId });
+  },
 
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
 
@@ -130,19 +146,21 @@ export const useUiStore = create<UiState>((set, get) => ({
     const normalized = email.trim().toLowerCase();
     try {
       localStorage.setItem(AUTH_KEY, normalized);
+      localStorage.setItem(ACTIVE_USER_KEY, 'user_owner');
     } catch {
       // ignore
     }
-    set({ authEmail: normalized });
+    set({ authEmail: normalized, activeUserId: 'user_owner' });
   },
 
   logout: () => {
     try {
       localStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(ACTIVE_USER_KEY);
     } catch {
       // ignore
     }
-    set({ authEmail: null });
+    set({ authEmail: null, activeUserId: 'user_owner' });
   },
 
   pushToast: (toast) => {
