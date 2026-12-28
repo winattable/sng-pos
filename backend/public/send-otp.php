@@ -64,6 +64,24 @@ if ($action === 'send') {
         Response::error('Enter your password (at least 4 characters).', 422);
     }
 
+    // If this client was onboarded via Super Admin, verify their password against merchants.json
+    $merchantsFile = __DIR__ . '/../storage/merchants.json';
+    if (file_exists($merchantsFile)) {
+        $rawMerchants = file_get_contents($merchantsFile);
+        $merchants = $rawMerchants ? json_decode($rawMerchants, true) : [];
+        if (is_array($merchants)) {
+            foreach ($merchants as $m) {
+                if (strtolower((string) ($m['email'] ?? '')) === $email) {
+                    $hash = (string) ($m['password_hash'] ?? '');
+                    if ($hash !== '' && !password_verify($password, $hash)) {
+                        Response::error('Incorrect password for this onboarded account.', 401);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
     $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     $expiresAt = time() + 600; // 10 minutes
     $payload = base64_encode(json_encode(['email' => $email, 'exp' => $expiresAt], JSON_THROW_ON_ERROR));

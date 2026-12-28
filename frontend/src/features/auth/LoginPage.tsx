@@ -76,9 +76,13 @@ export function LoginPage() {
       });
 
       const contentType = res.headers.get('content-type') || '';
-      if (res.ok && contentType.includes('application/json')) {
+      if (contentType.includes('application/json')) {
         const data = await res.json();
-        if (data?.sent && data?.challenge_token) {
+        if (res.status === 401 || res.status === 422) {
+          setError(data?.error || 'Invalid email or password.');
+          return;
+        }
+        if (res.ok && data?.sent && data?.challenge_token) {
           setDeliveryMode('PHPMAILER');
           setChallengeToken(data.challenge_token);
           setDemoOtpCode('');
@@ -357,6 +361,9 @@ export function LoginPage() {
 
         {/* Crawl-friendly Public Links Footer */}
         <footer className="pt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12.5px] text-[var(--text-secondary)]">
+          <Link to="/super-admin" className="text-[var(--primary)] font-semibold hover:underline">
+            Super Admin / Sales HQ
+          </Link>
           <Link to="/about" className="hover:text-[var(--primary)] font-medium">
             About Us
           </Link>

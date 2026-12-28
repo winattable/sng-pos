@@ -392,6 +392,7 @@ export function AppShell() {
       : []),
     { label: 'Plan & Subscription', to: '/premium', icon: <Crown size={16} /> },
     { label: 'Referrals', to: '/referrals', icon: <Share2 size={16} /> },
+    { label: 'Super Admin / Sales HQ', to: '/super-admin', icon: <ShieldCheck size={16} /> },
   ];
 
   const settingsItems: SubItem[] = [

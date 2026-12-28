@@ -161,6 +161,9 @@ const FootwearHub = lazy(() =>
 const FashionHub = lazy(() =>
   import('../features/industries/FashionHub').then((m) => ({ default: m.FashionHub }))
 );
+const SuperAdminPage = lazy(() =>
+  import('../features/superadmin/SuperAdminPage').then((m) => ({ default: m.SuperAdminPage }))
+);
 
 function RouteFallback() {
   return (
@@ -226,6 +229,16 @@ export function AppRouter() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/500" element={<ServerErrorPage />} />
             <Route path="/404" element={<NotFoundPage />} />
+
+            {/* Super Admin Sales HQ & Gmail SMTP Panel */}
+            <Route
+              path="/super-admin"
+              element={
+                <BootGate>
+                  <SuperAdminPage />
+                </BootGate>
+              }
+            />
 
             {/* Auth & POS App */}
             <Route
