@@ -65,36 +65,40 @@ export function ReceiptPreviewModal({
     0
   );
 
+  const handleRawDirectPrint = async (mode: '58MM' | '80MM') => {
+    setPaperMode(mode);
+    const widthMm: 58 | 80 = mode === '58MM' ? 58 : 80;
+    const rawBytes = buildEscPosReceiptBytes({
+      shop,
+      bill,
+      lines,
+      paperWidthMm: widthMm,
+      duplicate,
+    });
+    const rawRes = await sendRawToLocalBridge(rawBytes, `Bill ${bill.billNumber}`);
+    if (rawRes.ok) {
+      await db.print_jobs.add({
+        ...baseMeta(),
+        printerName: `${rawRes.printer || 'POS-58'} (RAW ESC/POS)`,
+        jobType: 'RECEIPT',
+        referenceNo: bill.billNumber,
+        status: 'PRINTED',
+        previewText: `${bill.billNumber} · ${bill.customerName} · ${formatInr(bill.grandTotalPaise)}`,
+      });
+      pushToast({
+        message: `Sent RAW bill directly to ${rawRes.printer || 'POS-58'} (zero blank paper).`,
+      });
+    } else {
+      pushToast({
+        message: 'Direct RAW bridge not reachable — opening browser print dialog.',
+        tone: 'warning',
+      });
+      await handlePrint(mode);
+    }
+  };
+
   const handlePrint = async (mode: '58MM' | '80MM' | 'A4') => {
     setPaperMode(mode);
-
-    // For Thermal 58mm / 80mm, try Direct RAW ESC/POS Print Bridge first (zero blank paper!)
-    if (mode !== 'A4') {
-      const widthMm: 58 | 80 = mode === '58MM' ? 58 : 80;
-      const rawBytes = buildEscPosReceiptBytes({
-        shop,
-        bill,
-        lines,
-        paperWidthMm: widthMm,
-        duplicate,
-      });
-      const rawRes = await sendRawToLocalBridge(rawBytes, `Bill ${bill.billNumber}`);
-      if (rawRes.ok) {
-        await db.print_jobs.add({
-          ...baseMeta(),
-          printerName: `${rawRes.printer || 'POS-58'} (RAW ESC/POS)`,
-          jobType: 'RECEIPT',
-          referenceNo: bill.billNumber,
-          status: 'PRINTED',
-          previewText: `${bill.billNumber} · ${bill.customerName} · ${formatInr(bill.grandTotalPaise)}`,
-        });
-        pushToast({
-          message: `Printed directly to ${rawRes.printer || 'POS-58'} (zero blank paper).`,
-        });
-        return;
-      }
-    }
-
     const surface = document.getElementById('print-surface');
     const source = document.getElementById('receipt-printable-content');
     if (surface && source) {
@@ -161,8 +165,18 @@ export function ReceiptPreviewModal({
           <Button variant="secondary" size="sm" onClick={() => handlePrint('A4')}>
             <FileText size={14} /> A4
           </Button>
+          {bridgePrinter && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => handleRawDirectPrint(paperMode === '80MM' ? '80MM' : '58MM')}
+              title={`Send RAW ESC/POS directly to ${bridgePrinter} (no dialog, zero blank paper)`}
+            >
+              <Printer size={14} /> Direct ({bridgePrinter})
+            </Button>
+          )}
           <Button variant="primary" size="sm" onClick={() => handlePrint(paperMode === '80MM' ? '80MM' : '58MM')}>
-            <Printer size={14} /> {bridgePrinter ? `Direct Print (${bridgePrinter})` : `Print ${paperMode === '80MM' ? '80mm' : '58mm'}`}
+            <Printer size={14} /> Print {paperMode === '80MM' ? '80mm' : '58mm'}
           </Button>
         </>
       }
