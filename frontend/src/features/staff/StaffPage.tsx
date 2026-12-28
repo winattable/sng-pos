@@ -313,24 +313,54 @@ export function StaffPage() {
               Owners always have full access to all screens and settings.
             </div>
           ) : (
-            <div className="p-4 rounded-[16px] bg-[var(--bg-muted)] border border-[var(--border-subtle)] space-y-2.5">
-              <div className="text-[12.5px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-                What can {name.trim() || 'this staff member'} see?
+            <div className="p-4 rounded-[16px] bg-[var(--bg-muted)] border border-[var(--border-subtle)] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[12.5px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+                  What can {name.trim() || 'this staff member'} see?
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setVisibility(getDefaultVisibilityForRole('CASHIER'))}
+                    className="h-6 px-2.5 rounded-full text-[11px] font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--primary)] cursor-pointer"
+                  >
+                    Billing Only
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibility(getDefaultVisibilityForRole('OWNER'))}
+                    className="h-6 px-2.5 rounded-full text-[11px] font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--primary)] hover:border-[var(--primary)] cursor-pointer"
+                  >
+                    Allow All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibility(getDefaultVisibilityForRole('KITCHEN'))}
+                    className="h-6 px-2.5 rounded-full text-[11px] font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--danger)] cursor-pointer"
+                  >
+                    Clear All
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {VISIBILITY_FIELDS.map((f) => (
                   <label
                     key={f.key}
-                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[13px] font-semibold cursor-pointer"
+                    className={`flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] border text-[13px] font-semibold cursor-pointer sng-transition ${
+                      visibility[f.key]
+                        ? 'bg-[var(--primary-soft)]/50 border-[var(--highlight-border)] text-[var(--text-primary)]'
+                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                    }`}
                   >
                     <span>{f.label}</span>
                     <input
                       type="checkbox"
+                      data-testid={`staff_vis_${f.key}`}
                       checked={visibility[f.key]}
                       onChange={(e) =>
                         setVisibility((prev) => ({ ...prev, [f.key]: e.target.checked }))
                       }
-                      className="w-4 h-4 accent-[var(--primary)]"
+                      className="w-4 h-4 accent-[var(--primary)] cursor-pointer"
                     />
                   </label>
                 ))}

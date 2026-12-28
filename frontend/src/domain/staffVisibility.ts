@@ -2,6 +2,7 @@ import type { StaffRole } from '../db/types';
 
 export interface StaffVisibility {
   canBill: boolean;
+  canViewSalesAndAmounts: boolean;
   canViewInventory: boolean;
   canViewBarcodes: boolean;
   canViewCustomers: boolean;
@@ -13,6 +14,7 @@ export interface StaffVisibility {
 
 export const VISIBILITY_FIELDS: Array<{ key: keyof StaffVisibility; label: string; shortLabel: string }> = [
   { key: 'canBill', label: 'Billing & New Bills', shortLabel: 'Billing' },
+  { key: 'canViewSalesAndAmounts', label: 'Sales, Transactions & Amounts', shortLabel: 'Sales & Amounts' },
   { key: 'canViewInventory', label: 'Inventory & Stock', shortLabel: 'Inventory' },
   { key: 'canViewBarcodes', label: 'Barcodes', shortLabel: 'Barcodes' },
   { key: 'canViewCustomers', label: 'Customers & Offers', shortLabel: 'Customers' },
@@ -24,6 +26,7 @@ export const VISIBILITY_FIELDS: Array<{ key: keyof StaffVisibility; label: strin
 
 const ALL_TRUE: StaffVisibility = {
   canBill: true,
+  canViewSalesAndAmounts: true,
   canViewInventory: true,
   canViewBarcodes: true,
   canViewCustomers: true,
@@ -35,6 +38,7 @@ const ALL_TRUE: StaffVisibility = {
 
 const ALL_FALSE: StaffVisibility = {
   canBill: false,
+  canViewSalesAndAmounts: false,
   canViewInventory: false,
   canViewBarcodes: false,
   canViewCustomers: false,
@@ -63,6 +67,69 @@ export function getDefaultVisibilityForRole(role: StaffRole): StaffVisibility {
     case 'KITCHEN':
       return { ...ALL_FALSE };
   }
+}
+
+export function isRouteAllowedForStaff(
+  pathname: string,
+  role: StaffRole,
+  vis: StaffVisibility
+): boolean {
+  if (role === 'OWNER') return true;
+  if (pathname === '/' || pathname === '/help' || pathname === '/feedback') return true;
+  if (pathname === '/tables' || pathname === '/kitchen' || pathname.startsWith('/order/')) {
+    return true;
+  }
+  if (pathname === '/new-bill' || pathname.startsWith('/new-bill/') || pathname === '/fashion/catalogue') {
+    return vis.canBill;
+  }
+  if (
+    pathname.startsWith('/transactions/sale') ||
+    pathname.startsWith('/transactions/estimate')
+  ) {
+    return vis.canViewSalesAndAmounts;
+  }
+  if (
+    pathname.startsWith('/transactions/purchase') ||
+    pathname === '/suppliers'
+  ) {
+    return vis.canViewSuppliers;
+  }
+  if (
+    pathname.startsWith('/transactions/expense') ||
+    pathname.startsWith('/transactions/money-') ||
+    pathname === '/reports/shifts'
+  ) {
+    return vis.canViewExpenses;
+  }
+  if (
+    pathname.startsWith('/inventory') ||
+    pathname === '/items' ||
+    pathname === '/reports/stock-summary'
+  ) {
+    return vis.canViewInventory;
+  }
+  if (pathname.startsWith('/barcodes')) {
+    return vis.canViewBarcodes;
+  }
+  if (pathname === '/customers' || pathname === '/whatsapp-offers') {
+    return vis.canViewCustomers;
+  }
+  if (pathname.startsWith('/reports')) {
+    return vis.canViewReports;
+  }
+  if (
+    pathname.startsWith('/settings') ||
+    pathname === '/printers' ||
+    pathname === '/staff' ||
+    pathname === '/premium' ||
+    pathname === '/referrals' ||
+    pathname === '/greetings' ||
+    pathname === '/onboarding'
+  ) {
+    return vis.canManageSettings;
+  }
+  // Industry hub routes (e.g. /general-store, /bakery, /salon, /gym, /jewellery, etc.)
+  return vis.canBill || vis.canViewInventory;
 }
 
 const STORAGE_KEY = 'sng_pos_staff_visibility_v11';

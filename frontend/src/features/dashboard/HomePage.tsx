@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../../db/database';
 import { getBusinessTypeMeta } from '../../domain/businessTypes';
+import { getStaffVisibility } from '../../domain/staffVisibility';
 import { formatInr, formatTime, startOfDayMs } from '../../domain/money';
 import { useT } from '../../i18n';
 import { useUiStore } from '../../store/uiStore';
@@ -46,6 +47,7 @@ export function HomePage() {
   const shop = useLiveQuery(() => db.shops.get(DEFAULT_SHOP_ID));
   const activeUser = useLiveQuery(() => db.users.get(activeUserId), [activeUserId]);
   const isOwner = (activeUser?.role || 'OWNER') === 'OWNER';
+  const staffVis = getStaffVisibility(activeUser?.id || 'user_owner', activeUser?.role || 'OWNER');
   const bills = useLiveQuery(() => db.bills.orderBy('createdAt').reverse().limit(50).toArray()) || [];
   const billLines = useLiveQuery(() => db.bill_lines.toArray()) || [];
   const parties = useLiveQuery(() => db.customers.toArray()) || [];
@@ -117,8 +119,8 @@ export function HomePage() {
   const showDay1Checklist = bills.length === 0 && items.length === 0;
   const topOne = stats.topItems[0];
 
-  // Strict Staff Counter View: zero sales, zero transactions, zero supplier/customer dues, zero amounts
-  if (!isOwner) {
+  // Staff Counter View: hides sales, transactions, supplier/customer dues, and financial amounts unless Owner enabled Sales & Amounts
+  if (!isOwner && !staffVis.canViewSalesAndAmounts) {
     return (
       <div className="max-w-lg mx-auto my-10">
         <Panel className="p-8 text-center space-y-5">

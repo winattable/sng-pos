@@ -33,6 +33,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     exit;
 }
 
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['status'])) {
+    $smtp = $config['smtp'] ?? [];
+    $u = trim((string) ($smtp['username'] ?? ''));
+    $p = trim((string) ($smtp['password'] ?? ''));
+    $configured = $u !== '' && $p !== '' && !str_contains($u, 'your-gmail') && !str_contains($p, 'YOUR_GMAIL_APP_PASSWORD');
+    Response::ok([
+        'phpmailer_ready' => class_exists(\PHPMailer\PHPMailer\PHPMailer::class),
+        'smtp_configured' => $configured,
+        'smtp_host' => (string) ($smtp['host'] ?? 'smtp.gmail.com'),
+    ]);
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     Response::error('Method not allowed', 405);
 }

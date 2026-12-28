@@ -47,7 +47,7 @@ import {
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../db/database';
 import { getBusinessTypeMeta } from '../domain/businessTypes';
-import { getStaffVisibility } from '../domain/staffVisibility';
+import { getStaffVisibility, isRouteAllowedForStaff } from '../domain/staffVisibility';
 import {
   PLAN_CATALOG,
   buildPlanWhatsAppUrl,
@@ -297,15 +297,9 @@ export function AppShell() {
         : 'text-[var(--text-secondary)] font-semibold hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] border border-transparent'
     }`;
 
-  // Build Active Business Dropdown Items dynamically (respecting StaffVisibility)
-  const rawBusinessItems: Array<SubItem & { visible?: boolean }> = !isOwner
-    ? bizMeta.code === 'RESTAURANT'
-      ? [
-          { label: 'Tables', to: '/tables', icon: <UtensilsCrossed size={16} />, visible: true },
-          { label: 'Kitchen (KDS)', to: '/kitchen', icon: <ChefHat size={16} />, visible: true },
-        ]
-      : []
-    : bizMeta.code === 'RESTAURANT'
+  // Build Active Business Dropdown Items dynamically (100% driven by Owner-configured StaffVisibility)
+  const rawBusinessItems: Array<SubItem & { visible?: boolean }> =
+    bizMeta.code === 'RESTAURANT'
       ? [
           { label: 'Tables', to: '/tables', icon: <UtensilsCrossed size={16} />, visible: true },
           { label: 'Kitchen (KDS)', to: '/kitchen', icon: <ChefHat size={16} />, visible: true },
@@ -316,7 +310,7 @@ export function AppShell() {
       ? [
           { label: 'Visual Fashion POS', to: '/fashion/catalogue', icon: <Receipt size={16} />, visible: staffVis.canBill },
           { label: 'Purchase Stock-In', to: '/transactions/purchase', icon: <ShoppingBag size={16} />, visible: staffVis.canViewSuppliers },
-          { label: 'Returns & Exchanges', to: '/transactions/sale-return', icon: <RotateCcw size={16} />, visible: staffVis.canBill },
+          { label: 'Returns & Exchanges', to: '/transactions/sale-return', icon: <RotateCcw size={16} />, visible: staffVis.canViewSalesAndAmounts },
           { label: 'Fashion Reports', to: '/reports', icon: <BarChart3 size={16} />, visible: staffVis.canViewReports && entitlements.hasOwnerPrivatePanel },
         ]
       : [
@@ -326,7 +320,7 @@ export function AppShell() {
             icon: <Layers size={16} />,
             visible: ht.label.toLowerCase().includes('report')
               ? staffVis.canViewReports && entitlements.hasOwnerPrivatePanel
-              : true,
+              : staffVis.canBill || staffVis.canViewInventory,
           })),
           { label: 'Suppliers & Purchase', to: '/transactions/purchase', icon: <ShoppingBag size={16} />, visible: staffVis.canViewSuppliers },
           { label: `${bizMeta.shortName} Settings`, to: '/settings/industry-config', icon: <Sliders size={16} />, visible: staffVis.canManageSettings },
@@ -336,56 +330,52 @@ export function AppShell() {
     .filter((it) => it.visible !== false)
     .map(({ visible: _v, ...rest }) => rest);
 
-  // Staff NEVER see Sales, Transactions, Suppliers, or Expenses
-  const transactionItems: SubItem[] = !isOwner
-    ? []
-    : [
-        ...(staffVis.canBill
-          ? [
-              { label: 'Sales', to: '/transactions/sale', icon: <FileText size={16} /> },
-              { label: 'Sale Returns', to: '/transactions/sale-return', icon: <RotateCcw size={16} /> },
-              { label: 'Quotes & Estimates', to: '/transactions/estimate', icon: <FileText size={16} /> },
-            ]
-          : []),
-        ...(staffVis.canViewSuppliers
-          ? [
-              { label: 'Purchases', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
-              { label: 'Purchase Returns', to: '/transactions/purchase-return', icon: <RotateCcw size={16} /> },
-            ]
-          : []),
-        ...(staffVis.canViewExpenses && entitlements.hasOwnerPrivatePanel
-          ? [{ label: 'Expenses', to: '/transactions/expense', icon: <Wallet size={16} /> }]
-          : []),
-      ];
+  // Obey Owner-configured StaffVisibility for every section
+  const transactionItems: SubItem[] = [
+    ...(staffVis.canViewSalesAndAmounts
+      ? [
+          { label: 'Sales', to: '/transactions/sale', icon: <FileText size={16} /> },
+          { label: 'Sale Returns', to: '/transactions/sale-return', icon: <RotateCcw size={16} /> },
+          { label: 'Quotes & Estimates', to: '/transactions/estimate', icon: <FileText size={16} /> },
+        ]
+      : []),
+    ...(staffVis.canViewSuppliers
+      ? [
+          { label: 'Purchases', to: '/transactions/purchase', icon: <ShoppingBag size={16} /> },
+          { label: 'Purchase Returns', to: '/transactions/purchase-return', icon: <RotateCcw size={16} /> },
+        ]
+      : []),
+    ...(staffVis.canViewExpenses && entitlements.hasOwnerPrivatePanel
+      ? [{ label: 'Expenses', to: '/transactions/expense', icon: <Wallet size={16} /> }]
+      : []),
+  ];
 
-  const inventoryPeopleItems: SubItem[] = !isOwner
-    ? []
-    : [
-        ...(staffVis.canViewInventory
-          ? [
-              { label: 'Inventory & Stock', to: '/inventory', icon: <Boxes size={16} /> },
-              { label: 'Low Stock Alerts', to: '/inventory/low-stock', icon: <AlertTriangle size={16} /> },
-              ...(entitlements.hasOwnerPrivatePanel
-                ? [{ label: 'Stock Summary Report', to: '/reports/stock-summary', icon: <BarChart3 size={16} /> }]
-                : []),
-              { label: 'Items / Menu', to: '/items', icon: <Package size={16} /> },
-            ]
-          : []),
-        ...(staffVis.canViewCustomers
-          ? [
-              { label: 'Customers', to: '/customers', icon: <Users size={16} /> },
-              ...(entitlements.hasOwnerPrivatePanel
-                ? [{ label: 'WhatsApp Offers', to: '/whatsapp-offers', icon: <MessageSquare size={16} /> }]
-                : []),
-            ]
-          : []),
-        ...(staffVis.canViewSuppliers
-          ? [{ label: 'Suppliers', to: '/suppliers', icon: <Truck size={16} /> }]
-          : []),
-      ];
+  const inventoryPeopleItems: SubItem[] = [
+    ...(staffVis.canViewInventory
+      ? [
+          { label: 'Inventory & Stock', to: '/inventory', icon: <Boxes size={16} /> },
+          { label: 'Low Stock Alerts', to: '/inventory/low-stock', icon: <AlertTriangle size={16} /> },
+          ...(entitlements.hasOwnerPrivatePanel
+            ? [{ label: 'Stock Summary Report', to: '/reports/stock-summary', icon: <BarChart3 size={16} /> }]
+            : []),
+          { label: 'Items / Menu', to: '/items', icon: <Package size={16} /> },
+        ]
+      : []),
+    ...(staffVis.canViewCustomers
+      ? [
+          { label: 'Customers', to: '/customers', icon: <Users size={16} /> },
+          ...(entitlements.hasOwnerPrivatePanel
+            ? [{ label: 'WhatsApp Offers', to: '/whatsapp-offers', icon: <MessageSquare size={16} /> }]
+            : []),
+        ]
+      : []),
+    ...(staffVis.canViewSuppliers
+      ? [{ label: 'Suppliers', to: '/suppliers', icon: <Truck size={16} /> }]
+      : []),
+  ];
 
   const paymentItems: SubItem[] =
-    isOwner && staffVis.canViewExpenses && entitlements.hasOwnerPrivatePanel
+    staffVis.canViewExpenses && entitlements.hasOwnerPrivatePanel
       ? [
           { label: 'Money Received / In', to: '/transactions/money-in', icon: <ArrowDownLeft size={16} /> },
           { label: 'Money Paid / Out', to: '/transactions/money-out', icon: <ArrowUpRight size={16} /> },
@@ -736,26 +726,19 @@ export function AppShell() {
           </div>
         </header>
 
-        {/* Page Content with Exact 1-Year Expiry Lock, Staff Billing-Only Guard & Strict Plan Feature Gate */}
+        {/* Page Content with Exact 1-Year Expiry Lock, Owner-Configured Staff Visibility Guard & Strict Plan Feature Gate */}
         <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 lg:px-7 py-2 pb-28 sm:pb-8">
-          {!isOwner &&
-          !['/new-bill', '/', '/tables', '/kitchen', '/help', '/feedback'].some(
-            (allowed) =>
-              location.pathname === allowed ||
-              location.pathname.startsWith('/new-bill/') ||
-              location.pathname.startsWith('/order/') ||
-              (staffVis.canViewBarcodes && location.pathname.startsWith('/barcodes'))
-          ) ? (
+          {!isRouteAllowedForStaff(location.pathname, activeUser?.role || 'OWNER', staffVis) ? (
             <div className="max-w-md mx-auto my-12">
               <Panel className="p-7 text-center space-y-4">
                 <h1 className="font-display text-[20px] font-bold text-[var(--text-primary)]">
-                  Staff Counter Mode
+                  Access Restricted
                 </h1>
                 <p className="text-[13.5px] text-[var(--text-secondary)]">
-                  Sales history, transactions, suppliers, and financial totals are restricted to the Shop Owner.
+                  This section is hidden for <strong>{activeUser?.name || 'your account'}</strong>. Ask the Shop Owner to enable it in <strong>Staff &amp; PINs → Visibility &amp; Edit</strong>.
                 </p>
-                <Button variant="primary" className="w-full" onClick={() => navigate('/new-bill')}>
-                  <Plus size={16} /> Go to New Bill
+                <Button variant="primary" className="w-full" onClick={() => navigate(staffVis.canBill ? '/new-bill' : '/')}>
+                  <Plus size={16} /> {staffVis.canBill ? 'Go to New Bill' : 'Go to Home'}
                 </Button>
               </Panel>
             </div>
