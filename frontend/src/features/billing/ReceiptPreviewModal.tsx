@@ -5,7 +5,7 @@ import { Printer, MessageSquare, FileText } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import { formatDateTime, formatInr } from '../../domain/money';
 import { buildUpiUri } from '../../domain/billNumber';
-import { triggerSurfacePrint } from '../../domain/printHelper';
+import { triggerSurfacePrint, triggerThermalRollPrint } from '../../domain/printHelper';
 import { Button, Modal } from '../../components/ui';
 
 export function ReceiptPreviewModal({
@@ -21,7 +21,7 @@ export function ReceiptPreviewModal({
   const bill = useLiveQuery(() => db.bills.get(billId), [billId]);
   const lines = useLiveQuery(() => db.bill_lines.where('billId').equals(billId).toArray(), [billId]) || [];
   const [upiQrSvg, setUpiQrSvg] = useState<string>('');
-  const [paperMode, setPaperMode] = useState<'58MM' | '80MM' | 'A4'>('80MM');
+  const [paperMode, setPaperMode] = useState<'58MM' | '80MM' | 'A4'>('58MM');
 
   useEffect(() => {
     if (shop?.receiptPaperSize) setPaperMode(shop.receiptPaperSize);
@@ -72,13 +72,11 @@ export function ReceiptPreviewModal({
       status: 'PRINTED',
       previewText: `${bill.billNumber} · ${bill.customerName} · ${formatInr(bill.grandTotalPaise)}`,
     });
-    const pageCss =
-      mode === '58MM'
-        ? '@page { size: 58mm auto; margin: 0mm; }'
-        : mode === '80MM'
-        ? '@page { size: 80mm auto; margin: 0mm; }'
-        : '@page { size: A4 portrait; margin: 10mm; }';
-    triggerSurfacePrint(pageCss);
+    if (mode === 'A4') {
+      triggerSurfacePrint('@page { size: A4 portrait; margin: 10mm; }');
+    } else {
+      triggerThermalRollPrint(mode === '58MM' ? 58 : 80);
+    }
   };
 
   const handleWhatsApp = () => {
@@ -99,14 +97,30 @@ export function ReceiptPreviewModal({
       maxWidth="max-w-[460px]"
       footer={
         <>
+          <div className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-0.5 mr-auto">
+            {(['58MM', '80MM'] as const).map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => setPaperMode(sz)}
+                className={`h-7 px-2.5 rounded-full text-[11.5px] font-bold cursor-pointer sng-transition ${
+                  (paperMode === 'A4' ? '58MM' : paperMode) === sz
+                    ? 'bg-[var(--primary)] text-white'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                {sz === '58MM' ? '58mm' : '80mm'}
+              </button>
+            ))}
+          </div>
           <Button variant="secondary" size="sm" onClick={handleWhatsApp}>
             <MessageSquare size={14} /> WhatsApp
           </Button>
           <Button variant="secondary" size="sm" onClick={() => handlePrint('A4')}>
-            <FileText size={14} /> Print / PDF (A4)
+            <FileText size={14} /> A4
           </Button>
-          <Button variant="primary" size="sm" onClick={() => handlePrint(paperMode === '58MM' ? '58MM' : '80MM')}>
-            <Printer size={14} /> Print Thermal
+          <Button variant="primary" size="sm" onClick={() => handlePrint(paperMode === '80MM' ? '80MM' : '58MM')}>
+            <Printer size={14} /> Print {paperMode === '80MM' ? '80mm' : '58mm'}
           </Button>
         </>
       }

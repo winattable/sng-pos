@@ -4,7 +4,7 @@ import { Plus, Printer, Trash2, RotateCcw } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID, baseMeta } from '../../db/database';
 import type { PrinterConfig } from '../../db/types';
 import { formatDateTime, nowMs } from '../../domain/money';
-import { triggerSurfacePrint } from '../../domain/printHelper';
+import { triggerThermalRollPrint } from '../../domain/printHelper';
 import { useUiStore } from '../../store/uiStore';
 import { Badge, Button, Input, Modal, PageHeader, Panel, Select } from '../../components/ui';
 
@@ -114,7 +114,7 @@ export function PrintersPage() {
                               <div style="font-size:10px;">${new Date().toLocaleString('en-IN')}</div>
                             </div>`;
                           }
-                          triggerSurfacePrint(`@page { size: ${is58 ? '58mm' : '80mm'} auto; margin: 0mm; }`);
+                          triggerThermalRollPrint(is58 ? 58 : 80);
                         }}
                       >
                         <Printer size={13} /> Test
@@ -280,7 +280,7 @@ export function PrintersPage() {
                               <div style="border-top:1px dashed #000;margin:4px 0;padding-top:4px;">${j.previewText || j.referenceNo}</div>
                             </div>`;
                           }
-                          triggerSurfacePrint(`@page { size: ${is58 ? '58mm' : '80mm'} auto; margin: 0mm; }`);
+                          triggerThermalRollPrint(is58 ? 58 : 80);
                         }}
                       >
                         <RotateCcw size={13} /> Retry

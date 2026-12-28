@@ -31,7 +31,7 @@ import {
   type PaperLayout,
 } from '../../domain/barcode';
 import { formatInr, nowMs, parseRupeesToPaise } from '../../domain/money';
-import { triggerSurfacePrint } from '../../domain/printHelper';
+import { triggerSurfacePrint, triggerThermalRollPrint } from '../../domain/printHelper';
 import { useUiStore } from '../../store/uiStore';
 import {
   Badge,
@@ -580,7 +580,13 @@ export function BarcodesPage() {
         previewText: `${expanded[0]?.title || 'Labels'} × ${expanded.length}`,
       });
 
-      triggerSurfacePrint(pageCss);
+      if (layout === 'THERMAL_58MM') {
+        triggerThermalRollPrint(58);
+      } else if (layout === 'THERMAL_80MM') {
+        triggerThermalRollPrint(80);
+      } else {
+        triggerSurfacePrint(pageCss);
+      }
       return true;
     } catch {
       return false;

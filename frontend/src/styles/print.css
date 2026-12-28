@@ -62,7 +62,7 @@
     break-after: page;
   }
 
-  /* Thermal Roll Receipt — exact printable width, auto height, zero extra feed */
+  /* Thermal Roll Receipt — exact printable width, exact content height, zero extra feed */
   .print-receipt-58mm {
     width: 54mm;
     max-width: 54mm;
@@ -74,6 +74,8 @@
     margin: 0;
     color: #000000;
     background: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .print-receipt-80mm {
@@ -87,6 +89,8 @@
     margin: 0;
     color: #000000;
     background: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .print-receipt-a4 {
