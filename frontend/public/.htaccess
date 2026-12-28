@@ -1,6 +1,8 @@
 Options -MultiViews
 RewriteEngine On
 
+ErrorDocument 500 /500.html
+
 # Never rewrite PHP backend endpoints
 RewriteRule ^backend/ - [L]
 

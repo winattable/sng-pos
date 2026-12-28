@@ -3,13 +3,166 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SNG POS — Offline-First Counter POS</title>
+    <title>SNG POS — Offline-First Counter POS, GST Billing &amp; Barcode Software for India</title>
+    <meta
+      name="description"
+      content="SNG POS is a fast, offline-first POS billing, GST invoicing, inventory, thermal receipt (58mm/80mm), barcode label studio, and customer/supplier ledger web app for Indian retail, fashion, restaurant, bakery, salon, jewellery, gym, and kirana shops."
+    />
+    <meta
+      name="keywords"
+      content="SNG POS, offline POS India, GST billing software, 58mm thermal printer POS, fashion retail POS, restaurant KOT billing, barcode label printing software, kirana billing app, UPI QR receipt POS"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#1560E0" />
+    <link rel="canonical" href="http://sng.unaux.com/" />
+
+    <!-- Industry-Standard Favicons & Web Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SNG POS" />
+    <meta property="og:title" content="SNG POS — Offline-First Counter POS &amp; GST Billing Software" />
+    <meta
+      property="og:description"
+      content="Counter-grade offline-first POS for Indian shops: 58mm/80mm thermal receipts with UPI QR, adjustable barcode printing with auto-stock sync, GST reports, loyalty points, and 10 tailored business hubs."
+    />
+    <meta property="og:url" content="http://sng.unaux.com/" />
+    <meta property="og:image" content="http://sng.unaux.com/og-image.png" />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SNG POS — Offline-First Counter POS &amp; GST Billing" />
+    <meta
+      name="twitter:description"
+      content="Fast offline-first GST billing, 58mm/80mm direct thermal printing, barcode studio, inventory auto-deduction, and 2-year sales reports for Indian businesses."
+    />
+    <meta name="twitter:image" content="http://sng.unaux.com/og-image.png" />
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured Data (JSON-LD: Organization, SoftwareApplication & FAQPage) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "SNG POS",
+            "url": "http://sng.unaux.com/",
+            "logo": "http://sng.unaux.com/favicon-192x192.png",
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+91-73856-29784",
+              "contactType": "sales",
+              "areaServed": "IN",
+              "availableLanguage": ["English", "Hindi", "Marathi"]
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "SNG POS",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web, Android, Windows",
+            "url": "http://sng.unaux.com/",
+            "description": "Offline-first POS billing, GST invoicing, barcode label studio, inventory management, and direct thermal printing software built for Indian retail, fashion, restaurant, and service counters.",
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Basic Plan",
+                "priceCurrency": "INR",
+                "price": "5000"
+              },
+              {
+                "@type": "Offer",
+                "name": "Silver Plan",
+                "priceCurrency": "INR",
+                "price": "7000"
+              },
+              {
+                "@type": "Offer",
+                "name": "Gold Plan",
+                "priceCurrency": "INR",
+                "price": "10000"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does SNG POS work offline without an internet connection?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. SNG POS is built offline-first using local browser storage (IndexedDB), so billing, inventory updates, barcode printing, customer ledgers, and thermal receipts continue working smoothly even when internet drops."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which thermal printers and barcode sizes does SNG POS support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "SNG POS supports 58mm and 80mm thermal receipt printers (including direct RAW ESC/POS printing with zero blank paper feed) as well as 38x25mm, 40x30mm, 50x25mm, custom mm sticker rolls, and A4 3x8 (24 labels per sheet) barcode layouts."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can SNG POS print a UPI QR code for the exact bill amount?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Every receipt generates a scannable UPI QR code pre-filled with the exact Grand Total of the bill so customers can scan and pay immediately using any UPI app."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does automatic inventory sync work with Barcode Studio?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "When you create a product barcode in SNG POS and print labels, the printed label quantity can automatically be added to your inventory stock, and every completed bill automatically deducts sold quantities."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can shop owners restrict what staff members can see?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. In Staff & PINs, the owner sets granular per-staff visibility switches for Billing, Sales & Amounts, Inventory, Barcodes, Customers, Suppliers, Reports, Expenses, and Settings."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <!-- Google Analytics (GA4) Placeholder — Replace G-XXXXXXXXXX with your live Measurement ID -->
+    <script>
+      window.SNG_GA_ID = 'G-XXXXXXXXXX';
+      if (window.SNG_GA_ID && window.SNG_GA_ID !== 'G-XXXXXXXXXX') {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.SNG_GA_ID;
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', window.SNG_GA_ID);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

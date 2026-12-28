@@ -417,6 +417,10 @@ export function AppShell() {
   const helpItems: SubItem[] = [
     { label: 'Help & Support', to: '/help', icon: <HelpCircle size={16} /> },
     { label: 'Send Feedback', to: '/feedback', icon: <MessageSquare size={16} /> },
+    { label: 'About & FAQ', to: '/about', icon: <FileText size={16} /> },
+    { label: 'Contact Us', to: '/contact', icon: <MessageSquare size={16} /> },
+    { label: 'Privacy Policy', to: '/privacy', icon: <ShieldCheck size={16} /> },
+    { label: 'Terms & Conditions', to: '/terms', icon: <FileText size={16} /> },
   ];
 
   const hubRoute = bizMeta.hubRoute;

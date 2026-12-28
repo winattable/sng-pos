@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /contact
+Allow: /privacy
+Allow: /terms
+Allow: /faq
+Allow: /login
+Disallow: /backend/
+
+Sitemap: http://sng.unaux.com/sitemap.xml

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, ShieldCheck, ArrowRight, RotateCcw, CheckCircle2, KeyRound } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../../db/database';
 import { loadDemoSample } from '../../db/repositories';
 import { BUSINESS_TYPE_LIST, getBusinessTypeMeta, type BusinessTypeCode } from '../../domain/businessTypes';
+import { usePageSeo } from '../../domain/seo';
 import { useUiStore } from '../../store/uiStore';
 import { Badge, Button, HighlightCard, Input, Panel, Select } from '../../components/ui';
 
@@ -11,6 +12,12 @@ export const DEMO_LOGIN_EMAIL = 'demo@sngpos.in';
 export const DEMO_LOGIN_PASS = 'SngDemo@2026';
 
 export function LoginPage() {
+  usePageSeo({
+    title: 'Sign In — SNG POS Offline-First Counter POS & GST Billing',
+    description:
+      'Sign in to SNG POS with your Email ID and OTP, or launch the instant business-specific demo for Fashion Retail, General Store, Restaurant, Bakery, Salon, Jewellery, Gym, Books, or Footwear.',
+    path: '/login',
+  });
   const navigate = useNavigate();
   const loginWithEmail = useUiStore((s) => s.loginWithEmail);
   const pushToast = useUiStore((s) => s.pushToast);
@@ -347,6 +354,25 @@ export function LoginPage() {
             ))}
           </Select>
         </HighlightCard>
+
+        {/* Crawl-friendly Public Links Footer */}
+        <footer className="pt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12.5px] text-[var(--text-secondary)]">
+          <Link to="/about" className="hover:text-[var(--primary)] font-medium">
+            About Us
+          </Link>
+          <Link to="/faq" className="hover:text-[var(--primary)] font-medium">
+            FAQ
+          </Link>
+          <Link to="/contact" className="hover:text-[var(--primary)] font-medium">
+            Contact
+          </Link>
+          <Link to="/privacy" className="hover:text-[var(--primary)] font-medium">
+            Privacy
+          </Link>
+          <Link to="/terms" className="hover:text-[var(--primary)] font-medium">
+            Terms
+          </Link>
+        </footer>
       </div>
     </div>
   );

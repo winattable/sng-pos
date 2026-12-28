@@ -1172,6 +1172,8 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                         <img
                           src={imgSrc(v.imageUrl)}
                           alt={v.styleName}
+                          loading="lazy"
+                          decoding="async"
                           className="w-9 h-9 rounded-[8px] object-cover border border-[var(--border-subtle)]"
                         />
                         {v.styleName}
