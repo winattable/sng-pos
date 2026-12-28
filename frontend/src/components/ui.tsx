@@ -427,23 +427,23 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative z-10 w-full ${maxWidth} max-h-[90vh] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] flex flex-col overflow-hidden shadow-2xl`}
+        className={`relative z-10 w-full ${maxWidth} max-h-[92dvh] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] flex flex-col overflow-hidden shadow-2xl`}
       >
-        <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 shrink-0">
+          <h2 className="font-display text-[16.5px] sm:text-[17px] font-bold tracking-[-0.015em] text-[var(--text-primary)] truncate">
             {title}
           </h2>
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="w-9 h-9 rounded-full bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer shrink-0"
           >
             <X size={17} />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">{children}</div>
         {footer && (
-          <div className="px-6 py-4 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2.5">
+          <div className="px-4 sm:px-6 py-3.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-end gap-2 shrink-0 bg-[var(--bg-surface)]">
             {footer}
           </div>
         )}
