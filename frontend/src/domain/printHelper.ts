@@ -189,7 +189,10 @@ function buildStandaloneReceiptHtml(
       </table>
     </td>
   </tr></table>
-  <div class="footer">${escapeHtml(data.footer)}</div>
+  <div class="footer">
+    <div>${escapeHtml(data.footer)}</div>
+    <div style="margin-top:6px;font-weight:700;font-size:10.5px;">Powered by SNG POS · Smart Billing &amp; POS · +91 73856 29784</div>
+  </div>
 </body></html>`;
   }
 

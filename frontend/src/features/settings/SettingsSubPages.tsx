@@ -398,6 +398,7 @@ export function LoyaltyDiscountsSettingsPage() {
   const [autoDiscountEnabled, setAutoDiscountEnabled] = useState(false);
   const [autoDiscountPct, setAutoDiscountPct] = useState('5');
   const [autoDiscountMinRupees, setAutoDiscountMinRupees] = useState('500');
+  const [simBillRupees, setSimBillRupees] = useState(1000);
 
   useEffect(() => {
     if (!shop) return;
@@ -412,10 +413,14 @@ export function LoyaltyDiscountsSettingsPage() {
     setAutoDiscountMinRupees(((shop.autoDiscountMinBillPaise ?? 50000) / 100).toString());
   }, [shop?.id]);
 
-  const previewEarnedPts = loyaltyEnabled ? Math.max(0, Math.round((Number(ptsPer100) || 0) * 10)) : 0;
+  const simBillPaise = simBillRupees * 100;
+  const previewEarnedPts = loyaltyEnabled
+    ? Math.max(0, Math.round(((Number(ptsPer100) || 0) * simBillRupees) / 100))
+    : 0;
+  const previewEarnedValuePaise = previewEarnedPts * Math.max(10, parseRupeesToPaise(rupeePerPt) || 100);
   const previewAutoDiscPaise =
-    autoDiscountEnabled && 100000 >= parseRupeesToPaise(autoDiscountMinRupees)
-      ? Math.floor((100000 * Math.min(50, Math.max(0, Number(autoDiscountPct) || 0))) / 100)
+    autoDiscountEnabled && simBillPaise >= parseRupeesToPaise(autoDiscountMinRupees)
+      ? Math.floor((simBillPaise * Math.min(50, Math.max(0, Number(autoDiscountPct) || 0))) / 100)
       : 0;
 
   const handleSave = async () => {
@@ -442,24 +447,62 @@ export function LoyaltyDiscountsSettingsPage() {
         subtitle="Reward repeat customers with points and automatic discounts at POS checkout."
       />
 
-      {/* Live Preview Calculator */}
-      <HighlightCard className="p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-[12.5px] font-bold uppercase tracking-wide text-[var(--primary)]">
-            Live Checkout Preview (₹1,000 Bill)
+      {/* Live Interactive Checkout Simulator + Loyalty Card Preview */}
+      <HighlightCard className="p-5 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="w-10 h-10 rounded-[12px] bg-[#FEF3C7] dark:bg-[#451A03] text-[#D97706] dark:text-[#FBBF24] flex items-center justify-center shrink-0">
+              <Gift size={20} />
+            </span>
+            <div>
+              <div className="text-[12px] font-bold uppercase tracking-wide text-[var(--primary)]">
+                Live Loyalty &amp; Cashback Simulator
+              </div>
+              <div className="font-display text-[17px] font-bold text-[var(--text-primary)]">
+                On a ₹{simBillRupees.toLocaleString('en-IN')} bill → earns{' '}
+                <span className="text-[var(--primary)]">{previewEarnedPts} pts</span>{' '}
+                <span className="text-[13px] text-[var(--text-secondary)]">
+                  ({formatInr(previewEarnedValuePaise)} value)
+                </span>{' '}
+                · auto discount{' '}
+                <span className="text-[var(--growth-green)]">{formatInr(previewAutoDiscPaise)}</span>
+              </div>
+            </div>
           </div>
-          <div className="mt-1 font-display text-[17px] font-bold text-[var(--text-primary)]">
-            On a ₹1,000 bill → earns <span className="text-[var(--primary)]">{previewEarnedPts} pts</span> · auto discount{' '}
-            <span className="text-[var(--growth-green)]">{formatInr(previewAutoDiscPaise)}</span>
-          </div>
+          <Badge tone={loyaltyEnabled || autoDiscountEnabled ? 'positive' : 'neutral'}>
+            {loyaltyEnabled || autoDiscountEnabled ? 'Active on POS' : 'Paused'}
+          </Badge>
         </div>
-        <Badge tone={loyaltyEnabled || autoDiscountEnabled ? 'positive' : 'neutral'}>
-          {loyaltyEnabled || autoDiscountEnabled ? 'Active on POS' : 'Paused'}
-        </Badge>
+
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <span className="text-[12px] font-semibold text-[var(--text-secondary)] mr-1">Test bill:</span>
+          {[500, 1000, 2500, 5000].map((amt) => (
+            <button
+              key={amt}
+              type="button"
+              onClick={() => setSimBillRupees(amt)}
+              className={`h-7 px-3 rounded-full text-[12px] font-mono-code font-bold border cursor-pointer sng-transition ${
+                simBillRupees === amt
+                  ? 'bg-[var(--primary)] border-[var(--primary)] text-white'
+                  : 'bg-[var(--bg-surface)] border-[var(--highlight-border)] text-[var(--text-primary)] hover:border-[var(--primary)]'
+              }`}
+            >
+              ₹{amt.toLocaleString('en-IN')}
+            </button>
+          ))}
+        </div>
       </HighlightCard>
 
       {/* Loyalty Points Card */}
       <Panel className="p-6 space-y-4">
+        <div className="flex items-center gap-2.5 pb-1">
+          <span className="w-8 h-8 rounded-[10px] bg-[#FEF3C7] dark:bg-[#451A03] text-[#D97706] dark:text-[#FBBF24] flex items-center justify-center shrink-0">
+            <Gift size={16} />
+          </span>
+          <span className="font-display text-[15.5px] font-bold text-[var(--text-primary)]">
+            Loyalty Cashback Points
+          </span>
+        </div>
         <ToggleRow
           label="Enable Loyalty Points"
           hint="Named customers earn points on every eligible bill and can spend them like UPI cashback coins at POS checkout."

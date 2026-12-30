@@ -186,9 +186,14 @@ export function buildEscPosReceiptBytes(params: {
     }
   }
 
-  // Footer
+  // Footer + SNG POS Brand Marketing Footer
   align(1);
   line(shop.receiptFooter || 'Thank you for shopping with us!');
+  line(dash);
+  bold(true);
+  line('* Powered by SNG POS *');
+  bold(false);
+  line('Smart Billing | +91 73856 29784');
 
   // Exactly 3 short feed lines so tear-bar aligns cleanly with ZERO blank roll waste
   push(LF, LF, LF);

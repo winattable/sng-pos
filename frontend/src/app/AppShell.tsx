@@ -87,6 +87,7 @@ interface SubItem {
   label: string;
   to: string;
   icon: React.ReactNode;
+  iconTone?: string;
 }
 
 function SidebarAccordion({
@@ -156,7 +157,13 @@ function SidebarAccordion({
                 }`
               }
             >
-              <span className="shrink-0">{it.icon}</span>
+              {it.iconTone ? (
+                <span className={`w-6 h-6 rounded-[8px] flex items-center justify-center shrink-0 ${it.iconTone}`}>
+                  {it.icon}
+                </span>
+              ) : (
+                <span className="shrink-0">{it.icon}</span>
+              )}
               <span className="truncate">{it.label}</span>
             </NavLink>
           ))}
@@ -395,20 +402,61 @@ export function AppShell() {
 
   const moreToolItems: SubItem[] = [
     ...(entitlements.hasDualOrMultiAccess
-      ? [{ label: 'Staff & PINs', to: '/staff', icon: <ShieldCheck size={16} /> }]
+      ? [
+          {
+            label: 'Staff & PINs',
+            to: '/staff',
+            icon: <ShieldCheck size={14} />,
+            iconTone: 'bg-[#E3EEFF] dark:bg-[#1A335C] text-[#1560E0] dark:text-[#60A5FA]',
+          },
+        ]
       : []),
     ...(entitlements.hasOwnerPrivatePanel
-      ? [{ label: 'Festival Greetings', to: '/greetings', icon: <Sparkles size={16} /> }]
+      ? [
+          {
+            label: 'Festival Greetings',
+            to: '/greetings',
+            icon: <Sparkles size={14} />,
+            iconTone: 'bg-[#FCE7F3] dark:bg-[#500724] text-[#DB2777] dark:text-[#F472B6]',
+          },
+        ]
       : []),
-    { label: 'Plan & Subscription', to: '/premium', icon: <Crown size={16} /> },
-    { label: 'Referrals', to: '/referrals', icon: <Share2 size={16} /> },
-    { label: 'Super Admin / Sales HQ', to: '/super-admin', icon: <ShieldCheck size={16} /> },
+    {
+      label: 'Plan & Subscription',
+      to: '/premium',
+      icon: <Crown size={14} />,
+      iconTone: 'bg-[#FEF3C7] dark:bg-[#451A03] text-[#D97706] dark:text-[#FBBF24]',
+    },
+    {
+      label: 'Referrals',
+      to: '/referrals',
+      icon: <Share2 size={14} />,
+      iconTone: 'bg-[#DCFCE7] dark:bg-[#14532D] text-[#149E4B] dark:text-[#4ADE80]',
+    },
+    {
+      label: 'Super Admin / Sales HQ',
+      to: '/super-admin',
+      icon: <ShieldCheck size={14} />,
+      iconTone: 'bg-[#F3E8FF] dark:bg-[#3B0764] text-[#7C3AED] dark:text-[#C084FC]',
+    },
   ];
 
   const settingsItems: SubItem[] = [
-    { label: 'Shop Profile', to: '/settings/profile', icon: <Store size={16} /> },
+    {
+      label: 'Shop Profile',
+      to: '/settings/profile',
+      icon: <Store size={14} />,
+      iconTone: 'bg-[#E3EEFF] dark:bg-[#1A335C] text-[#1560E0] dark:text-[#60A5FA]',
+    },
     ...(entitlements.hasLoyaltyCard
-      ? [{ label: 'Loyalty & Discounts', to: '/settings/loyalty', icon: <Gift size={16} /> }]
+      ? [
+          {
+            label: 'Loyalty & Discounts',
+            to: '/settings/loyalty',
+            icon: <Gift size={14} />,
+            iconTone: 'bg-[#FEF3C7] dark:bg-[#451A03] text-[#D97706] dark:text-[#FBBF24]',
+          },
+        ]
       : []),
     { label: 'Billing Options', to: '/settings/billing', icon: <Sliders size={16} /> },
     { label: 'Payments & GST', to: '/settings/payments-gst', icon: <Landmark size={16} /> },

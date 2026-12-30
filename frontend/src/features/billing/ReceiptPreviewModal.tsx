@@ -370,6 +370,19 @@ export function ReceiptPreviewModal({
             {shop.receiptFooter}
           </div>
         )}
+
+        {/* SNG POS Organic Brand Footer */}
+        <div className="mt-2.5 pt-2 border-t border-dashed border-zinc-300 flex flex-col items-center gap-0.5 text-center">
+          <div className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-zinc-800">
+            <span className="px-1.5 py-0.5 rounded bg-[#1560E0] text-white font-brand text-[9px] leading-none">
+              SNG
+            </span>
+            <span>Powered by SNG POS</span>
+          </div>
+          <div className="text-[9.5px] text-zinc-500">
+            Smart Billing &amp; POS · +91 73856 29784
+          </div>
+        </div>
       </div>
     </Modal>
   );
