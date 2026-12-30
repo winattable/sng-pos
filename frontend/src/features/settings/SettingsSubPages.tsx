@@ -193,8 +193,10 @@ export function ShopProfileSettingsPage() {
   const [logoDataUrl, setLogoDataUrl] = useState<string | undefined>();
   const [err, setErr] = useState('');
 
+  const [initializedShopId, setInitializedShopId] = useState<string | null>(null);
+
   useEffect(() => {
-    if (!shop) return;
+    if (!shop || initializedShopId === shop.id) return;
     setName(shop.name);
     setBusinessType(shop.businessType);
     setOwnerName(shop.ownerName);
@@ -202,7 +204,8 @@ export function ShopProfileSettingsPage() {
     setAddress(shop.address);
     setGstin(shop.gstin);
     setLogoDataUrl(shop.logoDataUrl);
-  }, [shop?.id, shop?.name, shop?.businessType, shop?.logoDataUrl]);
+    setInitializedShopId(shop.id);
+  }, [shop, initializedShopId]);
 
   const handleLogoFile = (file: File | undefined) => {
     if (!file) return;
@@ -211,42 +214,44 @@ export function ShopProfileSettingsPage() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       const raw = typeof reader.result === 'string' ? reader.result : '';
       if (!raw) return;
-      // Resize large logos cleanly to max 320x320 for fast local storage & crisp circular avatar
+      // Show preview & save immediately so it works instantaneously on every device
+      setLogoDataUrl(raw);
+      await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: raw, updatedAt: nowMs() });
+      pushToast({ message: 'Profile logo uploaded & saved!' });
+
+      // Optimize large images in background to max 320x320
       const img = new Image();
       img.onload = async () => {
-        const maxSide = 320;
-        let w = img.width;
-        let h = img.height;
-        if (w > maxSide || h > maxSide) {
-          const ratio = Math.min(maxSide / w, maxSide / h);
-          w = Math.max(1, Math.round(w * ratio));
-          h = Math.max(1, Math.round(h * ratio));
+        try {
+          const maxSide = 320;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, w, h);
+              const resized = canvas.toDataURL('image/png', 0.9);
+              setLogoDataUrl(resized);
+              await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: resized, updatedAt: nowMs() });
+            }
+          }
+        } catch {
+          // Keep raw DataURL already saved above
         }
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/png', 0.9);
-          setLogoDataUrl(dataUrl);
-          await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: dataUrl, updatedAt: nowMs() });
-          pushToast({ message: 'Profile logo updated!' });
-        } else {
-          setLogoDataUrl(raw);
-          await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: raw, updatedAt: nowMs() });
-          pushToast({ message: 'Profile logo updated!' });
-        }
-      };
-      img.onerror = async () => {
-        setLogoDataUrl(raw);
-        await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: raw, updatedAt: nowMs() });
-        pushToast({ message: 'Profile logo updated!' });
       };
       img.src = raw;
+    };
+    reader.onerror = () => {
+      pushToast({ message: 'Could not read that image file. Try a PNG or JPG.', tone: 'danger' });
     };
     reader.readAsDataURL(file);
   };
