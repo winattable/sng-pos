@@ -12,6 +12,8 @@ import {
   User as UserIcon,
   Coins,
   Tag,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { db, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill, findOrCreateCustomerForBill } from '../../db/repositories';
@@ -72,6 +74,7 @@ export function BillingPage() {
 
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [showLastPrice, setShowLastPrice] = useState(false);
   const [dietaryFilter, setDietaryFilter] = useState<string>('ALL');
   const [cart, setCart] = useState<CartLine[]>([]);
   const [selectedLineKey, setSelectedLineKey] = useState<string | null>(null);
@@ -462,14 +465,34 @@ export function BillingPage() {
       {/* LEFT 62% (7 cols): Scan/Search + Category Pills + Soft Rounded Item Grid */}
       <div className="lg:col-span-7 space-y-3.5">
         <div className="sticky top-[64px] z-20 bg-[var(--bg-canvas)] pt-1 pb-2 space-y-3">
-          <SearchField
-            ref={searchRef}
-            data-page-search="true"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={handleSearchKeyDown}
-            placeholder="Scan barcode or search item by name / SKU… (Enter adds exact match)"
-          />
+          <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0">
+              <SearchField
+                ref={searchRef}
+                data-page-search="true"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                placeholder="Scan barcode or search item by name / SKU… (Enter adds exact match)"
+              />
+            </div>
+            <button
+              type="button"
+              data-testid="toggle_last_price_btn"
+              onClick={() => setShowLastPrice((v) => !v)}
+              title="Show or hide product Last Final Price (hidden from customers by default)"
+              className={`h-11 px-3.5 rounded-[16px] border text-[12.5px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer sng-transition ${
+                showLastPrice
+                  ? 'bg-[var(--warning-soft)] border-[var(--warning)]/40 text-[var(--warning)]'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]'
+              }`}
+            >
+              {showLastPrice ? <EyeOff size={15} /> : <Eye size={15} />}
+              <span className="hidden sm:inline">
+                {showLastPrice ? 'Hide Last Price' : 'Last Price'}
+              </span>
+            </button>
+          </div>
 
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
             <FilterPill
@@ -560,6 +583,11 @@ export function BillingPage() {
                       {it.stockQuantity} {it.unit}
                     </Badge>
                   </div>
+                  {showLastPrice && (
+                    <div className="mt-1.5 px-2 py-0.5 rounded-[8px] bg-[var(--warning-soft)] text-[var(--warning)] text-[11px] font-mono-code font-bold tabular-nums inline-block w-fit">
+                      Last: {formatInr(it.costPricePaise > 0 ? it.costPricePaise : Math.round(it.salePricePaise * 0.85))}
+                    </div>
+                  )}
                 </button>
               );
             })}

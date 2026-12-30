@@ -275,15 +275,9 @@ export function buildEscPosBarcodeLabelsBytes(params: {
       totalPrinted++;
 
       align(1);
-      if (b.showShopName && shopName) {
-        line(shopName.slice(0, cols));
-      }
       bold(true);
-      line(b.title.slice(0, cols));
+      line(`${b.title}${b.extraLine ? ` (${b.extraLine})` : ''}`.slice(0, cols));
       bold(false);
-      if (b.extraLine) {
-        line(b.extraLine.slice(0, cols));
-      }
 
       const rawVal = b.codeValue.trim();
       if (b.symbology === 'QR_CODE') {
@@ -325,13 +319,12 @@ export function buildEscPosBarcodeLabelsBytes(params: {
         line(rawVal);
       }
 
-      // MRP, Shop Price & Discount line
+      // MRP & Shop Name + Final Price (NO Discount)
       const parts: string[] = [];
       if (b.showMrp && b.mrpPaise > 0) parts.push(`MRP ${fmtRs(b.mrpPaise)}`);
-      if (b.showPrice && b.pricePaise > 0) parts.push(`Shop ${fmtRs(b.pricePaise)}`);
-      if (b.showDiscount !== false && b.mrpPaise > 0 && b.pricePaise > 0 && b.mrpPaise > b.pricePaise) {
-        const pct = Math.round(((b.mrpPaise - b.pricePaise) / b.mrpPaise) * 100);
-        parts.push(`${pct}% OFF`);
+      if (b.showPrice && b.pricePaise > 0) {
+        const shopTag = b.showShopName && shopName ? shopName.slice(0, 14) : 'Final';
+        parts.push(`${shopTag} ${fmtRs(b.pricePaise)}`);
       }
       if (parts.length > 0) {
         bold(true);

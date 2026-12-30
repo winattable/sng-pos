@@ -22,6 +22,8 @@ import {
   Trash2,
   Coins,
   Upload,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { db, baseMeta, DEFAULT_SHOP_ID } from '../../db/database';
 import { completeBill, findOrCreateCustomerForBill } from '../../db/repositories';
@@ -119,6 +121,7 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
   const [tab, setTab] = useState<'POS' | 'CATALOGUE' | 'TAX' | 'ALTERATIONS'>('POS');
   const [search, setSearch] = useState('');
   const [selectedCat, setSelectedCat] = useState<string>('ALL');
+  const [showLastPrice, setShowLastPrice] = useState(false);
   const [cart, setCart] = useState<FashionCartLine[]>([]);
   const [customerId, setCustomerId] = useState<string>('customer_cash_sale');
   const [customerNameInput, setCustomerNameInput] = useState('');
@@ -583,26 +586,48 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* LEFT: Search + Visual Category Tiles + Visual Apparel Photo Grid (full width on catalogue, 8 cols on New Bill) */}
           <div className={billingOnly ? 'lg:col-span-8 space-y-4' : 'lg:col-span-12 space-y-4'}>
-            <SearchField
-              data-page-search="true"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && search.trim()) {
-                  const q = search.trim().toLowerCase();
-                  const exact = variants.find(
-                    (v) => v.barcode.toLowerCase() === q || v.sku.toLowerCase() === q
-                  );
-                  if (exact) {
-                    e.preventDefault();
-                    addToCart(exact);
-                    setSearch('');
-                    pushToast({ message: `Added ${exact.styleName} (${exact.size})` });
-                  }
-                }
-              }}
-              placeholder="Scan barcode or search Shirt, T-Shirt, Jeans, Shoes, Jacket…"
-            />
+            <div className="flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <SearchField
+                  data-page-search="true"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && search.trim()) {
+                      const q = search.trim().toLowerCase();
+                      const exact = variants.find(
+                        (v) => v.barcode.toLowerCase() === q || v.sku.toLowerCase() === q
+                      );
+                      if (exact) {
+                        e.preventDefault();
+                        addToCart(exact);
+                        setSearch('');
+                        pushToast({ message: `Added ${exact.styleName} (${exact.size})` });
+                      }
+                    }
+                  }}
+                  placeholder="Scan barcode or search Shirt, T-Shirt, Jeans, Shoes, Jacket…"
+                />
+              </div>
+              {billingOnly && (
+                <button
+                  type="button"
+                  data-testid="toggle_last_price_btn"
+                  onClick={() => setShowLastPrice((v) => !v)}
+                  title="Show or hide product Last Final Price (hidden from customers by default)"
+                  className={`h-11 px-3.5 rounded-[16px] border text-[12.5px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer sng-transition ${
+                    showLastPrice
+                      ? 'bg-[var(--warning-soft)] border-[var(--warning)]/40 text-[var(--warning)]'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]'
+                  }`}
+                >
+                  {showLastPrice ? <EyeOff size={15} /> : <Eye size={15} />}
+                  <span className="hidden sm:inline">
+                    {showLastPrice ? 'Hide Last Price' : 'Last Price'}
+                  </span>
+                </button>
+              )}
+            </div>
 
             {/* Visual Category Tile Strip */}
             <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
@@ -680,6 +705,11 @@ export function FashionHub({ billingOnly = false }: { billingOnly?: boolean } = 
                             <Badge tone="accent">{v.size}</Badge>
                           </div>
                         </div>
+                        {showLastPrice && (
+                          <div className="mt-1.5 px-2 py-0.5 rounded-[8px] bg-[var(--warning-soft)] text-[var(--warning)] text-[11px] font-mono-code font-bold tabular-nums inline-block">
+                            Last: {formatInr(Math.round(v.salePaise * 0.8))}
+                          </div>
+                        )}
                       </div>
                     </button>
                   );

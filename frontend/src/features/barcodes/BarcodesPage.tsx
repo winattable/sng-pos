@@ -53,18 +53,6 @@ import {
   Select,
 } from '../../components/ui';
 
-function computeLabelDiscount(mrpPaise: number, pricePaise: number): {
-  savingsPaise: number;
-  percent: number;
-} | null {
-  if (mrpPaise > 0 && pricePaise > 0 && mrpPaise > pricePaise) {
-    const savingsPaise = mrpPaise - pricePaise;
-    const percent = Math.round((savingsPaise / mrpPaise) * 100);
-    return { savingsPaise, percent };
-  }
-  return null;
-}
-
 const BARCODE_SIZE_PREFS_KEY = 'sng_barcode_size_prefs';
 
 interface BarcodeSizePrefs {
@@ -91,12 +79,13 @@ function loadSizePrefs(): BarcodeSizePrefs {
   } catch {
     // ignore
   }
-  return {
-    barcodeWidthPct: 100,
-    barcodeHeightPx: 44,
-    customWidthMm: 50,
-    customHeightMm: 30,
-  };
+    return {
+      barcodeWidthPct: 100,
+      barcodeHeightPx: 36,
+      customWidthMm: 38,
+      customHeightMm: 25,
+      paperLayout: 'ROLL_38X25MM',
+    };
 }
 
 function saveSizePrefs(prefs: BarcodeSizePrefs) {
@@ -191,7 +180,7 @@ export function BarcodesPage() {
   const [mrpStr, setMrpStr] = useState('');
   const [skuOrTag, setSkuOrTag] = useState('');
   const [extraLine, setExtraLine] = useState('');
-  const [paperLayout, setPaperLayout] = useState<PaperLayout>('ROLL_50X25MM');
+  const [paperLayout, setPaperLayout] = useState<PaperLayout>('ROLL_38X25MM');
   const [linkedItemId, setLinkedItemId] = useState<string>('');
   const [saveBackToItem, setSaveBackToItem] = useState(true);
   const [showShopName, setShowShopName] = useState(true);
@@ -211,7 +200,7 @@ export function BarcodesPage() {
 
   // Quick Print Modal
   const [printTarget, setPrintTarget] = useState<SavedBarcode | null>(null);
-  const [printLayout, setPrintLayout] = useState<PaperLayout>('ROLL_50X25MM');
+  const [printLayout, setPrintLayout] = useState<PaperLayout>('ROLL_38X25MM');
   const [printWidthPct, setPrintWidthPct] = useState<number>(100);
   const [printHeightPx, setPrintHeightPx] = useState<number>(44);
   const [printCustomW, setPrintCustomW] = useState<number>(50);
@@ -301,13 +290,7 @@ export function BarcodesPage() {
     setExtraLine('');
     setLinkedItemId('');
     setSaveBackToItem(true);
-    const defaultPrinterLayout: PaperLayout =
-      prefs.paperLayout ||
-      (shop?.receiptPaperSize === '58MM'
-        ? 'THERMAL_58MM'
-        : shop?.receiptPaperSize === '80MM'
-        ? 'THERMAL_80MM'
-        : 'ROLL_50X25MM');
+    const defaultPrinterLayout: PaperLayout = prefs.paperLayout || 'ROLL_38X25MM';
     setPaperLayout(defaultPrinterLayout);
     setBarcodeWidthPct(prefs.barcodeWidthPct);
     setBarcodeHeightPx(prefs.barcodeHeightPx);
@@ -510,7 +493,6 @@ export function BarcodesPage() {
       }
 
       const labelHtmlPromises = expanded.map(async (b, idx) => {
-        const preset = getPurposePreset(b.purpose);
         const wPct = Math.min(140, Math.max(50, sizeOverride?.widthPct ?? b.barcodeWidthPct ?? 100));
         const hPx = Math.min(90, Math.max(22, sizeOverride?.heightPx ?? b.barcodeHeightPx ?? 44));
         const barcodeWidthMm = Math.min(basePrintableMm, Number(((basePrintableMm * wPct) / 100).toFixed(1)));
@@ -539,37 +521,25 @@ export function BarcodesPage() {
           ? `width:${effectiveWidthMm}mm;min-height:${effectiveHeightMm}mm;padding:1.5mm;border:none;box-sizing:border-box;font-family:Inter,sans-serif;color:#000;`
           : `width:100%;min-height:${effectiveHeightMm}mm;padding:2mm;box-sizing:border-box;font-family:Inter,sans-serif;color:#000;`;
 
-        const disc = computeLabelDiscount(b.mrpPaise, b.pricePaise);
         const priceParts: string[] = [];
         if (b.showMrp && b.mrpPaise > 0) {
-          priceParts.push(
-            `<span style="font-size:7.5px;font-weight:500;${
-              disc ? 'text-decoration:line-through;color:#555;' : ''
-            }">MRP ${formatInr(b.mrpPaise)}</span>`
-          );
+          priceParts.push(`<span style="font-size:7.5px;font-weight:600;">MRP: ${formatInr(b.mrpPaise)}</span>`);
         }
         if (b.showPrice && b.pricePaise > 0) {
-          priceParts.push(`<span style="font-size:9px;font-weight:700;">Shop ${formatInr(b.pricePaise)}</span>`);
-        }
-        if (b.showDiscount !== false && disc) {
-          priceParts.push(
-            `<span style="font-size:7.5px;font-weight:700;border:1px solid #000;padding:0 3px;border-radius:2px;">${disc.percent}% OFF</span>`
-          );
+          const shopPrefix = b.showShopName && shop?.name ? `${shop.name}: ` : 'Final: ';
+          priceParts.push(`<span style="font-size:8.5px;font-weight:700;">${shopPrefix}${formatInr(b.pricePaise)}</span>`);
         }
 
         return `
           <div class="print-label-cell ${breakClass}" style="${cellStyle}">
-            ${b.showShopName && shop?.name ? `<div style="font-size:8px;font-weight:600;">${shop.name}</div>` : ''}
-            <div style="font-size:9.5px;font-weight:600;line-height:1.2;margin-top:1px;">
-              ${b.showPurposeBadge ? `<span style="font-size:7px;border:1px solid #000;padding:0 2px;margin-right:3px;">${preset.badge}</span>` : ''}
-              ${b.title}
+            <div style="font-size:8.5px;font-weight:700;line-height:1.15;">
+              ${b.title}${b.extraLine ? ` (${b.extraLine})` : ''}
             </div>
-            ${b.extraLine ? `<div style="font-size:7.5px;color:#333;">${b.extraLine}</div>` : ''}
-            <div style="margin:2px 0;max-width:100%;">${graphic}</div>
-            ${b.showCodeText ? `<div style="font-size:8px;font-family:'JetBrains Mono',monospace;">${b.codeValue}</div>` : ''}
+            <div style="margin:1.5px 0;max-width:100%;">${graphic}</div>
+            ${b.showCodeText ? `<div style="font-size:7.5px;font-family:'JetBrains Mono',monospace;">${b.codeValue}</div>` : ''}
             ${
               priceParts.length > 0
-                ? `<div style="display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:2px;">${priceParts.join('')}</div>`
+                ? `<div style="display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:1.5px;">${priceParts.join('')}</div>`
                 : ''
             }
           </div>
@@ -1022,23 +992,17 @@ export function BarcodesPage() {
         }
       >
         <div className="space-y-4">
-          {/* Live Printable SVG Preview Pinned at Top */}
-          <div className="p-3.5 rounded-[8px] bg-white text-black border border-[var(--border-strong)] flex flex-col items-center text-center">
-            {showShopName && shop?.name && (
-              <div className="text-[10px] font-semibold tracking-wide uppercase text-zinc-700">
-                {shop.name}
-              </div>
-            )}
-            <div className="text-[13px] font-semibold mt-0.5 flex items-center gap-1.5">
-              {showPurposeBadge && (
-                <span className="text-[9px] font-bold px-1 py-0.2 border border-black rounded-[2px]">
-                  {currentPreset.badge}
+          {/* Live Printable 38×25mm Sticker Preview Pinned at Top */}
+          <div className="p-3.5 rounded-[12px] bg-white text-black border border-[var(--border-strong)] flex flex-col items-center text-center max-w-[300px] mx-auto w-full">
+            <div className="text-[12.5px] font-bold leading-tight">
+              <span>{title.trim() || 'Product Name'}</span>
+              {extraLine.trim() && (
+                <span className="ml-1.5 text-[11px] font-semibold text-zinc-600">
+                  ({extraLine.trim()})
                 </span>
               )}
-              <span>{title.trim() || 'Product Name'}</span>
             </div>
-            {extraLine && <div className="text-[10.5px] text-zinc-600">{extraLine}</div>}
-            <div className="my-2 w-full flex justify-center">
+            <div className="my-1.5 w-full flex justify-center">
               {codeValidation.valid ? (
                 <BarcodeGraphic
                   symbology={symbology}
@@ -1051,41 +1015,24 @@ export function BarcodesPage() {
               )}
             </div>
             {showCodeText && codeValidation.valid && (
-              <div className="font-mono-code text-[11px]">{codeValidation.normalized}</div>
+              <div className="font-mono-code text-[10.5px] text-zinc-800">
+                {codeValidation.normalized}
+              </div>
             )}
             {(() => {
               const mrpP = parseRupeesToPaise(mrpStr);
               const shopP = parseRupeesToPaise(priceStr);
-              const disc = computeLabelDiscount(mrpP, shopP);
-              const hasAny = (showMrp && mrpP > 0) || (showPrice && shopP > 0);
-              if (!hasAny) {
-                return (
-                  <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[11px] text-zinc-400 tabular-nums">
-                    <span>MRP: ₹0</span>
-                    <span>·</span>
-                    <span>Shop Price: ₹0</span>
-                    <span>·</span>
-                    <span>Discount: 0% OFF</span>
-                  </div>
-                );
-              }
+              const shopLabel = showShopName && shop?.name ? shop.name : 'Final';
               return (
-                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12px] tabular-nums">
-                  {showMrp && mrpP > 0 && (
-                    <span className={disc ? 'line-through text-zinc-500 font-medium' : 'font-semibold text-zinc-700'}>
+                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[11.5px] tabular-nums">
+                  {showMrp && (
+                    <span className="font-semibold text-zinc-700">
                       MRP: {formatInr(mrpP)}
                     </span>
                   )}
-                  {showPrice && shopP > 0 && (
+                  {showPrice && (
                     <span className="font-bold text-black">
-                      Shop Price: {formatInr(shopP)}
-                    </span>
-                  )}
-                  {showDiscount && (
-                    <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-zinc-900 text-white">
-                      {disc
-                        ? `Discount: ${disc.percent}% OFF (Save ${formatInr(disc.savingsPaise)})`
-                        : 'Discount: 0%'}
+                      {shopLabel}: {formatInr(shopP)}
                     </span>
                   )}
                 </div>
@@ -1142,35 +1089,22 @@ export function BarcodesPage() {
 
           <div className="grid grid-cols-3 gap-2.5">
             <Input
+              label="Size"
+              placeholder="M / L / 32"
+              value={extraLine}
+              onChange={(e) => setExtraLine(e.target.value)}
+            />
+            <Input
               label="MRP (₹)"
               placeholder="999"
               value={mrpStr}
               onChange={(e) => setMrpStr(e.target.value)}
             />
             <Input
-              label="Shop Price (₹)"
+              label="Final Price (₹)"
               placeholder="799"
               value={priceStr}
               onChange={(e) => setPriceStr(e.target.value)}
-            />
-            <Input
-              label="Discount (%)"
-              placeholder="20"
-              value={(() => {
-                const disc = computeLabelDiscount(
-                  parseRupeesToPaise(mrpStr),
-                  parseRupeesToPaise(priceStr)
-                );
-                return disc ? String(disc.percent) : '';
-              })()}
-              onChange={(e) => {
-                const pct = Math.min(99, Math.max(0, Number(e.target.value) || 0));
-                const mrpP = parseRupeesToPaise(mrpStr);
-                if (mrpP > 0) {
-                  const nextPricePaise = Math.round(mrpP * (1 - pct / 100));
-                  setPriceStr((nextPricePaise / 100).toFixed(2).replace(/\.00$/, ''));
-                }
-              }}
             />
           </div>
 
@@ -1456,14 +1390,6 @@ export function BarcodesPage() {
                     />
                     Show MRP
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={showDiscount}
-                      onChange={(e) => setShowDiscount(e.target.checked)}
-                    />
-                    Show discount
-                  </label>
                 </div>
               </div>
             )}
@@ -1505,51 +1431,31 @@ export function BarcodesPage() {
           const safeCopies = Math.min(500, Math.max(1, Math.floor(copies) || 1));
           return (
             <div className="space-y-4">
-              <div className="p-3.5 bg-white text-black border border-[var(--border-subtle)] rounded-[16px] flex flex-col items-center text-center">
-                {printTarget.showShopName && shop?.name && (
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-zinc-600">
-                    {shop.name}
-                  </div>
-                )}
-                <div className="font-semibold text-[13.5px] mb-1">{printTarget.title}</div>
+              <div className="p-3.5 bg-white text-black border border-[var(--border-subtle)] rounded-[14px] flex flex-col items-center text-center max-w-[300px] mx-auto w-full">
+                <div className="font-bold text-[13px] mb-1">
+                  {printTarget.title}
+                  {printTarget.extraLine ? ` (${printTarget.extraLine})` : ''}
+                </div>
                 <BarcodeGraphic
                   symbology={printTarget.symbology}
                   value={printTarget.codeValue}
                   height={printHeightPx}
                   widthPct={printWidthPct}
                 />
-                <div className="font-mono-code text-[11.5px] mt-1">{printTarget.codeValue}</div>
-                {(() => {
-                  const disc = computeLabelDiscount(printTarget.mrpPaise, printTarget.pricePaise);
-                  if (!printTarget.mrpPaise && !printTarget.pricePaise) {
-                    return (
-                      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[11px] text-zinc-400 tabular-nums">
-                        <span>MRP: ₹0</span>
-                        <span>·</span>
-                        <span>Shop Price: ₹0</span>
-                        <span>·</span>
-                        <span>Discount: 0% OFF</span>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[12px] tabular-nums">
-                      {printTarget.showMrp && printTarget.mrpPaise > 0 && (
-                        <span className={disc ? 'line-through text-zinc-500' : 'font-semibold'}>
-                          MRP: {formatInr(printTarget.mrpPaise)}
-                        </span>
-                      )}
-                      {printTarget.showPrice && printTarget.pricePaise > 0 && (
-                        <span className="font-bold">Shop Price: {formatInr(printTarget.pricePaise)}</span>
-                      )}
-                      {printTarget.showDiscount !== false && disc && (
-                        <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-zinc-900 text-white">
-                          Discount: {disc.percent}% OFF
-                        </span>
-                      )}
-                    </div>
-                  );
-                })()}
+                <div className="font-mono-code text-[11px] mt-1">{printTarget.codeValue}</div>
+                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[12px] tabular-nums">
+                  {printTarget.showMrp && printTarget.mrpPaise > 0 && (
+                    <span className="font-semibold text-zinc-700">
+                      MRP: {formatInr(printTarget.mrpPaise)}
+                    </span>
+                  )}
+                  {printTarget.showPrice && printTarget.pricePaise > 0 && (
+                    <span className="font-bold text-black">
+                      {printTarget.showShopName && shop?.name ? shop.name : 'Final'}:{' '}
+                      {formatInr(printTarget.pricePaise)}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <Select

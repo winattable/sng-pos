@@ -93,6 +93,7 @@ function SidebarAccordion({
   id,
   label,
   icon,
+  iconTone = 'bg-[var(--primary-soft)] text-[var(--primary)]',
   open,
   onToggle,
   items,
@@ -101,6 +102,7 @@ function SidebarAccordion({
   id: string;
   label: string;
   icon: React.ReactNode;
+  iconTone?: string;
   open: boolean;
   onToggle: () => void;
   items: SubItem[];
@@ -117,14 +119,18 @@ function SidebarAccordion({
         aria-expanded={open}
         aria-label={label}
         title={label}
-        className={`w-full flex items-center justify-between gap-2 px-3.5 min-h-[44px] rounded-[14px] text-[14px] sng-transition cursor-pointer border ${
+        className={`w-full flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-[14px] text-[14px] sng-transition cursor-pointer border ${
           hasActiveChild && !open
             ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold border-[var(--highlight-border)]'
             : 'text-[var(--text-primary)] font-bold hover:bg-[var(--bg-muted)] border-transparent'
         }`}
       >
-        <span className="flex items-center gap-3 min-w-0">
-          <span className="text-[var(--primary)] shrink-0">{icon}</span>
+        <span className="flex items-center gap-2.5 min-w-0">
+          <span
+            className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 ${iconTone}`}
+          >
+            {icon}
+          </span>
           <span className="hidden lg:inline truncate">{label}</span>
         </span>
         <ChevronDown
@@ -498,16 +504,20 @@ export function AppShell() {
           )}
         </div>
 
-        {/* Scrollable Navigation with Expandable Accordions */}
+        {/* Scrollable Navigation with Expandable Accordions & Tasteful Semantic Icon Colors */}
         <nav className="flex-1 overflow-y-auto px-2.5 lg:px-3 py-3 space-y-1.5">
           {/* 1. Dashboard & 2. New Bill */}
           <NavLink to="/" end className={navLinkClass} title={t('dashboard')}>
-            <LayoutDashboard size={18} strokeWidth={1.75} className="shrink-0" />
+            <span className="w-7 h-7 rounded-[9px] bg-[#E3EEFF] dark:bg-[#1A335C] text-[#1560E0] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+              <LayoutDashboard size={16} strokeWidth={1.9} />
+            </span>
             <span className="hidden lg:inline truncate">{t('dashboard')}</span>
           </NavLink>
           {staffVis.canBill && (
             <NavLink to="/new-bill" className={navLinkClass} title={`${t('newBill')} (N)`}>
-              <Receipt size={18} strokeWidth={1.75} className="shrink-0" />
+              <span className="w-7 h-7 rounded-[9px] bg-[#DCFCE7] dark:bg-[#14532D] text-[#149E4B] dark:text-[#4ADE80] flex items-center justify-center shrink-0">
+                <Receipt size={16} strokeWidth={1.9} />
+              </span>
               <span className="hidden lg:inline truncate">{t('newBill')}</span>
             </NavLink>
           )}
@@ -519,7 +529,8 @@ export function AppShell() {
             <SidebarAccordion
               id="business"
               label={bizMeta.shortName}
-              icon={<Store size={18} strokeWidth={1.75} />}
+              icon={<Store size={16} strokeWidth={1.9} />}
+              iconTone="bg-[#EEF2FF] dark:bg-[#1E1B4B] text-[#4F46E5] dark:text-[#818CF8]"
               open={Boolean(openGroups.business)}
               onToggle={() => toggleGroup('business')}
               items={businessItems}
@@ -532,7 +543,8 @@ export function AppShell() {
             <SidebarAccordion
               id="transactions"
               label="Transactions"
-              icon={<FileText size={18} strokeWidth={1.75} />}
+              icon={<FileText size={16} strokeWidth={1.9} />}
+              iconTone="bg-[#E0F2FE] dark:bg-[#0C4A6E] text-[#0284C7] dark:text-[#38BDF8]"
               open={Boolean(openGroups.transactions)}
               onToggle={() => toggleGroup('transactions')}
               items={transactionItems}
@@ -545,7 +557,8 @@ export function AppShell() {
             <SidebarAccordion
               id="payments"
               label="Payments & Shifts"
-              icon={<Wallet size={18} strokeWidth={1.75} />}
+              icon={<Wallet size={16} strokeWidth={1.9} />}
+              iconTone="bg-[#DCFCE7] dark:bg-[#14532D] text-[#15803D] dark:text-[#4ADE80]"
               open={Boolean(openGroups.payments)}
               onToggle={() => toggleGroup('payments')}
               items={paymentItems}
@@ -560,7 +573,8 @@ export function AppShell() {
             <SidebarAccordion
               id="inventory"
               label="Inventory, Customers & Suppliers"
-              icon={<Boxes size={18} strokeWidth={1.75} />}
+              icon={<Boxes size={16} strokeWidth={1.9} />}
+              iconTone="bg-[#FEF3C7] dark:bg-[#451A03] text-[#B45309] dark:text-[#FBBF24]"
               open={Boolean(openGroups.inventory)}
               onToggle={() => toggleGroup('inventory')}
               items={inventoryPeopleItems}
@@ -569,7 +583,9 @@ export function AppShell() {
           )}
           {staffVis.canViewBarcodes && entitlements.hasBarcodeSoftware && (
             <NavLink to="/barcodes" className={navLinkClass} title={`${t('barcodes')} (B)`}>
-              <Barcode size={18} strokeWidth={1.75} className="shrink-0" />
+              <span className="w-7 h-7 rounded-[9px] bg-[#F3E8FF] dark:bg-[#3B0764] text-[#7C3AED] dark:text-[#C084FC] flex items-center justify-center shrink-0">
+                <Barcode size={16} strokeWidth={1.9} />
+              </span>
               <span className="hidden lg:inline truncate">{t('barcodes')}</span>
             </NavLink>
           )}
@@ -581,13 +597,17 @@ export function AppShell() {
           {/* 7. Reports & 8. Printers */}
           {staffVis.canViewReports && entitlements.hasOwnerPrivatePanel && (
             <NavLink to="/reports" className={navLinkClass} title={t('reports')}>
-              <BarChart3 size={18} strokeWidth={1.75} className="shrink-0" />
+              <span className="w-7 h-7 rounded-[9px] bg-[#CCFBF1] dark:bg-[#134E4A] text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <BarChart3 size={16} strokeWidth={1.9} />
+              </span>
               <span className="hidden lg:inline truncate">{t('reports')}</span>
             </NavLink>
           )}
           {staffVis.canManageSettings && (
             <NavLink to="/printers" className={navLinkClass} title="Printers & Receipts">
-              <Printer size={18} strokeWidth={1.75} className="shrink-0" />
+              <span className="w-7 h-7 rounded-[9px] bg-[#FFE4E6] dark:bg-[#4C0519] text-[#E11D48] dark:text-[#FB7185] flex items-center justify-center shrink-0">
+                <Printer size={16} strokeWidth={1.9} />
+              </span>
               <span className="hidden lg:inline truncate">Printers & Receipts</span>
             </NavLink>
           )}
@@ -599,7 +619,8 @@ export function AppShell() {
               <SidebarAccordion
                 id="tools"
                 label="More Tools"
-                icon={<Sparkles size={18} strokeWidth={1.75} />}
+                icon={<Sparkles size={16} strokeWidth={1.9} />}
+                iconTone="bg-[#FEF3C7] dark:bg-[#451A03] text-[#D97706] dark:text-[#FBBF24]"
                 open={Boolean(openGroups.tools)}
                 onToggle={() => toggleGroup('tools')}
                 items={moreToolItems}
@@ -610,7 +631,8 @@ export function AppShell() {
               <SidebarAccordion
                 id="settings"
                 label="Settings"
-                icon={<Settings size={18} strokeWidth={1.75} />}
+                icon={<Settings size={16} strokeWidth={1.9} />}
+                iconTone="bg-[#F1F5F9] dark:bg-[#1E293B] text-[#475569] dark:text-[#94A3B8]"
                 open={Boolean(openGroups.settings)}
                 onToggle={() => toggleGroup('settings')}
                 items={settingsItems}
@@ -623,7 +645,8 @@ export function AppShell() {
           <SidebarAccordion
             id="help"
             label="Help & Feedback"
-            icon={<HelpCircle size={18} strokeWidth={1.75} />}
+            icon={<HelpCircle size={16} strokeWidth={1.9} />}
+            iconTone="bg-[#E0E7FF] dark:bg-[#1E1B4B] text-[#4338CA] dark:text-[#A5B4FC]"
             open={Boolean(openGroups.help)}
             onToggle={() => toggleGroup('help')}
             items={helpItems}

@@ -50,7 +50,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanEntitlements> = {
   BASIC: {
     tier: 'BASIC',
     name: 'Basic Plan',
-    priceRange: '₹5,000 – ₹6,000',
+    priceRange: '₹6,000',
     renewalLabel: 'Annual Renewal: ₹2,000',
     maxDevices: 1,
     maxStaff: 1,
@@ -70,7 +70,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanEntitlements> = {
   SILVER: {
     tier: 'SILVER',
     name: 'Silver Plan',
-    priceRange: '₹7,000 – ₹8,000',
+    priceRange: '₹8,000',
     renewalLabel: '1-Yr: ₹3,000 · 2-Yr: ₹5,000',
     maxDevices: 2,
     maxStaff: 2,
@@ -90,7 +90,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanEntitlements> = {
   GOLD: {
     tier: 'GOLD',
     name: 'Gold Plan',
-    priceRange: '₹10,000 – ₹11,000',
+    priceRange: '₹10,000',
     renewalLabel: '1-Yr: ₹4,000 · 2-Yr: ₹6,000 · 3-Yr: ₹10,000',
     maxDevices: 999,
     maxStaff: 999,

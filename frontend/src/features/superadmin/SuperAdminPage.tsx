@@ -163,7 +163,7 @@ export function SuperAdminPage() {
   const [obBusinessType, setObBusinessType] = useState<BusinessTypeCode>('FASHION_RETAIL');
   const [obLocation, setObLocation] = useState('');
   const [obPlan, setObPlan] = useState<PlanTier>('GOLD');
-  const [obDealAmount, setObDealAmount] = useState('10500');
+  const [obDealAmount, setObDealAmount] = useState('10000');
   const [obNotes, setObNotes] = useState('');
   const [obBusy, setObBusy] = useState(false);
 
@@ -1088,12 +1088,12 @@ export function SuperAdminPage() {
               onChange={(e) => {
                 const next = e.target.value as PlanTier;
                 setObPlan(next);
-                setObDealAmount(next === 'BASIC' ? '5500' : next === 'SILVER' ? '7500' : '10500');
+                setObDealAmount(next === 'BASIC' ? '6000' : next === 'SILVER' ? '8000' : '10000');
               }}
             >
-              <option value="BASIC">Basic (₹5k–₹6k)</option>
-              <option value="SILVER">Silver (₹7k–₹8k)</option>
-              <option value="GOLD">Gold (₹10k–₹11k)</option>
+              <option value="BASIC">Basic (₹6,000)</option>
+              <option value="SILVER">Silver (₹8,000)</option>
+              <option value="GOLD">Gold (₹10,000)</option>
             </Select>
             <Input
               label="Deal Value (₹)"

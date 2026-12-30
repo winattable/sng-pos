@@ -50,7 +50,7 @@ export const SNG_FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'What are the Basic, Silver, and Gold yearly plans?',
-    a: 'Basic Plan (₹5,000–₹6,000, ₹2,000/yr renewal) covers POS hardware + billing software for 1 device. Silver Plan (₹7,000–₹8,000, ₹3,000/yr renewal) adds dual access, Owner Private Panel, Loyalty Card, and full reports. Gold Plan (₹10,000–₹11,000, ₹4,000/yr renewal) adds Barcode Printing Software and multi-device access.',
+    a: 'Basic Plan (₹6,000, ₹2,000/yr renewal) covers POS hardware + billing software for 1 device. Silver Plan (₹8,000, ₹3,000/yr renewal) adds dual access, Owner Private Panel, Loyalty Card, and full reports. Gold Plan (₹10,000, ₹4,000/yr renewal) adds Barcode Printing Software and multi-device access.',
   },
   {
     q: 'How does the SNG POS referral reward work?',
