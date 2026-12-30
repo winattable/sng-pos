@@ -202,7 +202,60 @@ export function ShopProfileSettingsPage() {
     setAddress(shop.address);
     setGstin(shop.gstin);
     setLogoDataUrl(shop.logoDataUrl);
-  }, [shop?.id, shop?.name, shop?.businessType]);
+  }, [shop?.id, shop?.name, shop?.businessType, shop?.logoDataUrl]);
+
+  const handleLogoFile = (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      pushToast({ message: 'Please select an image file (PNG, JPG, WebP).', tone: 'warning' });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = typeof reader.result === 'string' ? reader.result : '';
+      if (!raw) return;
+      // Resize large logos cleanly to max 320x320 for fast local storage & crisp circular avatar
+      const img = new Image();
+      img.onload = async () => {
+        const maxSide = 320;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSide || h > maxSide) {
+          const ratio = Math.min(maxSide / w, maxSide / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/png', 0.9);
+          setLogoDataUrl(dataUrl);
+          await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: dataUrl, updatedAt: nowMs() });
+          pushToast({ message: 'Profile logo updated!' });
+        } else {
+          setLogoDataUrl(raw);
+          await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: raw, updatedAt: nowMs() });
+          pushToast({ message: 'Profile logo updated!' });
+        }
+      };
+      img.onerror = async () => {
+        setLogoDataUrl(raw);
+        await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: raw, updatedAt: nowMs() });
+        pushToast({ message: 'Profile logo updated!' });
+      };
+      img.src = raw;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveLogo = async () => {
+    setLogoDataUrl(undefined);
+    await db.shops.update(DEFAULT_SHOP_ID, { logoDataUrl: undefined, updatedAt: nowMs() });
+    pushToast({ message: 'Profile logo removed.' });
+  };
 
   const handleSave = async () => {
     if (name.trim().length < 2) {
@@ -231,7 +284,55 @@ export function ShopProfileSettingsPage() {
   return (
     <div className="space-y-5 max-w-2xl">
       <PageHeader title="Shop Profile" subtitle="Business identity printed on bills, barcodes, and greetings." />
-      <Panel className="p-6 space-y-4">
+      <Panel className="p-6 space-y-5">
+        {/* Prominent Profile Logo Uploader */}
+        <div className="p-4 rounded-[18px] bg-[var(--bg-muted)]/60 border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {logoDataUrl ? (
+              <img
+                src={logoDataUrl}
+                alt="Shop profile logo"
+                className="w-[72px] h-[72px] rounded-full object-cover border-2 border-[var(--primary)]/30 bg-white shadow-sm shrink-0"
+              />
+            ) : (
+              <div className="w-[72px] h-[72px] rounded-full bg-[var(--primary)] text-white font-brand text-[20px] flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(21,96,224,0.28)]">
+                SNG
+              </div>
+            )}
+            <div>
+              <div className="font-display text-[15.5px] font-bold text-[var(--text-primary)]">
+                Profile Logo
+              </div>
+              <div className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
+                Shown in the admin sidebar header and printed on bills &amp; receipts.
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <label
+              data-testid="upload_profile_logo_btn"
+              className="h-10 px-4 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-deep)] text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer sng-transition sng-press"
+            >
+              <Upload size={15} />
+              <span>{logoDataUrl ? 'Change Logo' : 'Upload Logo'}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => {
+                  handleLogoFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            {logoDataUrl && (
+              <Button variant="secondary" size="sm" onClick={handleRemoveLogo}>
+                <Trash2 size={14} /> Remove
+              </Button>
+            )}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="Shop Name *"
@@ -261,24 +362,7 @@ export function ShopProfileSettingsPage() {
             onChange={(e) => setGstin(e.target.value.toUpperCase())}
             className="font-mono-code"
           />
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[12.5px] font-semibold text-[var(--text-secondary)]">Shop Logo</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                const r = new FileReader();
-                r.onload = () => typeof r.result === 'string' && setLogoDataUrl(r.result);
-                r.readAsDataURL(f);
-              }}
-              className="text-[13px] text-[var(--text-secondary)]"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <Input label="Address" value={address} onChange={(e) => setAddress(e.target.value)} />
-          </div>
+          <Input label="Address" value={address} onChange={(e) => setAddress(e.target.value)} />
         </div>
         <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
           <Button

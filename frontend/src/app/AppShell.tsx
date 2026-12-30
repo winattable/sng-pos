@@ -448,17 +448,31 @@ export function AppShell() {
         {/* Editorial Shop Profile Header */}
         <div className="p-3 lg:p-4 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-3">
-            {shop?.logoDataUrl ? (
-              <img
-                src={shop.logoDataUrl}
-                alt="Logo"
-                className="w-11 h-11 rounded-full object-cover border border-[var(--border-subtle)] shrink-0"
-              />
-            ) : (
-              <div className="w-11 h-11 rounded-full bg-[var(--primary)] text-white font-brand text-[14px] flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(21,96,224,0.28)]">
-                SNG
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => staffVis.canManageSettings && navigate('/settings/profile')}
+              title={staffVis.canManageSettings ? 'Upload or change profile logo' : shop?.name || 'SNG POS'}
+              className={`relative group shrink-0 rounded-full ${
+                staffVis.canManageSettings ? 'cursor-pointer' : 'cursor-default'
+              }`}
+            >
+              {shop?.logoDataUrl ? (
+                <img
+                  src={shop.logoDataUrl}
+                  alt="Shop profile logo"
+                  className="w-11 h-11 rounded-full object-cover border border-[var(--border-subtle)]"
+                />
+              ) : (
+                <div className="w-11 h-11 rounded-full bg-[var(--primary)] text-white font-brand text-[14px] flex items-center justify-center shadow-[0_3px_10px_rgba(21,96,224,0.28)]">
+                  SNG
+                </div>
+              )}
+              {staffVis.canManageSettings && (
+                <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--primary)] flex items-center justify-center text-[10px] font-bold shadow-sm group-hover:bg-[var(--primary)] group-hover:text-white sng-transition">
+                  +
+                </span>
+              )}
+            </button>
             <div className="hidden lg:block min-w-0 flex-1">
               <div className="font-display text-[15.5px] font-bold text-[var(--text-primary)] truncate leading-tight">
                 {shop?.name || 'SNG POS'}
